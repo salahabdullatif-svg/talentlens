@@ -1,0 +1,100 @@
+import { useQuery } from '@tanstack/react-query'
+import { CheckCircle2, Circle, CloudOff } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { PageHeader } from '../components/Shell'
+import { Card, CardHeader } from '../components/ui/card'
+import { useI18n } from '../i18n'
+import { useEngine } from '../lib/engine-context'
+
+export function Dashboard() {
+  const { t, fmtNumber } = useI18n()
+  const engine = useEngine()
+  const health = useQuery({ queryKey: ['health'], queryFn: engine.health })
+  const key = useQuery({ queryKey: ['key'], queryFn: engine.keyStatus })
+  const usage = useQuery({ queryKey: ['usage'], queryFn: engine.usage })
+
+  const tested = !!usage.data?.last_successful_test_at
+  const usd = (n: number) => fmtNumber(n, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
+  const db = health.data?.database
+
+  const steps = [
+    { label: t('dashboard.stepVault'), done: !!health.data?.vault.unlocked },
+    { label: t('dashboard.stepKey'), done: !!key.data?.configured },
+    { label: t('dashboard.stepTest'), done: tested },
+  ]
+
+  return (
+    <div className="p-8">
+      <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title={t('dashboard.setup')}
+            action={
+              <Link to="/settings" className="text-sm text-accent hover:underline">
+                {t('dashboard.goSettings')}
+              </Link>
+            }
+          />
+          <ul className="space-y-3" data-testid="setup-steps">
+            {steps.map((s) => (
+              <li key={s.label} className="flex items-center gap-3 text-sm">
+                {s.done ? (
+                  <CheckCircle2 className="size-5 text-ok" aria-label={t('common.done')} />
+                ) : (
+                  <Circle className="size-5 text-muted" aria-label={t('common.pending')} />
+                )}
+                {s.label}
+              </li>
+            ))}
+            {usage.data?.local_only && (
+              <li className="flex items-center gap-3 text-sm text-warn">
+                <CloudOff className="size-5" aria-hidden />
+                {t('dashboard.stepLocal')}
+              </li>
+            )}
+          </ul>
+        </Card>
+        <Card>
+          <CardHeader title={t('dashboard.aiUsage')} />
+          {usage.data && (
+            <dl className="space-y-3 text-sm">
+              <Stat label={t('dashboard.spent')} value={usd(usage.data.month_to_date_usd)} />
+              <Stat label={t('dashboard.cap')} value={usd(usage.data.monthly_cap_usd)} />
+              <Stat label={t('dashboard.runs')} value={fmtNumber(usage.data.runs_this_month)} />
+              <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                <div
+                  className="h-full bg-accent"
+                  style={{
+                    width: `${Math.min(100, (usage.data.month_to_date_usd / Math.max(usage.data.monthly_cap_usd, 0.01)) * 100)}%`,
+                  }}
+                />
+              </div>
+            </dl>
+          )}
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader title={t('dashboard.database')} />
+          {db && (
+            <dl className="grid gap-4 text-sm sm:grid-cols-3">
+              <Stat label={t('dashboard.encryption')} value={`SQLCipher ${db.sqlcipher}`} />
+              <Stat label={t('dashboard.schema')} value={db.schema} />
+              <Stat label={t('dashboard.vectors')} value={`sqlite-vec ${db.sqlite_vec}`} />
+            </dl>
+          )}
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-medium" dir="ltr">
+        {value}
+      </dd>
+    </div>
+  )
+}

@@ -26,8 +26,8 @@ Format: Context · Decision · Consequences. Status is *Accepted* unless noted.
 ## ADR-008 Monorepo layout
 **Decision:** Follow the prompt's structure (`apps/desktop`, `engine`, `prompts`, `schemas`, `taxonomies`, `tests`, `evals`, `fixtures`, `docs`, `scripts`). Pydantic is the schema source of truth; TS types are generated from exported JSON Schema.
 
-## ADR-009 Secrets handed to sidecar over stdin
-**Decision:** Rust generates the session token and unwraps the DB key, then writes both to the sidecar's stdin as one JSON line at spawn. **Consequences:** Nothing sensitive in argv, environment or files.
+## ADR-009 Session token over stdin; keychain owned by the engine (revised in M0)
+**Context:** The first draft had Rust unwrap the DB key. Keeping all secret handling in one place is simpler to test and audit. **Decision:** Rust generates a 256-bit session token per launch and writes the handshake (token, data dir, allowed origins) to the sidecar's stdin as one JSON line. The engine owns the OS keychain through `keyring` (Windows Credential Manager, macOS Keychain, Secret Service) for the API key and the optional "remember on this device" DB key. **Consequences:** Nothing sensitive in argv, environment or files; the keychain logic has unit tests; the engine exits when its stdin closes, so it cannot outlive the app.
 
 ## ADR-010 Embedding model delivered on first use
 **Decision:** BGE-M3 int8 ONNX is downloaded once (checksum-verified) instead of bundled. **Consequences:** Installer stays small; offline installs need a side-loaded model file (documented in admin guide).
@@ -37,3 +37,18 @@ Format: Context · Decision · Consequences. Status is *Accepted* unless noted.
 
 ## ADR-012 Model names configurable
 **Decision:** Two tiers in Settings: `fast` (bulk extraction) and `deep` (evaluation/comparison), defaulting to current Claude Haiku-class and Opus-class model IDs respectively; never hard-coded in business logic.
+
+## ADR-013 Determinism without `temperature`
+**Context:** The prompt asks for temperature 0. Current Claude models reject sampling parameters (`temperature`, `top_p`, `top_k`) with a 400. **Decision:** Reproducibility comes from (1) behaviourally anchored 0–4 rubrics with integer outputs, (2) JSON-schema-constrained structured output, (3) a fixed, low `effort` per task tier, (4) versioned prompts, and (5) a response cache keyed by (input hash, prompt version, model) from M1, so the same input returns the stored result instead of a new sample. Score stability (≤ 3 points across 3 runs) stays an eval gate in M3. **Consequences:** Stability is measured, not assumed.
+
+## ADR-014 Latin digits in both UI languages
+**Decision:** Numbers, amounts and dates use Latin digits and `.` decimals in Arabic and English. **Context/Consequences:** They sit next to Latin model names, CV dates and USD prices; Arabic-Indic digits in CV text are still recognised by the engine (normalizer, redaction).
+
+## ADR-015 Refusal fallback on by default
+**Decision:** For Claude models that support it, requests carry the server-side refusal-fallback parameter (`fallbacks: "default"`), so a declined request is retried on a fallback model in the same call. Configurable in Settings; the served model is recorded on each AI run. **Consequences:** The AI-run ledger always shows which model actually answered.
+
+## ADR-016 Sidecar via `std::process`, not the shell plugin
+**Decision:** The Rust shell spawns the bundled `externalBin` with `std::process::Command`, keeping stdin open as the liveness pipe. **Consequences:** No shell-plugin permissions exposed to the webview; the capability file grants `core:default` only.
+
+## ADR-017 Engine in one file (PyInstaller `--onefile`) for M0
+**Context:** One-file start-up measured at ~1.9 s on Linux (extraction to a temp dir). **Decision:** Keep `--onefile` until M7; switch to `--onedir` there if the 3-second cold-start budget is at risk on Windows. **Consequences:** Simpler bundling now; a measured decision point later.
