@@ -54,6 +54,8 @@ class AppSettings(BaseModel):
     local_only: bool = False  # ADR-004: cloud allowed after de-identification
     blind_mode: bool = False
     retention_months: int = Field(default=24, ge=1, le=120)
+    tesseract_path: str | None = None  # auto-detected when empty
+    queue_workers: int = Field(default=2, ge=1, le=8)
     llm: LLMSettings = Field(default_factory=LLMSettings)
 
 

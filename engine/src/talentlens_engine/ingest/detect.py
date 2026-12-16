@@ -33,6 +33,8 @@ def detect_type(data: bytes, filename: str = "") -> str | None:
                 names = set(z.namelist())
                 if "word/document.xml" in names:
                     return "docx"
+                if "xl/workbook.xml" in names:
+                    return "xlsx"  # spreadsheet: tabular import, not a CV
                 if "mimetype" in names and z.read("mimetype").startswith(
                     b"application/vnd.oasis.opendocument.text"
                 ):
@@ -40,7 +42,9 @@ def detect_type(data: bytes, filename: str = "") -> str | None:
         except zipfile.BadZipFile:
             return None
         return "zip"
-    if name.endswith((".txt", ".md", ".csv")) or _looks_like_text(data):
+    if name.endswith(".csv"):
+        return "csv"
+    if name.endswith((".txt", ".md")) or _looks_like_text(data):
         return "txt"
     return None
 

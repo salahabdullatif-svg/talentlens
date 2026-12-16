@@ -1,6 +1,9 @@
+import shutil
+
 from fastapi import APIRouter, Depends
 
 from .. import __version__
+from ..ingest.ocr import find_tesseract
 from ..state import EngineState
 from .deps import engine
 
@@ -20,4 +23,8 @@ def health(state: EngineState = Depends(engine)) -> dict:
     }
     if state.unlocked:
         body["database"] = {"schema": state.db.schema_version(), **state.db.capabilities()}
+        body["tools"] = {
+            "ocr": find_tesseract(state.settings().tesseract_path) is not None,
+            "doc_conversion": bool(shutil.which("soffice") or shutil.which("libreoffice")),
+        }
     return body

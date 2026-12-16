@@ -39,6 +39,7 @@ def handshake(tmp_path):
 @pytest.fixture
 def state(handshake, secret_store):
     s = EngineState(handshake, secret_store=secret_store)
+    s.autostart_workers = False  # tests drive the queue with process_next()
     yield s
     s.lock()
 

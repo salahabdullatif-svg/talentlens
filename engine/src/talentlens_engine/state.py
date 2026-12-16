@@ -8,6 +8,8 @@ from . import audit
 from .config import Handshake
 from .db.database import DB_FILE, Database
 from .errors import LLMNotConfigured, SecretStoreUnavailable, VaultLocked, VaultNotInitialized
+from .extraction.extractor import PROMPT_NAME, PROMPT_VERSION, Extractor
+from .library.queue import ProcessingQueue
 from .llm.anthropic_provider import AnthropicProvider
 from .llm.provider import LLMProvider
 from .llm.service import LLMService
@@ -16,6 +18,7 @@ from .security import secrets as sk
 from .security.secrets import SecretStore, UnavailableSecretStore, make_secret_store
 from .security.vault import Vault
 from .settings_store import AppSettings, SettingsStore
+from .sources import SourceManager
 
 
 class EngineState:
@@ -28,6 +31,9 @@ class EngineState:
         self._db: Database | None = None
         self._lock = threading.Lock()
         self.provider_factory = self._default_provider
+        self.autostart_workers = True  # tests drive the queue synchronously
+        self.queue: ProcessingQueue | None = None
+        self.sources: SourceManager | None = None
 
     # --- vault ----------------------------------------------------------------------
 
@@ -78,6 +84,7 @@ class EngineState:
     def lock(self, forget_device: bool = False) -> None:
         with self._lock:
             if self._db is not None:
+                self._stop_workers()
                 audit.record(self._db, "vault.locked")
                 self._db.close()
                 self._db = None
@@ -88,10 +95,34 @@ class EngineState:
         db = Database(self.data_dir / DB_FILE, key)
         db.migrate()
         self._db = db
+        self._start_workers()
         if remember:
             self.secrets.set(sk.DB_KEY, key.hex())
         else:
             self.secrets.delete(sk.DB_KEY)
+
+    def _start_workers(self) -> None:
+        settings = self.settings()
+        self.queue = ProcessingQueue(
+            self.db,
+            self.extractor,
+            tesseract=settings.tesseract_path,
+            workers=settings.queue_workers,
+        )
+        self.sources = SourceManager(self.db, self.secrets, on_added=self.queue.wake)
+        if self.autostart_workers:
+            self.queue.start()
+            self.sources.start()
+
+    def _stop_workers(self) -> None:
+        if self.sources:
+            self.sources.stop()
+        if self.queue:
+            self.queue.stop()
+        self.queue = self.sources = None
+
+    def extractor(self) -> Extractor:
+        return Extractor(self.llm(), self.prompts.get(PROMPT_NAME, PROMPT_VERSION))
 
     def require_unlocked(self) -> None:
         _ = self.db

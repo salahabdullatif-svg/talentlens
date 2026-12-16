@@ -12,7 +12,14 @@ from fastapi.responses import JSONResponse
 from .. import __version__
 from ..errors import EngineError
 from ..state import EngineState
-from . import routes_llm, routes_settings, routes_system, routes_vault
+from . import (
+    routes_library,
+    routes_llm,
+    routes_settings,
+    routes_sources,
+    routes_system,
+    routes_vault,
+)
 
 
 def create_app(state: EngineState) -> FastAPI:
@@ -54,7 +61,14 @@ def create_app(state: EngineState) -> FastAPI:
             {"error": {"code": exc.code, "message": exc.message}}, status_code=exc.status_code
         )
 
-    for module in (routes_system, routes_vault, routes_settings, routes_llm):
+    for module in (
+        routes_system,
+        routes_vault,
+        routes_settings,
+        routes_llm,
+        routes_library,
+        routes_sources,
+    ):
         app.include_router(module.router)
     return app
 

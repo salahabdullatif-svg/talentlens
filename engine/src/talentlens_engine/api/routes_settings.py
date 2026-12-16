@@ -21,6 +21,8 @@ def put_settings(body: AppSettings, state: EngineState = Depends(engine)) -> App
     saved = SettingsStore(state.db).save(body)
     changed = sorted(k for k, v in body.model_dump().items() if before.model_dump().get(k) != v)
     audit.record(state.db, "settings.updated", details={"changed": changed})
+    if state.queue:
+        state.queue.resume_blocked()  # e.g. local-only switched off or a higher cap
     return saved
 
 
@@ -44,6 +46,8 @@ def set_llm_key(body: ApiKeyBody, state: EngineState = Depends(engine)) -> dict:
     state.require_unlocked()
     state.secrets.set(sk.ANTHROPIC_API_KEY, body.api_key.strip())
     audit.record(state.db, "secret.llm_key.set")
+    if state.queue:
+        state.queue.resume_blocked()
     return _key_status(state)
 
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import multiprocessing
 import os
 import socket
 import sys
@@ -31,6 +32,7 @@ def _watch_parent() -> None:
 
 
 def main() -> None:
+    multiprocessing.freeze_support()  # sandboxed parsing spawns workers (PyInstaller-safe)
     line = sys.stdin.readline()
     if not line:
         print(json.dumps({"event": "error", "message": "no handshake on stdin"}), flush=True)
