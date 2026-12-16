@@ -59,7 +59,9 @@ class Sanitizer:
         out = text
         for kind, values in (known_identifiers or {}).items():
             for v in sorted({v for v in values if v and len(v) >= 2}, key=len, reverse=True):
-                out = out.replace(v, token_for(kind.upper(), v))
+                # Whole-word match only: a first name must not be cut out of other words.
+                rx = re.compile(rf"(?<![\w]){re.escape(v)}(?![\w])")
+                out = rx.sub(lambda _m, v=v, kind=kind: token_for(kind.upper(), v), out)
 
         for kind, pattern in _PATTERNS:
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Generic, TypeVar
 
@@ -32,6 +34,7 @@ class StructuredResult(Generic[T]):
     cost_usd: float
     latency_ms: int
     at: str
+    cached: bool = False
 
 
 def cost_of(usage: Usage, price: ModelPrice | None) -> float:
@@ -73,7 +76,12 @@ class LLMService:
         output_model: type[T],
         tier: ModelTier,
         max_tokens: int = 4096,
+        system_suffix: str = "",
+        use_cache: bool = False,
     ) -> StructuredResult[T]:
+        """Run one structured call. With `use_cache`, an identical request (same input,
+        prompt version, extra system text, schema and model) returns the stored answer
+        instead of a new sample (ADR-013)."""
         settings = self._settings()
         if settings.local_only:
             raise LocalOnlyMode("Local-only mode is on: cloud AI calls are disabled.")
@@ -88,12 +96,35 @@ class LLMService:
         model = llm.fast_model if tier == ModelTier.FAST else llm.deep_model
         effort = llm.fast_effort if tier == ModelTier.FAST else llm.deep_effort
         provider = self._provider()
+        system = prompt.text + (f"\n\n{system_suffix}" if system_suffix else "")
+        schema = strict_json_schema(output_model)
+        cache_key = hashlib.sha256(
+            json.dumps(
+                [model, effort, prompt.name, prompt.version, system, data.text, schema],
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+        if use_cache:
+            row = self.db.query_one("SELECT * FROM ai_cache WHERE key = ?", (cache_key,))
+            if row:
+                return StructuredResult(
+                    value=output_model.model_validate_json(row["output_json"]),
+                    run_id=row["run_id"],
+                    model=row["model"],
+                    prompt_name=prompt.name,
+                    prompt_version=prompt.version,
+                    usage=Usage(),
+                    cost_usd=0.0,
+                    latency_ms=0,
+                    at=row["created_at"],
+                    cached=True,
+                )
         call = ProviderCall(
             model=model,
             effort=effort,
-            system=prompt.text,
+            system=system,
             data_block=wrap_data(data.text),
-            json_schema=strict_json_schema(output_model),
+            json_schema=schema,
             max_tokens=max_tokens,
         )
 
@@ -125,7 +156,7 @@ class LLMService:
                             "The model's answer did not match the schema twice.",
                             code="llm_invalid_output",
                         ) from exc
-                    call = ProviderCall(**{**call.__dict__, "feedback": str(exc)[:2000]})
+                    call = replace(call, feedback=str(exc)[:2000])
         except LLMCallFailed as exc:
             error = exc.code
             raise
@@ -157,6 +188,11 @@ class LLMService:
                 ),
             )
         assert value is not None
+        if use_cache:
+            self.db.execute(
+                "INSERT OR REPLACE INTO ai_cache(key, run_id, model, output_json, created_at) VALUES (?,?,?,?,?)",
+                (cache_key, run_id, served_model, value.model_dump_json(), at),
+            )
         return StructuredResult(
             value=value,
             run_id=run_id,
