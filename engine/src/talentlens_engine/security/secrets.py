@@ -76,7 +76,27 @@ class KeyringSecretStore:
             raise SecretStoreUnavailable(f"Keychain delete failed: {type(exc).__name__}") from exc
 
 
+class UnavailableSecretStore:
+    """Used when the OS has no keychain: the vault still works with the password,
+    but nothing can be remembered and no API key can be stored (clear 503 errors)."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+
+    def get(self, name: str) -> str | None:
+        return None
+
+    def set(self, name: str, value: str) -> None:
+        raise SecretStoreUnavailable(self.reason)
+
+    def delete(self, name: str) -> None:
+        return None
+
+
 def make_secret_store(kind: str) -> SecretStore:
     if kind == "memory":
         return MemorySecretStore()
-    return KeyringSecretStore()
+    try:
+        return KeyringSecretStore()
+    except SecretStoreUnavailable as exc:
+        return UnavailableSecretStore(exc.message)

@@ -7,13 +7,13 @@ import threading
 from . import audit
 from .config import Handshake
 from .db.database import DB_FILE, Database
-from .errors import LLMNotConfigured, VaultLocked, VaultNotInitialized
+from .errors import LLMNotConfigured, SecretStoreUnavailable, VaultLocked, VaultNotInitialized
 from .llm.anthropic_provider import AnthropicProvider
 from .llm.provider import LLMProvider
 from .llm.service import LLMService
 from .prompts import PromptLibrary, find_prompts_dir
 from .security import secrets as sk
-from .security.secrets import SecretStore, make_secret_store
+from .security.secrets import SecretStore, UnavailableSecretStore, make_secret_store
 from .security.vault import Vault
 from .settings_store import AppSettings, SettingsStore
 
@@ -35,13 +35,23 @@ class EngineState:
     def unlocked(self) -> bool:
         return self._db is not None
 
+    @property
+    def keychain_available(self) -> bool:
+        return not isinstance(self.secrets, UnavailableSecretStore)
+
+    def _check_remember(self, remember: bool) -> None:
+        if remember and isinstance(self.secrets, UnavailableSecretStore):
+            raise SecretStoreUnavailable(self.secrets.reason)
+
     def setup(self, password: str, remember: bool) -> None:
+        self._check_remember(remember)
         with self._lock:
             key = self.vault.create(password)
             self._open(key, remember)
             audit.record(self.db, "vault.created")
 
     def unlock(self, password: str, remember: bool) -> None:
+        self._check_remember(remember)
         with self._lock:
             if self._db is not None:
                 return

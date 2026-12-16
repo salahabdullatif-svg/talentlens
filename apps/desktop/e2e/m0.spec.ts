@@ -11,7 +11,7 @@ async function sidebarIsOnThe(page: Page): Promise<'left' | 'right'> {
 
 test('first run: create the encrypted vault in Arabic (RTL)', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'احمِ بيانات المرشحين' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'حماية بيانات المرشحين' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
   await page.getByLabel('كلمة المرور الرئيسية').fill('short')

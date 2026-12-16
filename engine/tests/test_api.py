@@ -32,7 +32,7 @@ def test_cors_preflight_for_desktop_origin(client):
 
 def test_locked_vault_flow(client):
     body = client.get("/health").json()
-    assert body["vault"] == {"initialized": False, "unlocked": False}
+    assert body["vault"] == {"initialized": False, "unlocked": False, "keychain": True}
     r = client.get("/settings")
     assert r.status_code == 409 and r.json()["error"]["code"] == "vault_not_initialized"
     assert client.post("/vault/setup", json={"password": PASSWORD}).json()["unlocked"] is True
@@ -74,6 +74,29 @@ def test_api_key_goes_to_keychain_only(client, state, secret_store):
     state.unlock(PASSWORD, remember=False)
     assert client.delete("/secrets/llm").json()["configured"] is False
     assert (state.data_dir / DB_FILE).exists()
+
+
+def test_no_os_keychain_degrades_cleanly(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from talentlens_engine.api.app import create_app, new_session_token
+    from talentlens_engine.config import Handshake
+    from talentlens_engine.security.secrets import UnavailableSecretStore
+    from talentlens_engine.state import EngineState
+
+    hs = Handshake(token=new_session_token(), data_dir=tmp_path, keyring="memory")
+    state = EngineState(hs, secret_store=UnavailableSecretStore("No keychain"))
+    c = TestClient(create_app(state))
+    c.headers["Authorization"] = f"Bearer {hs.token}"
+    assert c.get("/health").json()["vault"]["keychain"] is False
+    r = c.post("/vault/setup", json={"password": PASSWORD, "remember": True})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "keychain_unavailable"
+    assert not state.vault.initialized  # nothing half-created
+    # Without "remember" the vault works; storing an API key reports the missing keychain.
+    assert c.post("/vault/setup", json={"password": PASSWORD}).status_code == 200
+    r = c.put("/secrets/llm", json={"api_key": API_KEY})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "keychain_unavailable"
+    state.lock()
 
 
 def test_llm_test_without_key_is_a_clear_error(client):

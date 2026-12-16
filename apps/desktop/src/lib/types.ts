@@ -30,6 +30,7 @@ export interface AppSettings {
 export interface VaultStatus {
   initialized: boolean
   unlocked: boolean
+  keychain: boolean
 }
 
 export interface Health {

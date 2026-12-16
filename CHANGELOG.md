@@ -11,6 +11,7 @@
 - **Tooling:** sidecar build script (PyInstaller), dev engine launcher, CI for Linux/Windows/macOS with unsigned Windows (NSIS/MSI) and macOS (DMG) installers.
 
 ### Tests
-- Engine: 30 pytest tests (vault, encryption at rest, migrations, API auth, CORS, keychain-only API key, redaction, LLM policy, request shape, sidecar protocol).
+- Engine: 31 pytest tests (vault, encryption at rest, migrations, API auth, CORS, keychain-only API key, missing-keychain fallback, redaction, LLM policy, request shape, sidecar protocol).
+- Packaged app: release build launched on Linux (virtual display); first run created the encrypted database and the engine exited with the app.
 - UI: 5 Vitest tests, 5 Playwright end-to-end tests against the real engine (Arabic RTL first run, palette, keychain, local-only, English LTR mirroring, lock/unlock).
 - Shell: 2 Rust unit tests; clippy with warnings denied.

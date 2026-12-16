@@ -6,7 +6,15 @@ import { useI18n } from '../i18n'
 import { EngineApiError } from '../lib/engine'
 import { useEngine } from '../lib/engine-context'
 
-export function VaultScreen({ mode, onDone }: { mode: 'setup' | 'unlock'; onDone: () => void }) {
+export function VaultScreen({
+  mode,
+  keychain,
+  onDone,
+}: {
+  mode: 'setup' | 'unlock'
+  keychain: boolean
+  onDone: () => void
+}) {
   const { t, errorText, lang, setLang } = useI18n()
   const engine = useEngine()
   const [password, setPassword] = useState('')
@@ -73,10 +81,12 @@ export function VaultScreen({ mode, onDone }: { mode: 'setup' | 'unlock'; onDone
             dir="ltr"
           />
         )}
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5" />
-          <span>{t('vault.remember')}</span>
-        </label>
+        {keychain && (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5" />
+            <span>{t('vault.remember')}</span>
+          </label>
+        )}
         {error && <Alert>{error}</Alert>}
         <Button type="submit" className="w-full" disabled={busy || !password}>
           {busy ? t('common.loading') : t(mode === 'setup' ? 'vault.create' : 'vault.unlock')}

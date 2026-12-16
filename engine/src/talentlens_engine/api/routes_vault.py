@@ -17,7 +17,11 @@ class LockBody(BaseModel):
 
 
 def _status(state: EngineState) -> dict:
-    return {"initialized": state.vault.initialized, "unlocked": state.unlocked}
+    return {
+        "initialized": state.vault.initialized,
+        "unlocked": state.unlocked,
+        "keychain": state.keychain_available,
+    }
 
 
 @router.get("/status")

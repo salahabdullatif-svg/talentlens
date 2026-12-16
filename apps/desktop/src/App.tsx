@@ -79,8 +79,8 @@ function VaultGate() {
     )
   }
   if (!health.data) return null
-  const { initialized, unlocked } = health.data.vault
-  if (!unlocked) return <VaultScreen mode={initialized ? 'unlock' : 'setup'} onDone={refresh} />
+  const { initialized, unlocked, keychain } = health.data.vault
+  if (!unlocked) return <VaultScreen mode={initialized ? 'unlock' : 'setup'} keychain={keychain} onDone={refresh} />
   return (
     <HashRouter>
       <Workspace
