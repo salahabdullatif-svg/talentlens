@@ -8,7 +8,8 @@ Outcomes:
 - parsing error → document failed (no retry, except a timeout which is retried once);
 - AI unavailable (no key, local-only mode, spending cap) → job *blocked*, document
   *waiting*; blocked jobs resume when the condition changes (`resume_blocked`);
-- transient AI error → retried with exponential backoff, at most MAX_ATTEMPTS times.
+- transient AI error or failed OCR → retried with exponential backoff, at most MAX_ATTEMPTS
+  times.
 """
 
 from __future__ import annotations
@@ -262,6 +263,13 @@ class ProcessingQueue:
                 self._retry_later(job, exc.code, exc.message)
             else:
                 self._finish(job, "failed", exc.code, exc.message)
+            return None
+        if "ocr_failed" in doc.warnings:
+            # A page needed OCR and OCR failed (often a busy machine). Its text layer is
+            # unreliable — possibly a broken font map that de-identification cannot read —
+            # so try again later instead of sending it on; after MAX_ATTEMPTS it fails and
+            # can be retried by hand.
+            self._retry_later(job, "ocr_failed", "OCR failed on a page that needs it.")
             return None
         findings = scan(doc)
         self.db.execute(

@@ -16,9 +16,10 @@ from pathlib import Path
 
 from PIL import Image
 
+from ..text.language import detect_language
 from .detect import detect_type
 from .model import ExtractedDocument, Page
-from .ocr import OcrResult, find_tesseract, ocr_image
+from .ocr import DEFAULT_LANGS, OcrResult, find_tesseract, ocr_image
 from .quality import text_quality
 
 MAX_BYTES = 25 * 1024 * 1024
@@ -141,7 +142,9 @@ def _pdf(data: bytes, tess: str | None) -> ExtractedDocument:
                 pix = page.get_pixmap(dpi=300)
                 img = Image.open(io.BytesIO(pix.tobytes("png")))
                 result = _safe_ocr(img, tess, warnings)
-                if result and len(result.text) > len(text):
+                if result and (
+                    len(result.text) > len(text) or text_quality(result.text) > text_quality(text)
+                ):
                     pages.append(
                         Page(
                             number=index,
@@ -176,9 +179,23 @@ def _invisible_spans(page) -> set[tuple[int, int, str]]:
     return out
 
 
+_TESS_LANG = {"ar": "ara", "en": "eng", "fr": "fra"}
+
+
 def _safe_ocr(img: Image.Image, tess: str, warnings: list[str]) -> OcrResult | None:
+    """OCR with all supported languages, then once more with only the languages found on
+    the page (fewer candidate scripts read Arabic noticeably better); keep the result with
+    the higher mean word confidence."""
     try:
-        return ocr_image(img, tess)
+        first = ocr_image(img, tess)
+        found = [_TESS_LANG[x] for x in detect_language(first.text).languages if x in _TESS_LANG]
+        if found and "eng" not in found:
+            found.append("eng")  # e-mails, links and tool names are always Latin
+        narrowed = "+".join(dict.fromkeys(found))
+        if not narrowed or narrowed == DEFAULT_LANGS:
+            return first
+        second = ocr_image(img, tess, langs=narrowed)
+        return second if second.confidence >= first.confidence else first
     except (subprocess.SubprocessError, OSError):
         warnings.append("ocr_failed")
         return None
@@ -214,6 +231,10 @@ def _docx(data: bytes) -> ExtractedDocument:
         return "".join(parts).strip() if par.runs else par.text.strip()
 
     for section in document.sections:
+        # A header "linked to previous" has no part of its own; reading it would make
+        # python-docx create one from a template (and mutate the document).
+        if section.header.is_linked_to_previous:
+            continue
         for par in section.header.paragraphs:
             if t := paragraph_text(par):
                 lines.append(t)

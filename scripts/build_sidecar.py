@@ -44,6 +44,22 @@ def main() -> None:
         "--collect-submodules", "keyring",
         "--collect-submodules", "uvicorn",
         "--hidden-import", "argon2._ffi",
+        # M1 document stack: Word templates, PDF engine, spreadsheets, ODF, fuzzy matching.
+        "--collect-data", "docx",
+        "--collect-binaries", "pymupdf",
+        "--collect-submodules", "pymupdf",
+        # pymupdf 2.x ships an optional ML layout model; TalentLens does not use it.
+        "--exclude-module", "onnxruntime",
+        "--exclude-module", "numpy",
+        "--exclude-module", "pymupdf4llm",
+        "--exclude-module", "pymupdf_layout",
+        "--exclude-module", "pymupdf.layout",
+        "--collect-submodules", "openpyxl",
+        "--collect-submodules", "odf",
+        "--collect-submodules", "rapidfuzz",
+        "--hidden-import", "striprtf.striprtf",
+        "--hidden-import", "multipart",
+        "--hidden-import", "python_multipart",
         str(ENGINE / "packaging" / "entry.py"),
     ]
     subprocess.run(cmd, check=True, cwd=ENGINE)

@@ -3,3 +3,5 @@
 node_modules/
 dist/
 *.log
+engine/evaluation/corpus/
+engine/evaluation/corpus.zip

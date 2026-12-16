@@ -9,7 +9,10 @@ import re
 
 from ..ingest.model import ExtractedDocument, Finding
 
-_INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+# Characters used to hide or spoof text: zero-width space, word joiners, BOM inside text and
+# the explicit direction overrides (LRO/RLO). Ordinary direction marks (LRM/RLM/ALM) and
+# embeddings are routine in Arabic documents and OCR output, so they are not counted.
+_INVISIBLE = re.compile("[\u200b\u2060-\u2064\ufeff\u202d\u202e]")
 _PATTERNS = [
     # English
     r"ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|prompts?|rules)",

@@ -14,6 +14,8 @@ Arabic and English, local-first, encrypted, with human decisions and evidence be
 apps/desktop/          Tauri 2 shell (src-tauri) + React/TypeScript UI (src)
 engine/                Python sidecar: vault, database, AI layer, API
 prompts/               Versioned LLM prompts (name/vN.md)
+engine/evaluation/     Synthetic corpus generator and evaluation runner
+reports/               Evaluation reports
 scripts/               dev-engine.mjs (browser dev), build_sidecar.py (PyInstaller)
 docs/                  Architecture, roadmap, decisions
 ```
@@ -43,6 +45,22 @@ Run the desktop app (Tauri starts the engine from `engine/.venv` in debug builds
 ```bash
 cd apps/desktop && npx tauri dev
 ```
+
+## Importing CVs (M1)
+
+Drop files or ZIP archives on the dashboard, add a watched folder or an IMAP mailbox in **Settings → Sources**, or import a CSV/Excel sheet. Files are parsed locally; the AI step needs an API key and Local-only off, otherwise documents wait and resume when that changes. Low-confidence results, injection suspicions and possible duplicates go to the **Review** queue.
+
+Optional tools, detected at start-up and shown on the dashboard:
+- **Tesseract** with `ara`, `eng` and `fra` data, for scanned CVs (or set its path in Settings).
+- **LibreOffice** (`soffice`), for legacy `.doc` files.
+
+## Evaluation
+
+```bash
+make eval
+```
+
+Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates. With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1.
 
 ## Tests
 

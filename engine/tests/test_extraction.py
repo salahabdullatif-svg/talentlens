@@ -297,3 +297,11 @@ def test_corrections_become_guidance_without_identifiers(unlocked):
         unlocked, _model_answer(), corrections=[Correction("skills[0].name", "Exel", "Excel")]
     )
     assert "'Exel'" in provider.calls[0].system
+
+
+def test_deidentify_table_cells_independently():
+    d = deidentify(
+        "Date of birth: 06/03/1986 | - Reduced closing time by 40%\nNationality: Lebanese | EDUCATION"
+    )
+    assert d.sanitized.text == "- Reduced closing time by 40%\nEDUCATION"
+    assert d.identity.protected == {"date_of_birth": "06/03/1986", "nationality": "Lebanese"}

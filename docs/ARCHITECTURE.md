@@ -64,7 +64,7 @@ flowchart LR
 | **Rust core (apps/desktop/src-tauri)** | Starts/stops sidecar, generates per-session 256-bit token, hands `{url, token}` to the UI, updater (M7), native dialogs | Handshake over stdin, never argv/env; engine exits when stdin closes (ADR-009, ADR-016) |
 | **Vault & secrets** | Argon2id(master password) → SQLCipher raw key; OS keychain (via `keyring`) for the API key and the optional remembered DB key | Wrong password = SQLCipher cannot read page 1 |
 | **Engine API** | FastAPI routers per module; SSE for progress streams; token + role check middleware | Binds `127.0.0.1`, random free port, reported to Rust on stdout handshake |
-| **Job queue** | `jobs` table, states `queued/running/succeeded/failed/paused`, exponential back-off, idempotent steps keyed by (file_hash, step, version) | Survives restart; worker pool (CPU-bound parsing in process pool) |
+| **Job queue** | `jobs` table, states `pending/running/blocked/done/failed/cancelled`, back-off 30 s × 2ⁿ (4 attempts), two phases (local text stored, then AI), blocked jobs resume when settings change (ADR-021) | Survives restart; 2 worker threads; parsing in a spawned sandbox process |
 | **Ingestion** | Type sniffing (magic bytes), PyMuPDF/python-docx/odfpy/striprtf, LibreOffice-free DOC via `antiword`-style fallback or flagged; Tesseract `ara+eng+fra` OCR when text layer is missing or quality score low; sandbox limits (size, page count, timeout, subprocess) | Text-quality heuristic triggers OCR |
 | **Normalization** | Arabic normalizer (alef/ya/ta-marbuta, tashkeel, tatweel, Arabic-Indic digits), language detection per block, date parsing (Arabic month names, Hijri flag) | Pure functions, heavily unit-tested |
 | **Extraction** | LLM structured extraction to `CandidateProfile` schema with `source_span` per field; one retry with validation error; few-shot examples from Review Queue corrections | Deterministic derived metrics computed in code afterwards |
@@ -117,6 +117,8 @@ erDiagram
   AI_RUN ||--o{ CRITERION_SCORE : "model, prompt_version, tokens, cost"
   AUDIT_LOG }o--|| USER : ""
 ```
+
+As built in M1 (ADR-018), a version stores the whole validated profile as JSON; the per-section tables above are derived in M2 where search needs them.
 
 Key tables beyond the diagram: `documents` (blob path, hash, mime, source, consent, retention_until), `jobs_queue`, `review_corrections` (few-shot store), `settings`, `ai_cache`, `cost_ledger`, `saved_searches`, `tags`, `notes`, `email_templates`, `fts_candidates` (FTS5), `vec_candidates` (vec0).
 

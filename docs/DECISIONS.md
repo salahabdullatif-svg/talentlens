@@ -52,3 +52,18 @@ Format: Context · Decision · Consequences. Status is *Accepted* unless noted.
 
 ## ADR-017 Engine in one file (PyInstaller `--onefile`) for M0
 **Context:** One-file start-up measured at ~1.9 s on Linux (extraction to a temp dir). **Decision:** Keep `--onefile` until M7; switch to `--onedir` there if the 3-second cold-start budget is at risk on Windows. **Consequences:** Simpler bundling now; a measured decision point later.
+
+## ADR-018 Profiles stored as validated JSON versions
+**Context:** M1 needs versions, diffs and reviewer corrections before search exists. **Decision:** Each `candidate_versions` row holds the full validated `CandidateProfile` as JSON with its origin (`ai`, `review`, `manual`) and a field diff from the previous version; identity (name, contacts, protected attributes) lives in `candidate_identity`; matching keys (normalized e-mail, phone without country code or leading zeros) in `candidate_keys`. Normalized tables for experiences and skills are added in M2 only where search needs them. **Consequences:** Simple versioning and erasure now; M2 indexes from the JSON.
+
+## ADR-019 Duplicate policy: link, version, or ask — never merge by name alone
+**Decision:** Identical file (SHA-256) → recorded as a duplicate of the existing document. Same e-mail or phone → new version of that candidate, unless the names clearly disagree (token-sort ratio < 60), then a review item. Similar names only (skeleton score ≥ 92) → review item ("merge" or "keep separate"). **Consequences:** No silent wrong merges (0 on the corpus); a person decides doubtful cases.
+
+## ADR-020 OCR fallback and second pass
+**Context:** Some Arabic PDFs have a text layer whose font map is broken (letters come out as wrong code points); the evaluation measured ~50 % accuracy on them. **Decision:** A broken-Arabic-map ratio above 3 % reduces the text-quality score and forces OCR; OCR is preferred when it is longer or of higher quality. After a first `ara+eng+fra` pass, a second pass with only the detected languages (plus English) runs and the higher-confidence result is kept. Tesseract's direction marks are stripped. **Consequences:** Text-layer accuracy 100 %, OCR 93 % on the corpus, at roughly double the OCR time for scanned files.
+
+## ADR-021 Queue waits instead of failing
+**Decision:** When the AI cannot run for a reason the user can fix (no key, Local-only, spending cap, rejected key, unknown model) the document waits with that reason and resumes automatically after the setting changes; transient errors — and a page whose OCR failed, whose text layer may be unreadable to de-identification — retry with back-off (30 s × 2ⁿ, four attempts); invalid output or refusals fail and can be retried by hand. Text extraction is stored first, so a resumed job never re-parses. **Consequences:** Local-only mode still ingests and OCRs everything; nothing is lost on restart.
+
+## ADR-022 Slimmer sidecar
+**Decision:** PyMuPDF's optional layout/ML stack (onnxruntime, numpy, pymupdf4llm) is excluded from the PyInstaller build. **Consequences:** 156 MB → 127 MB; one-file cold start measured 3.2 s on Linux, so ADR-017's `--onedir` decision is due in M7.

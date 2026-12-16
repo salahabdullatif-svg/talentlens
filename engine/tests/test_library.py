@@ -239,6 +239,31 @@ def test_transient_error_backs_off_then_fails(lib):
     assert client.post("/queue/retry").json()["jobs"] == {"pending": 1}
 
 
+def test_failed_ocr_retries_instead_of_sending_unreliable_text(lib):
+    from talentlens_engine.ingest.model import ExtractedDocument, Page
+
+    state, client, provider = lib
+    calls = []
+
+    def flaky_extract(data, filename, tess):
+        calls.append(filename)
+        warnings = ["ocr_failed"] if len(calls) == 1 else []
+        return ExtractedDocument(
+            file_type="txt", pages=[Page(number=1, text=SAMI, method="text")], warnings=warnings
+        )
+
+    state.queue.extract_fn = flaky_extract
+    upload(client, ("s.txt", SAMI))
+    assert state.queue.process_next()
+    job = state.db.query_one("SELECT * FROM jobs")
+    assert job["status"] == "pending" and job["last_error"] == "ocr_failed"
+    assert state.db.query_one("SELECT pages_json FROM documents")["pages_json"] is None
+    assert not provider.calls  # nothing reached the AI
+    state.db.execute("UPDATE jobs SET next_run_at = '2000-01-01T00:00:00.000Z'")
+    drain(state)
+    assert len(calls) == 2 and client.get("/queue").json()["documents"] == {"done": 1}
+
+
 def test_pause_and_resume(lib):
     state, client, _ = lib
     assert client.post("/queue/pause").json()["paused"] is True

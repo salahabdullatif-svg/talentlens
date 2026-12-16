@@ -136,38 +136,50 @@ def _guess_name(lines: list[str]) -> str | None:
     return None
 
 
+def _process_cell(
+    cell: str, ident: IdentityCapture, counters: dict[str, int]
+) -> tuple[str | None, int]:
+    """Returns (text to keep or None, number of protected/ID values removed)."""
+    norm = normalize_arabic(cell)
+    for attr, rx in _LABEL_RES.items():
+        m = rx.match(norm)
+        if not m:
+            continue
+        parts = re.split(r"[:：\-–]", cell, maxsplit=1)
+        value = parts[1].strip() if len(parts) == 2 else m.group(1).strip()
+        if attr == "name":
+            ident.name = ident.name or value
+            return cell, 0  # tokenized below with the other identifiers
+        if attr == "address":
+            ident.address = value
+            counters["address"] += 1
+            return f"[[ADDRESS_{counters['address']}]]", 0
+        if attr == "id_number":
+            ident.id_numbers.append(value)
+            return None, 1
+        ident.protected[attr] = value
+        return None, 1  # protected attribute: never leaves this machine
+    return cell, 0
+
+
 def deidentify(text: str) -> Deidentified:
     ident = IdentityCapture()
     kept: list[str] = []
     removed = 0
-    personal_n = 0
+    counters = {"address": 0}
     lines = text.splitlines()
     for line in lines:
-        norm = normalize_arabic(line)
-        matched = False
-        for attr, rx in _LABEL_RES.items():
-            m = rx.match(norm)
-            if not m:
-                continue
-            parts = re.split(r"[:：\-–]", line, maxsplit=1)
-            value = parts[1].strip() if len(parts) == 2 else m.group(1).strip()
-            if attr == "name":
-                ident.name = ident.name or value
-                kept.append(line)  # tokenized below with the other identifiers
-            elif attr == "address":
-                ident.address = value
-                personal_n += 1
-                kept.append(f"[[ADDRESS_{personal_n}]]")
-            elif attr == "id_number":
-                ident.id_numbers.append(value)
-                removed += 1
-            else:
-                ident.protected[attr] = value
-                removed += 1  # protected attribute: the line never leaves this machine
-            matched = True
-            break
-        if not matched:
-            kept.append(line)
+        # Table rows and one-line headers join cells with " | ": each cell is judged on its
+        # own, so a protected cell never takes a neighbouring column's content with it.
+        cells = line.split(" | ") if " | " in line else [line]
+        out_cells: list[str] = []
+        for cell in cells:
+            kept_cell, dropped = _process_cell(cell, ident, counters)
+            removed += dropped
+            if kept_cell is not None:
+                out_cells.append(kept_cell)
+        if out_cells:  # a line made only of protected cells disappears entirely
+            kept.append(" | ".join(out_cells))
     ident.name = ident.name or _guess_name(lines)
     joined = "\n".join(kept)
     ident.emails = sorted(set(_EMAIL.findall(joined)))

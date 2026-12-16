@@ -75,6 +75,8 @@ def ocr_image(
             continue
         if c >= 0 and (row.get("text") or "").strip():
             confs.append(c / 100)
+    # Tesseract adds LRM/RLM marks around mixed-direction runs; they carry no content.
+    text = text.replace("\u200e", "").replace("\u200f", "")
     return OcrResult(
         text=text.strip(), confidence=round(sum(confs) / len(confs), 3) if confs else 0.0
     )
