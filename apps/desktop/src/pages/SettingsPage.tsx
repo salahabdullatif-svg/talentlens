@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, PlugZap } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
+import { SourcesCard } from '../components/SourcesCard'
 import { PageHeader } from '../components/Shell'
 import { Button } from '../components/ui/button'
 import { Card, CardHeader } from '../components/ui/card'
@@ -22,6 +24,11 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
   const [edits, setEdits] = useState<AppSettings | null>(null) // null = no unsaved changes
   const [apiKey, setApiKey] = useState('')
   const draft = edits ?? settings.data ?? null
+  const location = useLocation()
+  const loaded = !!settings.data
+  useEffect(() => {
+    if (loaded && location.hash === '#sources') document.getElementById('sources')?.scrollIntoView()
+  }, [loaded, location.hash])
 
   const describe = (e: unknown) =>
     e instanceof EngineApiError ? errorText(e.code, e.message) : t('common.error')
@@ -190,6 +197,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
           </div>
         </Card>
 
+        <SourcesCard />
         <Card>
           <CardHeader title={t('settings.security')} />
           <div className="flex flex-wrap gap-2">

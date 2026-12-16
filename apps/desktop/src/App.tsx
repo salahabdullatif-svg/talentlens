@@ -9,8 +9,11 @@ import { EngineClient, resolveConnection } from './lib/engine'
 import { EngineProvider, useEngine } from './lib/engine-context'
 import { applyTheme, storedTheme, useSystemThemeListener } from './lib/theme'
 import { NAV } from './nav'
+import { CandidateDetailPage } from './pages/CandidateDetailPage'
+import { CandidatesPage } from './pages/CandidatesPage'
 import { Dashboard } from './pages/Dashboard'
 import { EmptySection } from './pages/EmptySection'
+import { ReviewItemPage, ReviewListPage } from './pages/ReviewPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { VaultScreen } from './pages/VaultScreen'
 
@@ -112,6 +115,10 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/settings" element={<SettingsPage onLock={onLock} />} />
+        <Route path="/candidates" element={<CandidatesPage />} />
+        <Route path="/candidates/:id" element={<CandidateDetailPage />} />
+        <Route path="/review" element={<ReviewListPage />} />
+        <Route path="/review/:id" element={<ReviewItemPage />} />
         {NAV.filter((n) => n.milestone).map((n) => (
           <Route key={n.key} path={n.path} element={<EmptySection item={n} />} />
         ))}

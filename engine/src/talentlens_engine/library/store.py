@@ -20,6 +20,7 @@ from rapidfuzz import fuzz, process
 from ulid import ULID
 
 from ..db.database import Database
+from ..extraction.derived import compute_metrics, enrich_experiences, skill_recency
 from ..extraction.extractor import Correction, ExtractionOutcome
 from ..extraction.identity import IdentityCapture
 from ..extraction.schema import CandidateProfile
@@ -414,6 +415,13 @@ def save_reviewed_profile(
     if not item or item["kind"] != "extraction" or item["status"] != "open":
         raise LookupError("review item not found or not open")
     corrections: list[Correction] = []
+    if profile is not None:
+        # Dates or titles may have changed: metrics are recomputed by code, never trusted
+        # from the client.
+        enrich_experiences(profile.experiences)
+        profile.derived = compute_metrics(profile.experiences)
+        for s in profile.skills:
+            s.last_used_year = skill_recency(s.name, profile.experiences)
     with db.transaction() as conn:
         version_id = item["version_id"]
         if profile is not None:

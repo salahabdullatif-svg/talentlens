@@ -37,10 +37,10 @@ test('command palette navigates; sections show honest empty states', async ({ pa
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'لوحة التحكم' })).toBeVisible()
   await page.keyboard.press('Control+k')
-  await page.getByRole('dialog').getByRole('textbox').fill('المرشح')
+  await page.getByRole('dialog').getByRole('textbox').fill('الوظائف')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'المرشحون' })).toBeVisible()
-  await expect(page.getByText('المرحلة M2')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'الوظائف' })).toBeVisible()
+  await expect(page.getByText('المرحلة M3')).toBeVisible()
 })
 
 test('API key goes to the keychain; local-only mode blocks cloud AI', async ({ page }) => {

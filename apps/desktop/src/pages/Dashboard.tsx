@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Circle, CloudOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { QueueCard } from '../components/ImportPanel'
 import { PageHeader } from '../components/Shell'
 import { Card, CardHeader } from '../components/ui/card'
 import { useI18n } from '../i18n'
@@ -73,13 +74,15 @@ export function Dashboard() {
             </dl>
           )}
         </Card>
-        <Card className="lg:col-span-3">
+        <QueueCard />
+        <Card className="lg:col-span-2">
           <CardHeader title={t('dashboard.database')} />
           {db && (
-            <dl className="grid gap-4 text-sm sm:grid-cols-3">
+            <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <Stat label={t('dashboard.encryption')} value={`SQLCipher ${db.sqlcipher}`} />
               <Stat label={t('dashboard.schema')} value={db.schema} />
               <Stat label={t('dashboard.vectors')} value={`sqlite-vec ${db.sqlite_vec}`} />
+              <Stat label={t('dashboard.ocr')} value={health.data?.tools?.ocr ? 'Tesseract ✓' : '—'} />
             </dl>
           )}
         </Card>
