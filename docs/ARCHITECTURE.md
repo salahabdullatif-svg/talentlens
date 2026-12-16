@@ -129,7 +129,7 @@ Key tables beyond the diagram: `documents` (blob path, hash, mime, source, conse
 | Tauri 2 | ~10 MB installer, low RAM, keychain + updater plugins |
 | React/TS/Vite + Tailwind + shadcn/ui | Fast iteration; logical properties make RTL mirroring clean |
 | Python 3.12 sidecar (FastAPI, PyInstaller) | Best parsing/OCR/NLP ecosystem; isolated from UI thread |
-| SQLite + SQLCipher (via `sqlcipher3` wheel) | Single encrypted file, zero admin |
+| SQLite + SQLCipher (via `sqlcipher3` wheels: Windows, macOS, Linux) | Single encrypted file, zero admin |
 | FTS5 + sqlite-vec | Hybrid search in the same transactional store; 50k × 1024-d int8 brute-force < 100 ms |
 | BGE-M3 ONNX (int8) | Strong Arabic/multilingual retrieval locally; no per-doc cost |
 | Tesseract 5 (ara+eng+fra) | Open, offline, bundled traineddata |
