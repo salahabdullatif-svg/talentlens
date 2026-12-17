@@ -350,6 +350,16 @@ def delete_candidate(candidate_id: str, state: EngineState = Depends(engine)) ->
             " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
             (candidate_id,),
         )
+        # Match evaluations: their cached answers and feedback (results cascade).
+        conn.execute(
+            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM match_results"
+            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
+            (candidate_id,),
+        )
+        conn.execute(
+            "DELETE FROM ai_feedback WHERE target_type = 'match' AND target_id LIKE ?",
+            (f"%:{candidate_id}",),
+        )
         remove_candidate(conn, candidate_id)
         conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
     audit.record(state.db, "candidate.erased", entity_type="candidate", entity_id=candidate_id)

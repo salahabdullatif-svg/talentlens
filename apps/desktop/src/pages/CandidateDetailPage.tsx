@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DocumentViewer } from '../components/DocumentViewer'
 import { IntelligenceCardPanel } from '../components/IntelligenceCard'
+import { CandidateJobs } from '../components/CandidateJobs'
 import { Memberships } from '../components/Memberships'
 import { ProfileView } from '../components/ProfileView'
 import { Badge } from '../components/ui/badge'
@@ -155,6 +156,7 @@ export function CandidateDetailPage() {
         </div>
         <div className="space-y-5 xl:col-span-2">
           <Memberships candidateId={candidate.id} />
+          <CandidateJobs candidateId={candidate.id} />
           <Card>
             <CardHeader title={t('candidates.contact')} />
             {identity ? (

@@ -1,5 +1,31 @@
 # Changelog
 
+## M3 — Jobs & matching (0.4.0)
+
+### Added
+- **Job Profile Studio:** create a job from a pasted description, a title only, a file (PDF/DOCX/… read in the parsing sandbox), a blank profile, or "find more like this" from a candidate (drafted in code from the structured profile, no AI, no personal attributes). The AI drafter (`job_profile` v1, deep tier, contact details tokenized, text treated as untrusted data) returns plain words that code maps to taxonomy ids; weights come from its 1–5 importance, computed in code; a "native" language level is capped at fluent. Nothing is saved until the recruiter clicks Create; words that asked for protected attributes and words not found in the taxonomy are listed.
+- **Profiles:** purpose, responsibilities, location, years, occupations and up to 30 criteria (skill, experience, competency with behavioural indicators, education, language, certification, location, role, other), each with must-have and trainable flags and a weight; weights always sum to 100 (sliders rebalance the others in proportion). Must-haves with a structured check are knock-outs applied in code. Every change is a new immutable version.
+- **Proxy-bias guard (code):** warns on criteria and text that can stand in for age (graduation years, "young", maximum experience), gender, nationality, religion, marital status, appearance, health, "native speaker" and neighbourhoods, in Arabic, English and French, live while editing. "Lebanese labour law" is not flagged; "Lebanese nationals" is.
+- **Market-reality check:** how many people in the archive meet each must-have and all of them, what relaxing each one would add, and the effect of asking ~30% fewer years ("139 of 3,000 meet all must-haves; relaxing IFRS expands to 971").
+- **Three-stage matching:** (1) knock-outs as SQL over the facet tables; (2) a structured pre-score in code (share of each criterion met, occupation fit) fused by RRF with hybrid retrieval of the job text, top N (default 100); (3) the `criterion_scoring` v1 prompt (deep tier) scores the de-identified CV against every criterion on a 0–4 BARS scale with quotes, a recommendation paragraph, confidence, transferable skills and trainable gaps. The Match Score (Σ weight × score/4), the tier (Strong, Potential, Stretch, Not a match) and the hidden-gem flag are computed in code; quotes are located in the CV, and a score of 2+ without a verifiable quote is marked. Six evaluations run in parallel; results stream into the page as they finish; a run can be stopped. Without an API key or in Local-only mode, stages 1–2 still rank and the reason is shown. No candidate is rejected automatically.
+- **Re-scoring:** saving a new version re-runs the job's latest match in the background with the same settings; answers are cached per CV version, job version, prompt version and model.
+- **Reverse matching:** each candidate page lists the open jobs that fit best, with the must-haves they miss, and the latest AI score when there is one.
+- **Bilingual job description:** `job_description` v1 writes the advert in Arabic and English (inclusive wording) from the profile; download as DOCX (Arabic right-to-left, then English).
+- **Five synthetic sample jobs** (Finance Manager, Data Engineer, محاسب أول, HR Manager, Cybersecurity Engineer) loaded in one click.
+- **Erasure** also removes a candidate's match results, their cached AI answers and feedback.
+- **UI:** Jobs list and creation panel; job studio with Profile, Market check, Matching, Job description and Versions tabs; Matching overview of every open job; "Best jobs for this candidate" and "Find more like this" on the candidate page; Arabic and English throughout.
+- **Evaluation:** `make eval` adds a matching section: nDCG@10 and P@10 of the code ranking against graded gold relevance from the synthetic ground truth, knock-out agreement, the market check, fairness pairs and latency on 20,000 profiles. `make eval-ai` adds stage 3: nDCG@10 after the AI re-rank and score stability over three independent runs.
+
+### Results (reports/eval_2026-12-17.md)
+- nDCG@10 of the code ranking: 0.991 (mean of the 5 sample jobs; four at 1.000, Data Engineer 0.957); P@10 = 1.0 for all. Read with the caveat in the report: the gold and the pre-score use the same criteria.
+- Fairness pairs: 20/20 CVs differing only in name, date of birth, gender, marital status, nationality and religion reach the model as identical text.
+- Stages 1–2 on 20,000 profiles: 84–111 ms per job; market check 8–44 ms.
+- Stage 3 and score stability: not measured yet (needs a real API key; never simulated).
+
+### Tests
+- Engine: 142 pytest tests (25 new: profile rules, proxy guard in three languages, AI-draft mapping, draft API payload, CRUD and versions, clone, market counts, nDCG ≥ 0.8 on the code ranking, deep matching with a deterministic test double (scores and tiers recomputed, unverified quotes, cache), local-only and missing-key paths, background re-scoring with an isolated failure, tier rules, erasure, bilingual description and DOCX).
+- UI: 14 Vitest tests (5 new: weight arithmetic, job studio editing and saving, match results with tiers, gems and evidence) and 17 Playwright end-to-end tests (3 new: sample jobs with sliders and a fairness warning, market check with code ranking and reverse matching, AI drafting refused in Local-only mode).
+
 ## M2 — Search & cards (0.3.0)
 
 ### Added

@@ -80,7 +80,12 @@ def ym(text: str) -> str | None:
     return f"{d.year:04d}-{d.month:02d}" if d.month else f"{d.year:04d}"
 
 
-def run(with_ai: bool = False, out_dir: Path = ROOT / "reports", search_n: int = 50_000) -> Path:
+def run(
+    with_ai: bool = False,
+    out_dir: Path = ROOT / "reports",
+    search_n: int = 50_000,
+    match_n: int = 20_000,
+) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
     rows: list[dict] = []
@@ -152,6 +157,11 @@ def run(with_ai: bool = False, out_dir: Path = ROOT / "reports", search_n: int =
         from . import search_eval
 
         report += "\n" + "\n".join(search_eval.report_section(search_eval.run(n=search_n)))
+    if match_n:
+        from . import match_eval
+
+        res = match_eval.run(n=match_n, with_ai=with_ai)
+        report += "\n" + "\n".join(match_eval.report_section(res))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -436,7 +446,10 @@ if __name__ == "__main__":
     ap.add_argument(
         "--search-n", type=int, default=50_000, help="profiles for the search benchmark; 0 skips"
     )
+    ap.add_argument(
+        "--match-n", type=int, default=20_000, help="profiles for the matching benchmark; 0 skips"
+    )
     args = ap.parse_args()
-    path = run(with_ai=args.with_ai, search_n=args.search_n)
+    path = run(with_ai=args.with_ai, search_n=args.search_n, match_n=args.match_n)
     print(f"report: {path}")
     sys.exit(0)

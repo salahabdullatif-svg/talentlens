@@ -574,3 +574,204 @@ export interface CardView {
   flags: ConsistencyFlag[]
   weights: Record<string, number>
 }
+
+// --- M3: job profiles and matching ---
+
+export type CriterionKind =
+  | 'role' | 'skill' | 'experience' | 'education' | 'language' | 'certification' | 'location'
+  | 'competency' | 'other'
+
+export interface Criterion {
+  id: string
+  kind: CriterionKind
+  label: string
+  description: string
+  indicators: string[]
+  must_have: boolean
+  weight: number
+  trainable: boolean
+  check: Filters | null
+}
+
+export interface JobProfile {
+  title: string
+  language: 'ar' | 'en' | 'fr'
+  purpose: string
+  responsibilities: string[]
+  location: string
+  employment_type: string
+  min_years: number | null
+  ideal_years: number | null
+  roles: string[]
+  criteria: Criterion[]
+}
+
+export interface ProxyWarning {
+  criterion_id: string | null
+  code: string
+  excerpt: string
+}
+
+export type JobOrigin = 'manual' | 'text' | 'file' | 'title' | 'clone' | 'sample'
+export type JobStatus = 'draft' | 'open' | 'closed'
+
+export interface JobRow {
+  id: string
+  title: string
+  status: JobStatus
+  origin: JobOrigin
+  updated_at: string
+  version: number
+  warnings: number
+  last_run_id: string | null
+}
+
+export interface DescriptionText {
+  title: string
+  summary: string
+  responsibilities: string[]
+  requirements: string[]
+  nice_to_have: string[]
+  closing: string
+}
+
+export interface JobDescription {
+  ar: DescriptionText
+  en: DescriptionText
+}
+
+export interface Job {
+  id: string
+  title: string
+  status: JobStatus
+  origin: JobOrigin
+  current_version_id: string
+  version: number
+  profile: JobProfile
+  warnings: ProxyWarning[]
+  description: JobDescription | null
+  created_at: string
+  updated_at: string
+  changed?: boolean
+}
+
+export interface JobVersion {
+  id: string
+  version: number
+  profile: JobProfile
+  warnings: ProxyWarning[]
+  created_at: string
+}
+
+export interface JobDraft {
+  profile: JobProfile
+  warnings: ProxyWarning[]
+  ignored: string[]
+  unmapped: string[]
+  origin: JobOrigin
+  model?: string | null
+  cached?: boolean
+  run_id?: string | null
+}
+
+export interface MarketItem {
+  criterion_id: string
+  label: string
+  meet: number
+  relaxed_total: number
+  gain: number
+}
+
+export interface MarketCheck {
+  pool: number
+  meet_all: number
+  must_haves: MarketItem[]
+  softer: { criterion_id: string; kind: 'min_years'; from: number; to: number; total: number }[]
+  unchecked: { criterion_id: string; label: string }[]
+  suggestion: MarketItem | null
+}
+
+export type MatchTier = 'strong' | 'potential' | 'stretch' | 'not_a_match'
+export type MatchStatus = 'pending' | 'running' | 'done' | 'failed' | 'skipped'
+
+export interface MatchRun {
+  id: string
+  job_id: string
+  job_version_id: string
+  job_version: number | null
+  status: 'running' | 'done' | 'failed' | 'cancelled'
+  deep: boolean
+  top_n: number
+  pool_id: string | null
+  pool_size: number
+  passed_knockout: number
+  retrieved: number
+  evaluated: number
+  failed: number
+  cost_usd: number
+  error_code: string | null
+  error_message: string | null
+  started_at: string
+  finished_at: string | null
+  progress: Record<MatchStatus, number>
+  tiers: Partial<Record<MatchTier, number>>
+  hidden_gems: number
+}
+
+export interface CriterionResult {
+  score: number
+  insufficient_evidence: boolean
+  rationale: string
+  evidence: EvidenceQuote[]
+  unsupported?: boolean
+  missing?: boolean
+}
+
+export interface MatchResultDetail {
+  criteria: Record<string, CriterionResult>
+  score: number
+  tier: MatchTier
+  gaps: string[]
+  trainable_gaps: string[]
+  transferable_skills: { skill: string; evidence: EvidenceQuote }[]
+  hidden_gem: boolean
+  recommendation: string
+  confidence: number
+  notes: string[]
+  evidence_total: number
+  evidence_found: number
+  verify: string[]
+}
+
+export interface MatchItem {
+  candidate_id: string
+  retrieval_rank: number
+  prescore: number
+  prescore_detail: Record<string, number>
+  status: MatchStatus
+  score: number | null
+  tier: MatchTier | null
+  hidden_gem: boolean
+  confidence: number | null
+  result: MatchResultDetail | null
+  cached: boolean
+  error_code: string | null
+  headline: string | null
+  role: string | null
+  experience_months: number | null
+  current_country: string | null
+  name: string | null
+}
+
+export interface CandidateJobMatch {
+  job_id: string
+  title: string
+  status: JobStatus
+  version: number
+  knockouts_failed: { criterion_id: string; label: string }[]
+  prescore: number
+  score: number | null
+  tier: MatchTier | null
+  hidden_gem: boolean
+  run_id: string | null
+}

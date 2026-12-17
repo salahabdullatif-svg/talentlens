@@ -6,7 +6,8 @@
  * dev server exposes the same information at `/__engine` (never present in a build).
  */
 import type {
-  AppSettings, CandidateDetail, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
+  AppSettings, CandidateDetail, CandidateJobMatch, Job, JobDraft, JobOrigin, JobProfile, JobRow, JobStatus,
+  JobVersion, MarketCheck, MatchItem, MatchRun, ProxyWarning, JobDescription, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
   SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
   TableImportResult, TablePreview, UploadResult, Usage, VaultStatus,
@@ -174,4 +175,45 @@ export class EngineClient {
     this.request<{ id: string; status: string }>('POST', `/candidates/${id}/card`, { regenerate })
   reportError = (targetType: 'card' | 'extraction' | 'search_interpretation', targetId: string, note: string) =>
     this.request<{ id: string }>('POST', '/ai-feedback', { target_type: targetType, target_id: targetId, note })
+
+  // --- M3: jobs and matching ---
+  jobs = () => this.request<{ items: JobRow[] }>('GET', '/jobs')
+  job = (id: string) => this.request<Job>('GET', `/jobs/${id}`)
+  createJob = (profile: JobProfile, origin: JobOrigin = 'manual', aiRunId: string | null = null) =>
+    this.request<Job>('POST', '/jobs', { profile, origin, ai_run_id: aiRunId })
+  updateJob = (id: string, profile: JobProfile) => this.request<Job>('PUT', `/jobs/${id}`, { profile })
+  setJobStatus = (id: string, status: JobStatus) => this.request<Job>('POST', `/jobs/${id}/status`, { status })
+  deleteJob = (id: string) => this.request<unknown>('DELETE', `/jobs/${id}`)
+  jobVersions = (id: string) => this.request<{ items: JobVersion[] }>('GET', `/jobs/${id}/versions`)
+  loadSampleJobs = () => this.request<{ created: string[] }>('POST', '/jobs/samples')
+  jobWarnings = (profile: JobProfile) =>
+    this.request<{ warnings: ProxyWarning[] }>('POST', '/jobs/warnings', { profile })
+  draftJob = (text: string, mode: 'text' | 'title', language?: 'ar' | 'en' | 'fr') =>
+    this.request<JobDraft>('POST', '/jobs/draft', { text, mode, language })
+  draftJobFile = (file: File, language?: 'ar' | 'en' | 'fr') => {
+    const form = new FormData()
+    form.append('file', file, file.name)
+    if (language) form.append('language', language)
+    return this.request<JobDraft>('POST', '/jobs/draft/file', form)
+  }
+  jobFromCandidate = (id: string) => this.request<JobDraft>('POST', `/jobs/from-candidate/${id}`)
+  market = (id: string) => this.request<MarketCheck>('GET', `/jobs/${id}/market`)
+  marketPreview = (profile: JobProfile) => this.request<MarketCheck>('POST', '/jobs/market', { profile })
+  startMatch = (id: string, opts: { deep: boolean; top_n: number; pool_id?: string | null; regenerate?: boolean }) =>
+    this.request<MatchRun>('POST', `/jobs/${id}/match`, opts)
+  matchRuns = (id: string) => this.request<{ items: MatchRun[] }>('GET', `/jobs/${id}/runs`)
+  matchRun = (id: string) => this.request<MatchRun>('GET', `/match-runs/${id}`)
+  matchResults = (id: string) => this.request<{ run: MatchRun; items: MatchItem[] }>('GET', `/match-runs/${id}/results`)
+  cancelMatch = (id: string) => this.request<MatchRun>('POST', `/match-runs/${id}/cancel`)
+  candidateJobs = (id: string) => this.request<{ items: CandidateJobMatch[] }>('GET', `/candidates/${id}/jobs`)
+  generateDescription = (id: string) =>
+    this.request<{ description: JobDescription }>('POST', `/jobs/${id}/description`)
+  /** The DOCX as a Blob (the token must stay in the header, never in a link). */
+  descriptionDocx = async (id: string): Promise<Blob> => {
+    const res = await fetch(`${this.conn.url}/jobs/${id}/description.docx`, {
+      headers: { Authorization: `Bearer ${this.conn.token}` },
+    }).catch(() => null)
+    if (!res || !res.ok) throw new EngineApiError('not_found', 'Not found', res?.status ?? 0)
+    return res.blob()
+  }
 }

@@ -61,13 +61,21 @@ Optional tools, detected at start-up and shown on the dashboard:
 - **Organize:** select results to add them to a pool/shortlist or a tag; a smart tag stores the current filters and applies to whoever matches; save a search to run it again.
 - **Intelligence card:** on a candidate page, open the "Intelligence card" tab and generate it (cloud AI on de-identified text; not available in Local-only mode). Click any quote to see it in the CV. Consistency flags are for you to check and never change the score.
 
+## Jobs and matching (M3)
+
+- **Jobs** (sidebar): load the five sample jobs, or create one from a pasted description, a title, a file or a blank profile (the AI drafts it; nothing is saved until you click Create). On a candidate page, "Find more like this" drafts a job from that profile in code.
+- **Profile:** edit criteria, must-haves and weights (they always total 100%). Fairness warnings appear while you type, for example on "native speaker", graduation years or a maximum experience.
+- **Market check:** how many people in your archive meet the must-haves, and what relaxing one would change.
+- **Matching:** knock-outs in code, a ranked shortlist, then (with an API key and Local-only off) an AI score per criterion with quotes from the CV. Tiers, hidden gems and the Match Score are computed in code and are suggestions: you decide. Saving a new version re-scores in the background.
+- **Job description:** generate the Arabic and English advert and download it as DOCX.
+
 ## Evaluation
 
 ```bash
 make eval
 ```
 
-Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1.
+Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it), and since M3 the matching evaluation: nDCG@10 of the code ranking for the five sample jobs, fairness pairs and latency on 20,000 profiles (`--match-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1, the AI re-ranking and score stability over three runs.
 
 ## Tests
 
