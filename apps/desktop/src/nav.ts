@@ -17,9 +17,9 @@ export const NAV: NavItem[] = [
   { key: 'jobs', path: '/jobs', icon: Briefcase },
   { key: 'matching', path: '/matching', icon: Sparkles },
   { key: 'compare', path: '/compare', icon: GitCompareArrows },
-  { key: 'pipeline', path: '/pipeline', icon: KanbanSquare, milestone: 'M5' },
+  { key: 'pipeline', path: '/pipeline', icon: KanbanSquare },
   { key: 'insights', path: '/insights', icon: BarChart3 },
-  { key: 'assistant', path: '/assistant', icon: Bot, milestone: 'M5' },
+  { key: 'assistant', path: '/assistant', icon: Bot },
   { key: 'review', path: '/review', icon: ClipboardCheck },
   { key: 'settings', path: '/settings', icon: Settings },
 ]

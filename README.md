@@ -76,13 +76,21 @@ Optional tools, detected at start-up and shown on the dashboard:
 - **Decision memo:** generate a recommendation memo, then download it as PDF or Word. You decide; the memo shows the model, prompt version and confidence.
 - **Insights** (sidebar): gap heatmap for open jobs with strategic options, pool analytics, and the skills trend; download everything as Excel. All computed locally.
 
+## Hiring workflow and assistant (M5)
+
+- **Pipeline** (sidebar): one Kanban board per job (New → Screened → Shortlisted → Interview → Offer → Hired / Rejected / On hold). Add people from match results, a candidate page or "Past applicants worth a look". Drag a card or click Move; every stage change asks for a reason and is kept in the decision log, which cannot be edited.
+- **Candidate page → Workflow:** pipelines, notes with a 1–5 rating, reminders (due ones appear on the Dashboard), emails and the full timeline.
+- **Candidate page → Interview kit:** questions aimed at the candidate's gaps and claims for one job, what a strong answer looks like, red flags, follow-ups and a 1–4 scorecard; download as Word. Questions on protected topics are removed automatically.
+- **Email:** after moving someone to Interview or Rejected, the board offers an invitation or regret draft (Arabic or English). Nothing is sent until you tick the approval box and click Send, or "Approve and copy" to send from your own mail program. Set up SMTP in Settings → Outgoing mail (the password goes to the system keychain) and edit the templates there.
+- **Assistant** (sidebar): ask about your candidates and jobs; answers cite records ([C1], [J1]) that link to the candidate or job. Questions beyond your data, or that filter on age, gender, religion, nationality or marital status, are refused. In Local-only mode it lists the records it found without writing an answer.
+
 ## Evaluation
 
 ```bash
 make eval
 ```
 
-Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it), and since M3 the matching evaluation: nDCG@10 of the code ranking for the five sample jobs, fairness pairs and latency on 20,000 profiles (`--match-n 0` skips it), and since M4 the heatmap against the ground truth, insight latency, the tie-breaker's position-bias guard and export checks (`--decide-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1, the AI re-ranking and score stability over three runs.
+Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it), and since M3 the matching evaluation: nDCG@10 of the code ranking for the five sample jobs, fairness pairs and latency on 20,000 profiles (`--match-n 0` skips it), and since M4 the heatmap against the ground truth, insight latency, the tie-breaker's position-bias guard and export checks (`--decide-n 0` skips it), and since M5 the assistant's scope and refusals on gold questions, the decision-log and email-approval guards against a local SMTP sink, and pipeline latency (`--workflow-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1, the AI re-ranking and score stability over three runs.
 
 ## Tests
 

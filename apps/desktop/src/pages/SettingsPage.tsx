@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, PlugZap } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { MailCard, TemplatesCard } from '../components/MailSettings'
 import { SemanticModelCard } from '../components/SemanticModelCard'
 import { SourcesCard } from '../components/SourcesCard'
 import { PageHeader } from '../components/Shell'
@@ -40,6 +41,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
       qc.setQueryData(['settings'], s)
       setEdits(null)
       qc.invalidateQueries({ queryKey: ['usage'] })
+      qc.invalidateQueries({ queryKey: ['mail-status'] })
       setLang(s.language)
       applyTheme(s.theme)
     },
@@ -199,6 +201,8 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
         </Card>
 
         <SemanticModelCard />
+        <MailCard mail={draft.mail} onChange={(mail) => set({ mail })} dirty={dirty} />
+        <TemplatesCard />
         <SourcesCard />
         <Card>
           <CardHeader title={t('settings.security')} />

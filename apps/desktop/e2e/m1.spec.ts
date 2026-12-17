@@ -13,7 +13,7 @@ const CV = Buffer.from(
 
 test('upload CVs: queued, duplicates detected, unsupported files rejected', async ({ page }) => {
   await page.goto('/#/candidates')
-  await expect(page.getByRole('heading', { name: 'Candidates', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Candidates', level: 1 })).toBeVisible()
   await page.getByTestId('file-input').setInputFiles({ name: 'rana.txt', mimeType: 'text/plain', buffer: CV })
   await expect(page.getByTestId('upload-result')).toHaveText('1 added, 0 already imported, 0 rejected')
 

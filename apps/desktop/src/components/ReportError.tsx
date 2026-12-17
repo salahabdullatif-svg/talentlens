@@ -4,7 +4,7 @@ import { useI18n } from '../i18n'
 import { useEngine } from '../lib/engine-context'
 import { Button } from './ui/button'
 
-export type FeedbackTarget = 'card' | 'extraction' | 'search_interpretation' | 'match' | 'pairwise' | 'memo'
+export type FeedbackTarget = 'card' | 'extraction' | 'search_interpretation' | 'match' | 'pairwise' | 'memo' | 'kit' | 'assistant'
 
 /** "Report error" on an AI output: stored locally with the run it refers to. */
 export function ReportError({ targetType, targetId }: { targetType: FeedbackTarget; targetId: string }) {

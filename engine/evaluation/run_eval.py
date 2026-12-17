@@ -86,6 +86,7 @@ def run(
     search_n: int = 50_000,
     match_n: int = 20_000,
     decide_n: int = 20_000,
+    workflow_n: int = 5_000,
 ) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
@@ -167,6 +168,10 @@ def run(
         from . import decide_eval
 
         report += "\n" + "\n".join(decide_eval.report_section(decide_eval.run(n=decide_n)))
+    if workflow_n:
+        from . import workflow_eval
+
+        report += "\n" + "\n".join(workflow_eval.report_section(workflow_eval.run(n=workflow_n)))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -457,9 +462,16 @@ if __name__ == "__main__":
     ap.add_argument(
         "--decide-n", type=int, default=20_000, help="profiles for the M4 benchmark; 0 skips"
     )
+    ap.add_argument(
+        "--workflow-n", type=int, default=5_000, help="profiles for the M5 checks; 0 skips"
+    )
     args = ap.parse_args()
     path = run(
-        with_ai=args.with_ai, search_n=args.search_n, match_n=args.match_n, decide_n=args.decide_n
+        with_ai=args.with_ai,
+        search_n=args.search_n,
+        match_n=args.match_n,
+        decide_n=args.decide_n,
+        workflow_n=args.workflow_n,
     )
     print(f"report: {path}")
     sys.exit(0)

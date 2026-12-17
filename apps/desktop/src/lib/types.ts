@@ -27,6 +27,17 @@ export interface AppSettings {
   tesseract_path: string | null
   queue_workers: number
   llm: LLMSettings
+  mail: MailSettings
+}
+
+export interface MailSettings {
+  company_name: string
+  sender_name: string
+  from_address: string
+  smtp_host: string
+  smtp_port: number
+  smtp_security: 'starttls' | 'ssl' | 'none'
+  smtp_username: string
 }
 
 export interface VaultStatus {
@@ -977,4 +988,267 @@ export interface SkillsTrend {
   radar: TrendSkill[]
   emerging: TrendSkill[]
   unmet_demand: TrendSkill[]
+}
+
+// --- M5: hiring workflow, interview kits, email, talent assistant ---
+
+export const STAGES = ['new', 'screened', 'shortlisted', 'interview', 'offer', 'hired', 'rejected', 'on_hold'] as const
+export type Stage = (typeof STAGES)[number]
+export type AppSource = 'manual' | 'match' | 'search' | 'compare' | 'rediscovery'
+
+export interface PipelineCard {
+  id: string
+  candidate_id: string
+  name: string | null
+  headline: string | null
+  experience_months: number | null
+  stage: Stage
+  source: AppSource
+  days_in_stage: number
+  stale: boolean
+  score: number | null
+  tier: MatchTier | null
+  hidden_gem: boolean
+  notes: number
+  rating: number | null
+  next_reminder: string | null
+  last_reason: string | null
+}
+
+export interface PipelineBoard {
+  job: { id: string; title: string; status: JobStatus }
+  stages: Stage[]
+  columns: Record<Stage, PipelineCard[]>
+  total: number
+}
+
+export interface AddResult {
+  added: number
+  already: string[]
+  unknown: string[]
+  application_ids: string[]
+}
+
+export interface Application {
+  id: string
+  job_id: string
+  title: string
+  job_status: JobStatus
+  stage: Stage
+  source: AppSource
+  updated_at: string
+}
+
+export interface StageEvent {
+  id: string
+  application_id: string
+  job_id: string
+  candidate_id: string
+  from_stage: Stage | null
+  to_stage: Stage
+  reason: string
+  actor: string
+  created_at: string
+  title: string | null
+  name: string | null
+}
+
+export interface Note {
+  id: string
+  candidate_id: string
+  job_id: string | null
+  title?: string | null
+  body: string
+  rating: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Reminder {
+  id: string
+  candidate_id: string
+  job_id: string | null
+  due_at: string
+  text: string
+  done_at: string | null
+  name?: string | null
+  headline?: string | null
+  title?: string | null
+}
+
+export interface TimelineEvent {
+  at: string
+  kind: 'created' | 'document' | 'stage' | 'note' | 'reminder' | 'match' | 'kit' | 'email'
+  detail?: string
+  from?: Stage | null
+  to?: Stage
+  reason?: string
+  job?: string | null
+  job_id?: string
+  rating?: number | null
+  due_at?: string
+  done?: boolean
+  score?: number
+  tier?: MatchTier
+  template?: string
+  status?: string
+}
+
+export interface PipelineHealth {
+  jobs: { job_id: string; title: string; counts: Record<Stage, number>; active: number; stale: number }[]
+  reminders_due: number
+  stale_days: number
+  stale: number
+}
+
+export interface Rediscovered {
+  candidate_id: string
+  name: string | null
+  headline: string | null
+  experience_months: number | null
+  prescore: number
+  past_stage: { stage: Stage; job_id: string; job: string } | null
+  past_tier: { tier: MatchTier; score: number; job_id: string; job: string } | null
+}
+
+export interface KitQuestion {
+  criterion_id: string
+  focus: 'gap' | 'claim' | 'flag' | 'core'
+  question: string
+  why: string
+  quote: string
+  quote_span: SourceSpan | null
+  quote_dropped: boolean
+  strong_answer: string
+  red_flags: string[]
+  follow_ups: string[]
+}
+
+export interface ScorecardRow {
+  criterion_id: string
+  label: string
+  weight: number
+  must_have: boolean
+  anchors: Record<'1' | '2' | '3' | '4', string> | null
+}
+
+export type Recommendation = 'strong_yes' | 'yes' | 'no' | 'strong_no'
+
+export interface Scorecard {
+  id: string
+  kit_id: string
+  interviewer: string
+  ratings: Record<string, { level: number | null; comment: string }>
+  recommendation: Recommendation | null
+  summary: string
+  score?: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface InterviewKit {
+  id: string
+  job_id: string
+  candidate_id: string
+  title: string
+  language: string
+  ai_run_id: string | null
+  created_at: string
+  stale: boolean
+  questions: KitQuestion[]
+  scorecard: ScorecardRow[]
+  removed_questions: { criterion_id: string; topic: string }[]
+  interviewer_notes: string
+  confidence: number
+  focus_points: { criterion_id: string; focus: string; detail: string }[]
+  meta: AiMeta & { job_version: number }
+  scorecards: Scorecard[]
+}
+
+export interface AiMeta {
+  model: string
+  prompt: string
+  prompt_version: number
+  at: string
+  cached: boolean
+}
+
+export type EmailKind = 'acknowledgment' | 'interview_invite' | 'regret' | 'custom'
+
+export interface EmailTemplate {
+  id: string
+  kind: EmailKind
+  language: 'ar' | 'en'
+  name: string
+  subject: string
+  body: string
+  builtin: boolean
+  variables: string[]
+  updated_at: string
+}
+
+export interface EmailMessage {
+  id: string
+  candidate_id: string | null
+  job_id: string | null
+  template_id: string | null
+  kind: EmailKind
+  language: 'ar' | 'en'
+  to_addr: string
+  subject: string
+  body: string
+  status: 'draft' | 'sending' | 'sent' | 'failed' | 'discarded' | 'copied'
+  approved_by: string | null
+  approved_at: string | null
+  sent_at: string | null
+  error: string | null
+  created_at: string
+  unresolved: string[]
+}
+
+export interface MailStatus {
+  ready: boolean
+  missing: string[]
+  password_set: boolean
+}
+
+export interface AssistantRecord {
+  label: string
+  kind: 'candidate' | 'job' | 'stat'
+  candidate_id?: string
+  job_id?: string
+  name?: string | null
+  headline?: string | null
+  title?: string | null
+}
+
+export interface AssistantMessage {
+  id: string
+  thread_id: string
+  role: 'user' | 'assistant'
+  created_at: string
+  ai_run_id: string | null
+  text?: string
+  mode?: 'answer' | 'refused' | 'retrieval_only'
+  reason?: 'local_only' | 'no_api_key'
+  answer?: string
+  refused?: boolean
+  refusal?: '' | 'outside_data' | 'not_enough_data' | 'protected_attribute'
+  citations?: { record: string; quote: string }[]
+  cited?: string[]
+  invalid_citations?: string[]
+  dropped_quotes?: number
+  uncited?: boolean
+  confidence?: number
+  records?: AssistantRecord[]
+  ignored?: string[]
+  meta?: AiMeta
+}
+
+export interface AssistantThread {
+  thread_id: string
+  started_at: string
+  updated_at: string
+  title: string | null
+  messages: number
 }

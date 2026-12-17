@@ -33,14 +33,14 @@ test('first run: create the encrypted vault in Arabic (RTL)', async ({ page }) =
   await page.screenshot({ path: 'test-results/dashboard-ar.png', fullPage: true })
 })
 
-test('command palette navigates; sections show honest empty states', async ({ page }) => {
+test('command palette navigates; empty pipeline says what to do first', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'لوحة التحكم' })).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByRole('dialog').getByRole('textbox').fill('مسار التوظيف')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'مسار التوظيف' })).toBeVisible()
-  await expect(page.getByText('المرحلة M5')).toBeVisible()
+  await expect(page.getByText('أنشئ وظيفة أو حمّل الوظائف النموذجية أولاً.')).toBeVisible()
 })
 
 test('API key goes to the keychain; local-only mode blocks cloud AI', async ({ page }) => {

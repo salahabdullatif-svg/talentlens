@@ -78,6 +78,12 @@ def test_best_candidates_answer_is_grounded_and_citations_checked(client, corpus
     turns = client.get(f"/assistant/threads/{m['thread_id']}").json()["items"]
     assert [t["role"] for t in turns] == ["user", "assistant", "user", "assistant"]
     assert m2["thread_id"] == m["thread_id"]
+    # "Report error" on an answer is stored with the run it refers to.
+    fb = client.post("/ai-feedback", json={"target_type": "assistant", "target_id": m["id"],
+                                            "note": "C2 is not close"})  # fmt: skip
+    assert fb.status_code == 200, fb.text
+    assert state.db.query_one("SELECT ai_run_id FROM ai_feedback WHERE target_id = ?",
+                              (m["id"],))["ai_run_id"] == m["ai_run_id"]  # fmt: skip
     assert client.get("/assistant/threads").json()["items"][0]["title"] == q
     # Blind mode hides names in the records.
     client.put("/settings", json={**client.get("/settings").json(), "blind_mode": True})

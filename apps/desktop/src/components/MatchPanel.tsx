@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ChevronDown, FileSpreadsheet, Gem, GitCompareArrows, HelpCircle, Play, Square, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronDown, FileSpreadsheet, Gem, GitCompareArrows, HelpCircle, KanbanSquare, Play, Square, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ReportError } from './ReportError'
@@ -28,6 +28,10 @@ export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: Job
   const [runId, setRunId] = useState<string | null>(null)
   const [picked, setPicked] = useState<string[]>([])
   const navigate = useNavigate()
+  const toPipeline = useMutation({
+    mutationFn: () => engine.addToPipeline(jobId, picked, 'match'),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['pipeline', jobId] }),
+  })
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_COMPARE ? [...p, id] : p))
   const exportShortlist = useMutation({
@@ -127,6 +131,10 @@ export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: Job
                 <FileSpreadsheet className="size-4" aria-hidden />
                 {t('compare.exportShortlist')}
               </Button>
+              <Button variant="secondary" disabled={picked.length < 1 || toPipeline.isPending} onClick={() => toPipeline.mutate()}>
+                <KanbanSquare className="size-4" aria-hidden />
+                {t('pipeline.addSelected', { n: picked.length })}
+              </Button>
               <Button
                 disabled={picked.length < 2}
                 onClick={() => navigate(`/compare?job=${jobId}&ids=${picked.join(',')}`)}
@@ -137,6 +145,16 @@ export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: Job
             </div>
           </div>
           {exportShortlist.isError && <Alert>{describe(exportShortlist.error)}</Alert>}
+          {toPipeline.isError && <Alert>{describe(toPipeline.error)}</Alert>}
+          {toPipeline.data && (
+            <Alert tone="ok">
+              {t('pipeline.addedN', { n: toPipeline.data.added })}
+              {toPipeline.data.already.length > 0 && ` · ${t('pipeline.already', { n: toPipeline.data.already.length })}`}{' '}
+              <Link to={`/pipeline?job=${jobId}`} className="font-medium underline">
+                {t('pipeline.open')}
+              </Link>
+            </Alert>
+          )}
           {items.map((it) => (
             <ResultRow
               key={it.candidate_id}

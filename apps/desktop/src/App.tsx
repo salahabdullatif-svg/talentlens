@@ -13,6 +13,8 @@ import { CandidateDetailPage } from './pages/CandidateDetailPage'
 import { CandidatesPage } from './pages/CandidatesPage'
 import { ComparePage } from './pages/ComparePage'
 import { InsightsPage } from './pages/InsightsPage'
+import { AssistantPage } from './pages/AssistantPage'
+import { PipelinePage } from './pages/PipelinePage'
 import { Dashboard } from './pages/Dashboard'
 import { EmptySection } from './pages/EmptySection'
 import { ReviewItemPage, ReviewListPage } from './pages/ReviewPage'
@@ -129,6 +131,8 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
         <Route path="/matching" element={<MatchingPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/insights" element={<InsightsPage />} />
+        <Route path="/pipeline" element={<PipelinePage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/review" element={<ReviewListPage />} />
         <Route path="/review/:id" element={<ReviewItemPage />} />
         {NAV.filter((n) => n.milestone).map((n) => (

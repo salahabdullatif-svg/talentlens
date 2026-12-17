@@ -66,7 +66,14 @@ def create_card(
 
 class FeedbackBody(BaseModel):
     target_type: Literal[
-        "card", "extraction", "search_interpretation", "match", "pairwise", "memo", "kit"
+        "card",
+        "extraction",
+        "search_interpretation",
+        "match",
+        "pairwise",
+        "memo",
+        "kit",
+        "assistant",
     ]
     # match: "<run id>:<candidate id>"
     target_id: str = Field(min_length=1, max_length=80)
@@ -115,6 +122,14 @@ def report_error(body: FeedbackBody, state: EngineState = Depends(engine)) -> di
         row = db.query_one("SELECT ai_run_id FROM interview_kits WHERE id = ?", (body.target_id,))
         if not row:
             raise NotFound("Interview kit not found.")
+        run_id = row["ai_run_id"]
+    elif body.target_type == "assistant":
+        row = db.query_one(
+            "SELECT ai_run_id FROM assistant_messages WHERE id = ? AND role = 'assistant'",
+            (body.target_id,),
+        )
+        if not row:
+            raise NotFound("Answer not found.")
         run_id = row["ai_run_id"]
     fid = new_id()
     db.execute(

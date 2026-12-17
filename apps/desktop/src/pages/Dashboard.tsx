@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { CheckCircle2, Circle, CloudOff } from 'lucide-react'
+import { AlarmClock, CheckCircle2, Circle, CloudOff, KanbanSquare } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QueueCard } from '../components/ImportPanel'
 import { PageHeader } from '../components/Shell'
+import { Badge } from '../components/ui/badge'
 import { Card, CardHeader } from '../components/ui/card'
 import { useI18n } from '../i18n'
 import { useEngine } from '../lib/engine-context'
@@ -75,6 +77,8 @@ export function Dashboard() {
           )}
         </Card>
         <QueueCard />
+        <PipelineHealthCard />
+        <RemindersCard />
         <Card className="lg:col-span-2">
           <CardHeader title={t('dashboard.database')} />
           {db && (
@@ -99,5 +103,85 @@ function Stat({ label, value }: { label: string; value: string }) {
         {value}
       </dd>
     </div>
+  )
+}
+
+const OPEN = ['new', 'screened', 'shortlisted', 'interview', 'offer'] as const
+
+function PipelineHealthCard() {
+  const { t } = useI18n()
+  const engine = useEngine()
+  const health = useQuery({ queryKey: ['pipeline-health'], queryFn: engine.pipelineHealth })
+  const jobs = health.data?.jobs ?? []
+  return (
+    <Card className="lg:col-span-2" data-testid="pipeline-health">
+      <CardHeader
+        title={t('pipeline.health')}
+        action={
+          <Link to="/pipeline" className="text-sm text-accent hover:underline">
+            {t('pipeline.open')}
+          </Link>
+        }
+      />
+      {jobs.length === 0 ? (
+        <p className="text-sm text-muted">{t('pipeline.healthEmpty')}</p>
+      ) : (
+        <ul className="space-y-3 text-sm">
+          {jobs.map((j) => (
+            <li key={j.job_id} className="flex flex-wrap items-center gap-2">
+              <KanbanSquare className="size-4 text-muted" aria-hidden />
+              <Link to={`/pipeline?job=${j.job_id}`} className="font-medium hover:underline" dir="auto">
+                {j.title}
+              </Link>
+              <Badge tone="accent">{t('pipeline.active', { n: j.active })}</Badge>
+              {j.stale > 0 && <Badge tone="warn">{t('pipeline.staleN', { n: j.stale, d: health.data!.stale_days })}</Badge>}
+              <span className="ms-auto flex flex-wrap gap-1 text-xs text-muted">
+                {OPEN.filter((s) => j.counts[s]).map((s) => (
+                  <span key={s}>
+                    {t(`pipeline.stages.${s}`)} {j.counts[s]}
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function RemindersCard() {
+  const { t } = useI18n()
+  const engine = useEngine()
+  const list = useQuery({ queryKey: ['reminders'], queryFn: engine.reminders })
+  const [now] = useState(() => new Date().toISOString().slice(0, 16))
+  const open = (list.data?.items ?? []).filter((r) => !r.done_at).slice(0, 8)
+  return (
+    <Card data-testid="reminders-due">
+      <CardHeader title={t('pipeline.remindersDue')} />
+      {open.length === 0 ? (
+        <p className="text-sm text-muted">{t('workflow.noReminders')}</p>
+      ) : (
+        <ul className="space-y-2 text-sm">
+          {open.map((r) => (
+            <li key={r.id} className="flex items-start gap-2">
+              <AlarmClock className={`mt-0.5 size-4 ${r.due_at < now ? 'text-warn' : 'text-muted'}`} aria-hidden />
+              <div className="min-w-0">
+                <Link to={`/candidates/${r.candidate_id}`} className="font-medium hover:underline" dir="auto">
+                  {r.name ?? r.headline ?? r.candidate_id.slice(0, 8)}
+                </Link>
+                <p className="text-muted" dir="auto">
+                  {r.text}
+                </p>
+                <p className="text-xs text-muted" dir="ltr">
+                  {r.due_at.replace('T', ' ').slice(0, 16)}
+                  {r.due_at < now && ` · ${t('workflow.overdue')}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }

@@ -11,7 +11,9 @@ import type {
   SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
   TableImportResult, TablePreview, UploadResult, Usage, VaultStatus, ComparisonView, DecisionMemo, Heatmap,
-  Pairwise, PoolAnalytics, Recommendations, SkillsTrend,
+  Pairwise, PoolAnalytics, Recommendations, SkillsTrend, AddResult, AppSource, Application, AssistantMessage,
+  AssistantThread, EmailMessage, EmailTemplate, InterviewKit, MailStatus, Note, PipelineBoard, PipelineHealth,
+  Recommendation, Rediscovered, Reminder, Scorecard, Stage, StageEvent, TimelineEvent,
 } from './types'
 
 export interface EngineConnection {
@@ -175,7 +177,7 @@ export class EngineClient {
   generateCard = (id: string, regenerate = false) =>
     this.request<{ id: string; status: string }>('POST', `/candidates/${id}/card`, { regenerate })
   reportError = (
-    targetType: 'card' | 'extraction' | 'search_interpretation' | 'match' | 'pairwise' | 'memo',
+    targetType: 'card' | 'extraction' | 'search_interpretation' | 'match' | 'pairwise' | 'memo' | 'kit' | 'assistant',
     targetId: string,
     note: string,
   ) =>
@@ -244,6 +246,70 @@ export class EngineClient {
   poolAnalytics = (poolId?: string | null) =>
     this.request<PoolAnalytics>('GET', `/insights/pool${poolId ? `?pool_id=${encodeURIComponent(poolId)}` : ''}`)
   skillsTrend = (days = 180) => this.request<SkillsTrend>('GET', `/insights/skills-trend?days=${days}`)
+
+  // --- M5: hiring workflow ---
+  pipeline = (jobId: string) => this.request<PipelineBoard>('GET', `/jobs/${jobId}/pipeline`)
+  addToPipeline = (jobId: string, ids: string[], source: AppSource = 'manual', reason = '') =>
+    this.request<AddResult>('POST', `/jobs/${jobId}/pipeline`, { candidate_ids: ids, source, reason })
+  moveApplication = (appId: string, stage: Stage, reason: string, beforeId: string | null = null) =>
+    this.request<{ id: string; stage: Stage }>('POST', `/applications/${appId}/move`, { stage, reason, before_id: beforeId })
+  decisions = (jobId: string) => this.request<{ items: StageEvent[] }>('GET', `/jobs/${jobId}/decisions`)
+  rediscovery = (jobId: string) =>
+    this.request<{ job_id: string; items: Rediscovered[]; considered: number }>('GET', `/jobs/${jobId}/rediscovery`)
+  applications = (candidateId: string) =>
+    this.request<{ items: Application[] }>('GET', `/candidates/${candidateId}/applications`)
+  timeline = (candidateId: string) => this.request<{ items: TimelineEvent[] }>('GET', `/candidates/${candidateId}/timeline`)
+  notes = (candidateId: string) => this.request<{ items: Note[] }>('GET', `/candidates/${candidateId}/notes`)
+  addNote = (candidateId: string, body: string, rating: number | null, jobId: string | null) =>
+    this.request<Note>('POST', `/candidates/${candidateId}/notes`, { body, rating, job_id: jobId })
+  editNote = (id: string, body: string, rating: number | null) => this.request<Note>('PUT', `/notes/${id}`, { body, rating })
+  deleteNote = (id: string) => this.request<{ ok: boolean }>('DELETE', `/notes/${id}`)
+  reminders = () => this.request<{ items: Reminder[] }>('GET', '/reminders')
+  candidateReminders = (candidateId: string) =>
+    this.request<{ items: Reminder[] }>('GET', `/candidates/${candidateId}/reminders`)
+  addReminder = (candidateId: string, dueAt: string, text: string, jobId: string | null) =>
+    this.request<Reminder>('POST', `/candidates/${candidateId}/reminders`, { due_at: dueAt, text, job_id: jobId })
+  reminderDone = (id: string, done = true) => this.request<Reminder>('POST', `/reminders/${id}/done`, { done })
+  deleteReminder = (id: string) => this.request<{ ok: boolean }>('DELETE', `/reminders/${id}`)
+  pipelineHealth = () => this.request<PipelineHealth>('GET', '/pipeline/health')
+  // interview kits
+  createKit = (candidateId: string, jobId: string, regenerate = false) =>
+    this.request<InterviewKit>('POST', `/candidates/${candidateId}/kits`, { job_id: jobId, regenerate })
+  kits = (candidateId: string, jobId?: string) =>
+    this.request<{ items: InterviewKit[] }>('GET', `/candidates/${candidateId}/kits${jobId ? `?job_id=${jobId}` : ''}`)
+  saveScorecard = (
+    kitId: string,
+    body: { interviewer: string; ratings: Scorecard['ratings']; recommendation: Recommendation | null; summary: string },
+    scorecardId?: string,
+  ) =>
+    scorecardId
+      ? this.request<Scorecard>('PUT', `/kits/${kitId}/scorecards/${scorecardId}`, body)
+      : this.request<Scorecard>('POST', `/kits/${kitId}/scorecards`, body)
+  // email
+  emailTemplates = () => this.request<{ items: EmailTemplate[]; variables: string[] }>('GET', '/email/templates')
+  saveTemplate = (t: { name: string; subject: string; body: string; language: string }, id?: string) =>
+    id ? this.request<EmailTemplate>('PUT', `/email/templates/${id}`, t) : this.request<EmailTemplate>('POST', '/email/templates', t)
+  resetTemplate = (id: string) => this.request<EmailTemplate>('POST', `/email/templates/${id}/reset`)
+  deleteTemplate = (id: string) => this.request<{ ok: boolean }>('DELETE', `/email/templates/${id}`)
+  draftEmail = (body: { candidate_id: string; template_id: string; job_id: string | null; values: Record<string, string> }) =>
+    this.request<EmailMessage>('POST', '/emails', body)
+  emails = (candidateId?: string) =>
+    this.request<{ items: EmailMessage[] }>('GET', `/emails${candidateId ? `?candidate_id=${candidateId}` : ''}`)
+  editEmail = (id: string, body: { to_addr: string; subject: string; body: string }) =>
+    this.request<EmailMessage>('PUT', `/emails/${id}`, body)
+  sendEmail = (id: string, approved: boolean) => this.request<EmailMessage>('POST', `/emails/${id}/send`, { approved })
+  copiedEmail = (id: string, approved: boolean) => this.request<EmailMessage>('POST', `/emails/${id}/copied`, { approved })
+  discardEmail = (id: string) => this.request<EmailMessage>('POST', `/emails/${id}/discard`)
+  mailStatus = () => this.request<MailStatus>('GET', '/email/status')
+  setSmtpPassword = (password: string) => this.request<MailStatus>('PUT', '/secrets/smtp', { password })
+  deleteSmtpPassword = () => this.request<MailStatus>('DELETE', '/secrets/smtp')
+  testMail = () => this.request<{ ok: boolean }>('POST', '/email/test')
+  // assistant
+  ask = (question: string, threadId: string | null, regenerate = false) =>
+    this.request<AssistantMessage>('POST', '/assistant/ask', { question, thread_id: threadId, regenerate })
+  assistantThreads = () => this.request<{ items: AssistantThread[] }>('GET', '/assistant/threads')
+  assistantThread = (id: string) => this.request<{ items: AssistantMessage[] }>('GET', `/assistant/threads/${id}`)
+  deleteThread = (id: string) => this.request<{ ok: boolean }>('DELETE', `/assistant/threads/${id}`)
 
   /** A file from the engine as a Blob (the token stays in the header, never in a link). */
   file = async (path: string, body?: unknown): Promise<Blob> => {
