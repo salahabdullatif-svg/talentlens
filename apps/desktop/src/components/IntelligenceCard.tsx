@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Flag, Quote, RefreshCw, Sparkles } from 'lucide-react'
-import { useState } from 'react'
 import { useI18n } from '../i18n'
+import { ReportError } from './ReportError'
 import { cn } from '../lib/cn'
 import { useEngine } from '../lib/engine-context'
 import { fmtDateTime, pct } from '../lib/format'
@@ -81,7 +81,7 @@ export function IntelligenceCardPanel({
             {latest.rubric_version}
             {latest.cached ? ` · ${t('search.cached')}` : ''}
           </p>
-          <ReportError cardId={latest.id} />
+          <ReportError targetType="card" targetId={latest.id} />
         </>
       )}
       <FlagsList flags={flags} />
@@ -251,55 +251,5 @@ function FlagsList({ flags }: { flags: ConsistencyFlag[] }) {
         </ul>
       )}
     </section>
-  )
-}
-
-function ReportError({ cardId }: { cardId: string }) {
-  const { t } = useI18n()
-  const engine = useEngine()
-  const [open, setOpen] = useState(false)
-  const [note, setNote] = useState('')
-  const send = useMutation({
-    mutationFn: () => engine.reportError('card', cardId, note.trim()),
-    onSuccess: () => {
-      setOpen(false)
-      setNote('')
-    },
-  })
-  if (!open)
-    return (
-      <div className="flex items-center gap-3">
-        <button onClick={() => setOpen(true)} className="text-xs text-accent hover:underline">
-          {t('card.report')}
-        </button>
-        {send.isSuccess && <span className="text-xs text-ok">{t('card.reported')}</span>}
-      </div>
-    )
-  return (
-    <form
-      className="space-y-2"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (note.trim()) send.mutate()
-      }}
-    >
-      <textarea
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        aria-label={t('card.reportNote')}
-        placeholder={t('card.reportNote')}
-        dir="auto"
-        rows={3}
-        className="w-full rounded-md border border-border bg-surface p-2 text-sm"
-      />
-      <div className="flex gap-2">
-        <Button type="submit" className="px-2.5 py-1 text-xs" disabled={!note.trim() || send.isPending}>
-          {t('card.reportSend')}
-        </Button>
-        <Button type="button" variant="ghost" className="px-2.5 py-1 text-xs" onClick={() => setOpen(false)}>
-          {t('common.cancel')}
-        </Button>
-      </div>
-    </form>
   )
 }

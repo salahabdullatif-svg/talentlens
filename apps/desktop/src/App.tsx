@@ -11,6 +11,8 @@ import { applyTheme, storedTheme, useSystemThemeListener } from './lib/theme'
 import { NAV } from './nav'
 import { CandidateDetailPage } from './pages/CandidateDetailPage'
 import { CandidatesPage } from './pages/CandidatesPage'
+import { ComparePage } from './pages/ComparePage'
+import { InsightsPage } from './pages/InsightsPage'
 import { Dashboard } from './pages/Dashboard'
 import { EmptySection } from './pages/EmptySection'
 import { ReviewItemPage, ReviewListPage } from './pages/ReviewPage'
@@ -125,6 +127,8 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
         <Route path="/jobs" element={<JobsPage />} />
         <Route path="/jobs/:id" element={<JobStudioPage />} />
         <Route path="/matching" element={<MatchingPage />} />
+        <Route path="/compare" element={<ComparePage />} />
+        <Route path="/insights" element={<InsightsPage />} />
         <Route path="/review" element={<ReviewListPage />} />
         <Route path="/review/:id" element={<ReviewItemPage />} />
         {NAV.filter((n) => n.milestone).map((n) => (

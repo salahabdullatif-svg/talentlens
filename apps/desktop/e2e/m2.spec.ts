@@ -58,6 +58,8 @@ test('keyword search, chip editing, tags, pools and saved searches', async ({ pa
   await results.getByRole('checkbox').first().check()
   await page.getByTestId('bulk-bar').getByLabel('Add to pool…').selectOption({ label: 'Finance Q1' })
   await expect(page.getByTestId('pools')).toContainText('1')
+  // The bulk action clears the selection; select again only once it has.
+  await expect(page.getByTestId('bulk-bar')).toBeHidden()
   await results.getByRole('checkbox').first().check()
   await page.getByTestId('bulk-bar').getByLabel('Add tag…').selectOption({ label: '#Call back' })
   await expect(page.getByTestId('tags')).toContainText('Call back (1)')

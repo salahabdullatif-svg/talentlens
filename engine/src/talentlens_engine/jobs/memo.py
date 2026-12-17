@@ -14,6 +14,7 @@ import html
 import io
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
@@ -385,7 +386,9 @@ def _html(s: dict[str, Any], font_scale: float) -> str:
     parts.append(f"<p dir='{d}' class='muted'>{e(s['meta'])}</p>")
     parts.append(f"<p dir='{d}' class='muted'>{e(s['footer'])}</p>")
     css = (
-        f"body{{font-family:sans-serif;font-size:{size(10)};line-height:1.35}}"
+        "@font-face{font-family:tl;src:url(DejaVuSans.ttf)}"
+        "@font-face{font-family:tl;src:url(DejaVuSans-Bold.ttf);font-weight:bold}"
+        f"body{{font-family:tl;font-size:{size(10)};line-height:1.35}}"
         f"h1{{font-size:{size(17)};margin:0 0 2pt 0}} h2{{font-size:{size(12)};margin:8pt 0 2pt 0}}"
         f"h3{{font-size:{size(11)};margin:6pt 0 1pt 0}} p{{margin:2pt 0}} .li{{margin:0 8pt 1pt 8pt}}"
         f".muted{{color:#555;font-size:{size(8.5)}}}"
@@ -393,6 +396,9 @@ def _html(s: dict[str, Any], font_scale: float) -> str:
         f"th,td{{border:0.5pt solid #999;padding:2pt 4pt;font-size:{size(9)}}} th{{background:#eee}}"
     )
     return f"<html><head><style>{css}</style></head><body dir='{d}'>{''.join(parts)}</body></html>"
+
+
+FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 
 
 def to_pdf(memo: dict[str, Any]) -> bytes:
@@ -404,7 +410,10 @@ def to_pdf(memo: dict[str, Any]) -> bytes:
     doc = pymupdf.open()
     page = doc.new_page(width=595, height=842)
     rect = pymupdf.Rect(42, 42, 553, 800)
-    page.insert_htmlbox(rect, _html(s, 1.0), scale_low=0.5)
+    # A bundled font: the renderer's built-in Arabic fallback writes a wrong text layer for
+    # lam (copy and paste and search would break), DejaVu Sans maps every glyph back.
+    page.insert_htmlbox(rect, _html(s, 1.0), scale_low=0.5, archive=pymupdf.Archive(str(FONTS)))
+    doc.subset_fonts()
     doc.set_metadata({"title": s["title"], "creator": "TalentLens"})
     data = doc.tobytes(garbage=3, deflate=True)
     doc.close()

@@ -22,6 +22,17 @@
   --warn: #b45309;
   --danger: #b91c1c;
   --ring: #2563eb;
+  /* Charts: categorical slots 1-3 and a one-hue ordinal ramp, validated for CVD and contrast
+     against these surfaces (dataviz validator). More than three series switch to emphasis. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --deemph: #a3acb9;
+  --seq-lo: #84b9f3;
+  --seq-lo-fg: #141a23;
+  --seq-hi: #1b64be;
+  --seq-hi-fg: #ffffff;
+  --grid: #e3e7ed;
 }
 .dark {
   --bg: #0e1218;
@@ -36,6 +47,15 @@
   --warn: #fbbf24;
   --danger: #f87171;
   --ring: #93b4ff;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --deemph: #4f5b6b;
+  --seq-lo: #1757ac;
+  --seq-lo-fg: #ffffff;
+  --seq-hi: #84b9f3;
+  --seq-hi-fg: #0b1220;
+  --grid: #2a3441;
 }
 
 @theme inline {

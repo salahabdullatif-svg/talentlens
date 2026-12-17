@@ -1,5 +1,34 @@
 # Changelog
 
+## M4 — Decide & insight (0.5.0)
+
+### Added
+- **Comparison room (2–5 candidates):** pick candidates from a match (or open `/compare` directly); one table and an overlaid radar (0–4 per criterion; with more than three candidates one is highlighted and the rest are grey, so colour never carries identity alone, and a table view is always shown); side-by-side columns with score, tier, years, knock-outs failed, availability, expected salary against the job's internal budget, and strengths and risks computed in code (a strength needs a verified quote). "Evaluate missing" scores only candidates without a current result, as a separate run that never replaces the job's ranking. Blind mode hides names.
+- **Pairwise tie-breaker:** when two scores are within 5 points the room offers a head-to-head. The `pairwise_comparison` v1 prompt (deep tier) reads both de-identified CVs criterion by criterion **in both orders**; code keeps only verdicts that agree across the two orders, names the heaviest agreed criterion as the one that separates them, and reports "unclear" when the orders disagree, so a judge that favours whichever CV it reads first can never decide. Quotes are located in each CV; "Candidate A/B" become names locally.
+- **Decision memo:** the `decision_memo` v1 prompt receives a de-identified brief (candidates labelled #1–#5, scores, tiers, criteria and verified quotes; no CV, name or salary) and returns a recommendation, reasons, risks, next steps and confidence; names, the evidence trail and the hiring team's own pick are added in code. Every candidate must be evaluated first. One-page PDF (Arabic shaped and laid out right to left, bundled DejaVu Sans so the text layer maps back to letters) and Word (bidi paragraphs and tables). Model, prompt version, time and confidence are shown and printed; "Report error" on every memo, pairwise result and match.
+- **Excel exports:** shortlist of a match run, comparison (summary and per-criterion evidence sheets) and the insights report; right-to-left sheets in Arabic, frozen headers, numbers stored as numbers.
+- **Gap heatmap:** for every open job, how many people in the archive meet each criterion (index facets; AI scores where no structured check exists), as well covered / scarce / absent / unknown; each cell prints its count.
+- **Strategic options (code):** hire externally when at least three people meet every must-have; train the closest stretch or potential candidates whose gaps are marked trainable; or redefine the role using the market check's best relaxation and ~30% fewer years. Each option says what it rests on.
+- **Pool analytics:** skills, experience bands, seniority, education, geography and languages across active candidates; sources (folder, email, upload) with how many were evaluated and how many reached a strong or potential match.
+- **Skills trend:** the share of recent CVs (last 180 days) against earlier ones per skill, beside demand from open jobs; emerging skills and unmet demand listed, drawn as a dumbbell chart.
+- **UI:** Compare and Insights pages in the sidebar; compare checkboxes (up to 5) and Excel export on match results; a budget field on job profiles (internal, never in the advert or prompts); Arabic and English throughout. Chart colours from a palette checked for colour-blind separation in light and dark mode.
+- **Erasure** also removes pairwise results and memos naming the candidate, their cached AI answers and feedback.
+- **Evaluation:** `make eval` adds an M4 section: heatmap counts against the synthetic ground truth, latency on 20,000 profiles, the tie-breaker's position-bias guard, and export checks (PDF text layer and fonts, DOCX and XLSX direction, read back in LibreOffice when installed). `--decide-n 0` skips it.
+
+### Results (reports/eval_2026-12-17.md)
+- Heatmap: 36/36 criteria with a structured check within 2% of the synthetic truth, 36/36 with the same coverage level.
+- 20,000 profiles: heatmap of one job 27 ms, of all five 58 ms; strategic options 45 ms; pool analytics 52 ms; skills trend 64 ms. Memo PDF 23–29 ms, DOCX 32–36 ms.
+- Position-bias guard: a judge that always prefers the first CV wins 0/200 pairs; an evidence-following judge keeps 200/200 verdicts.
+- Exports: Arabic and English memo PDFs one page, fonts embedded, text present; DOCX right to left in Arabic only; XLSX right to left with numeric cells; memo.docx and the comparison workbook open in LibreOffice with Arabic text intact.
+- Pairwise verdicts and memo wording: not measured yet (needs a real API key; never simulated).
+
+### Fixed
+- The Arabic memo PDF used the renderer's built-in Arabic fallback, whose text layer turned lam (ل) into another character, breaking copy and search; a bundled font fixes it.
+
+### Tests
+- Engine: 154 pytest tests (12 new: comparison view and strengths, pairwise combination in both orders and its routes, memo brief de-identification, evaluate-first, PDF/DOCX/XLSX contents, blind mode, erasure; heatmap levels, strategic options, pool analytics and skills trend).
+- UI: 19 Vitest tests (5 new: chart helpers and name substitution, comparison room picker, radar and memo) and 21 Playwright end-to-end tests (4 new: local-only comparison with Excel export, insights and report, radar, tie-breaker and memo with recorded screenshots, the Arabic pass).
+
 ## M3 — Jobs & matching (0.4.0)
 
 ### Added

@@ -10,7 +10,8 @@ import type {
   JobVersion, MarketCheck, MatchItem, MatchRun, ProxyWarning, JobDescription, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
   SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
-  TableImportResult, TablePreview, UploadResult, Usage, VaultStatus,
+  TableImportResult, TablePreview, UploadResult, Usage, VaultStatus, ComparisonView, DecisionMemo, Heatmap,
+  Pairwise, PoolAnalytics, Recommendations, SkillsTrend,
 } from './types'
 
 export interface EngineConnection {
@@ -173,7 +174,11 @@ export class EngineClient {
   card = (id: string) => this.request<CardView>('GET', `/candidates/${id}/card`)
   generateCard = (id: string, regenerate = false) =>
     this.request<{ id: string; status: string }>('POST', `/candidates/${id}/card`, { regenerate })
-  reportError = (targetType: 'card' | 'extraction' | 'search_interpretation', targetId: string, note: string) =>
+  reportError = (
+    targetType: 'card' | 'extraction' | 'search_interpretation' | 'match' | 'pairwise' | 'memo',
+    targetId: string,
+    note: string,
+  ) =>
     this.request<{ id: string }>('POST', '/ai-feedback', { target_type: targetType, target_id: targetId, note })
 
   // --- M3: jobs and matching ---
@@ -212,6 +217,43 @@ export class EngineClient {
   descriptionDocx = async (id: string): Promise<Blob> => {
     const res = await fetch(`${this.conn.url}/jobs/${id}/description.docx`, {
       headers: { Authorization: `Bearer ${this.conn.token}` },
+    }).catch(() => null)
+    if (!res || !res.ok) throw new EngineApiError('not_found', 'Not found', res?.status ?? 0)
+    return res.blob()
+  }
+
+  // --- M4: comparison room, decision memo, insights ---
+  compare = (jobId: string, ids: string[]) =>
+    this.request<ComparisonView>('POST', `/jobs/${jobId}/compare`, { candidate_ids: ids })
+  evaluateCompare = (jobId: string, ids: string[], regenerate = false) =>
+    this.request<{ run: MatchRun | null }>('POST', `/jobs/${jobId}/compare/evaluate`, { candidate_ids: ids, regenerate })
+  startPairwise = (jobId: string, a: string, b: string, regenerate = false) =>
+    this.request<Pairwise>('POST', `/jobs/${jobId}/pairwise`, { a_id: a, b_id: b, regenerate })
+  pairwise = (id: string) => this.request<Pairwise>('GET', `/pairwise/${id}`)
+  createMemo = (jobId: string, ids: string[], recommendedId: string | null, regenerate = false) =>
+    this.request<DecisionMemo>('POST', `/jobs/${jobId}/memos`, {
+      candidate_ids: ids, recommended_id: recommendedId, regenerate,
+    })
+  memos = (jobId: string) =>
+    this.request<{ items: { id: string; created_at: string; language: string; candidate_ids: string[] }[] }>(
+      'GET', `/jobs/${jobId}/memos`)
+  memo = (id: string) => this.request<DecisionMemo>('GET', `/memos/${id}`)
+  heatmap = (jobId: string) => this.request<Heatmap>('GET', `/jobs/${jobId}/heatmap`)
+  heatmapOverview = () => this.request<{ items: Heatmap[] }>('GET', '/insights/heatmap')
+  recommendations = (jobId: string) => this.request<Recommendations>('GET', `/jobs/${jobId}/recommendations`)
+  poolAnalytics = (poolId?: string | null) =>
+    this.request<PoolAnalytics>('GET', `/insights/pool${poolId ? `?pool_id=${encodeURIComponent(poolId)}` : ''}`)
+  skillsTrend = (days = 180) => this.request<SkillsTrend>('GET', `/insights/skills-trend?days=${days}`)
+
+  /** A file from the engine as a Blob (the token stays in the header, never in a link). */
+  file = async (path: string, body?: unknown): Promise<Blob> => {
+    const res = await fetch(this.conn.url + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        Authorization: `Bearer ${this.conn.token}`,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
     }).catch(() => null)
     if (!res || !res.ok) throw new EngineApiError('not_found', 'Not found', res?.status ?? 0)
     return res.blob()

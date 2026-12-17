@@ -56,6 +56,11 @@ export function JobEditor({
             {t('jobs.editor.location')}
             <input className={input} dir="auto" value={profile.location} onChange={(e) => set('location', e.target.value)} />
           </label>
+          <label className="space-y-1.5 text-sm font-medium">
+            {t('jobs.editor.budget')}
+            <input className={input} dir="auto" value={profile.budget ?? ''} onChange={(e) => set('budget', e.target.value)} />
+            <span className="block text-xs font-normal text-muted">{t('jobs.editor.budgetHint')}</span>
+          </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1.5 text-sm font-medium">
               {t('jobs.editor.minYears')}

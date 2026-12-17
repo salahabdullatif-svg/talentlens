@@ -100,3 +100,22 @@ Format: Context · Decision · Consequences. Status is *Accepted* unless noted.
 
 ## ADR-033 Matching evaluation from synthetic ground truth
 **Decision:** Graded relevance (0–3) for the five sample jobs is computed from what the generator put in each CV (role now or before, must-haves met, share of weighted criteria), not from the classifier the matcher uses; `make eval` reports nDCG@10 and P@10 of the code ranking. Stage 3 is evaluated only with a real API key (`make eval-ai`), never simulated. **Consequences:** the code-ranking figure is a consistency check and optimistic by construction (same criteria on both sides); judging competencies needs human-labelled data, planned with pilot users.
+
+## ADR-034 Pairwise tie-breaker runs both orders and keeps only agreement
+**Decision:** A head-to-head asks the deep model twice, with A and B swapped; code keeps a per-criterion verdict only when both orders agree, names the heaviest agreed criterion as the separator, and reports "unclear" when the overall winners disagree. Each CV is de-identified on its own and quotes are located back in the right one. **Consequences:** two calls per pair; position bias cannot pick a winner (checked in `make eval` with a judge that always favours the first CV); some close pairs stay "unclear", which is the honest answer.
+
+## ADR-035 Comparison runs do not replace the job's ranking
+**Decision:** Evaluating candidates from the comparison room creates a `match_runs` row with `kind = 'compare'`. Listing runs, cancelling on a new run, background re-scoring and job summaries look only at `kind = 'rank'`. The room reads the newest result for the current job version and CV version from either kind. **Consequences:** comparing never hides or stops the job's shortlist; results are shared through the answer cache.
+
+## ADR-036 The decision memo is written from a de-identified brief
+**Decision:** The memo prompt receives labels #1–#5 (not C1, which reads as a CEFR level), scores, tiers, criteria and verified quotes, sanitized against the candidates' known names; never CVs, names or salaries. Names, the evidence trail and the hiring team's pick are added locally, and memos are created only when every candidate has a current result. **Consequences:** the model cannot recommend on information the recruiter cannot see; the memo is an aid and says so on the page.
+
+## ADR-037 Memo PDF through PyMuPDF HTML with a bundled font
+**Decision:** The memo is laid out with PyMuPDF's HTML box (HarfBuzz shaping). Right-to-left needs `dir` on each element with no explicit `text-align` (alignment is logical there), and bullets are text because list markers land on the left. DejaVu Sans (Bitstream Vera licence, `engine/src/talentlens_engine/assets/fonts`) is embedded and subset: the built-in Arabic fallback writes a wrong text layer for lam. Word files use python-docx with `bidi` paragraphs and `bidiVisual` tables. **Consequences:** no LibreOffice or browser at runtime, ~80 KB PDFs; the PDF text layer holds Arabic presentation forms, which most readers copy as letters but some do not (the engine's own extraction applies NFKC).
+
+## ADR-038 Insights are computed locally from the index
+**Decision:** The gap heatmap, strategic options, pool analytics and skills trend are SQL and code over the facet tables and existing match results; no prompt is involved. Criteria without a structured check use AI scores already stored (or show "unknown"). The "train" option uses the archive's closest candidates with trainable gaps, as there is no employee data. **Consequences:** works in Local-only mode and on 20,000 profiles in under 70 ms per view; thresholds (10 well covered, 3 to hire externally) are constants shown in the UI.
+
+## ADR-039 Chart colours and emphasis
+**Decision:** Three categorical slots validated for colour-blind separation on the light and dark surfaces, and a single-hue ramp for the heatmap; with more than three candidates the radar highlights one and greys the rest (chosen from the legend). Every chart has a legend or direct labels and a table, and heatmap cells print their counts. The radar SVG is laid out left to right in Arabic too, with labels isolated. **Consequences:** identity never depends on colour alone; five candidates are compared one at a time against the others.
+

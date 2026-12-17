@@ -603,6 +603,7 @@ export interface JobProfile {
   min_years: number | null
   ideal_years: number | null
   roles: string[]
+  budget?: string // stated salary budget; internal, never sent to a model
   criteria: Criterion[]
 }
 
@@ -774,4 +775,206 @@ export interface CandidateJobMatch {
   tier: MatchTier | null
   hidden_gem: boolean
   run_id: string | null
+}
+
+// --- M4: comparison room, decision memo, insights ---
+
+export interface CompareRisk {
+  code: string // knockout | weak_must_have | unverified_must_have | unsupported_score | flag_<kind>
+  criterion_id: string | null
+  label: string
+}
+
+export interface CompareStrength {
+  code: 'strong_criterion'
+  criterion_id: string
+  label: string
+  score: number
+}
+
+export interface CompareCandidate {
+  candidate_id: string
+  name: string | null
+  headline: string | null
+  role: string | null
+  experience_months: number | null
+  availability: string
+  expected_salary: string
+  status: MatchStatus | 'not_evaluated'
+  score: number | null
+  tier: MatchTier | null
+  hidden_gem: boolean
+  confidence: number | null
+  result: MatchResultDetail | null
+  knockouts_failed: { criterion_id: string; label: string }[]
+  strengths: CompareStrength[]
+  risks: CompareRisk[]
+}
+
+export interface PairCriterionResult {
+  criterion_id: string
+  label: string
+  weight: number
+  better: 'A' | 'B' | 'equal' | 'unclear'
+  consistent: boolean
+  rationale: string
+  evidence_a: EvidenceQuote[]
+  evidence_b: EvidenceQuote[]
+}
+
+export interface Pairwise {
+  id: string
+  a_id: string
+  b_id: string
+  status: 'running' | 'done' | 'failed'
+  cost_usd: number
+  error_code: string | null
+  created_at: string
+  result: {
+    winner: 'A' | 'B' | 'tie' | 'unclear'
+    separator: string | null
+    criteria: PairCriterionResult[]
+    summary: string
+    confidence: number
+    position_consistent: boolean
+  } | null
+}
+
+export interface ComparisonView {
+  job: {
+    id: string
+    title: string
+    version: number
+    version_id: string
+    budget: string
+    criteria: Omit<Criterion, 'check'>[]
+  }
+  candidates: CompareCandidate[]
+  close_pairs: { a: string; b: string; gap: number }[]
+  pairwise: Pairwise[]
+  tie_margin: number
+}
+
+export interface MemoCandidate {
+  candidate_id: string
+  label: string
+  name: string
+  score: number | null
+  tier: MatchTier | null
+  availability: string
+  expected_salary: string
+}
+
+export interface DecisionMemo {
+  id: string
+  job_id: string
+  job: { title: string; version: number }
+  budget: string
+  candidates: MemoCandidate[]
+  recommended: string | null
+  pick: string | null
+  headline: string
+  reasoning: string[]
+  risks: string[]
+  next_steps: string[]
+  evidence: { label: string; criterion: string; score: number; quote: string; page: number | null }[]
+  confidence: number
+  model: string
+  prompt_version: number
+  at: string
+  language: string
+  created_at: string
+  ai_run_id: string | null
+  display: Record<string, string>
+}
+
+export type Coverage = 'well_covered' | 'scarce' | 'absent' | 'unknown'
+
+export interface HeatCell {
+  criterion_id: string
+  label: string
+  weight: number
+  must_have: boolean
+  kind: CriterionKind
+  source: 'index' | 'ai' | 'none'
+  meet: number | null
+  of: number | null
+  share: number | null
+  level: Coverage
+}
+
+export interface Heatmap {
+  job_id: string
+  title: string
+  pool: number
+  run_id: string | null
+  evaluated: number
+  cells: HeatCell[]
+}
+
+export interface CountItem {
+  id: string | null
+  label?: string | null
+  count: number
+}
+
+export interface PoolAnalytics {
+  total: number
+  skills: (CountItem & { group: string | null })[]
+  experience: { from: number; to: number | null; count: number }[]
+  seniority: { level: number; id: string; count: number }[]
+  education: { level: number; id: string; count: number }[]
+  geography: CountItem[]
+  languages: CountItem[]
+  sources: { channel: string; count: number; evaluated: number; good_matches: number; good_rate: number | null }[]
+}
+
+export type StrategyOption =
+  | { kind: 'hire_externally'; meet_all: number; strong: number; note?: string }
+  | {
+      kind: 'train'
+      candidate: {
+        candidate_id: string
+        name: string | null
+        score: number
+        tier: MatchTier
+        gaps: { criterion_id: string; label: string }[]
+      }
+    }
+  | {
+      kind: 'redefine_role'
+      criterion_id: string
+      label: string
+      from: number
+      to: number
+      years_from?: number
+      years_to?: number
+    }
+
+export interface Recommendations {
+  job_id: string
+  title: string
+  pool: number
+  meet_all: number
+  run_id: string | null
+  tiers: Partial<Record<MatchTier, number>>
+  options: StrategyOption[]
+}
+
+export interface TrendSkill {
+  id: string
+  label: string
+  recent_share: number
+  earlier_share: number
+  change: number
+  jobs: number
+}
+
+export interface SkillsTrend {
+  days: number
+  recent: number
+  earlier: number
+  radar: TrendSkill[]
+  emerging: TrendSkill[]
+  unmet_demand: TrendSkill[]
 }

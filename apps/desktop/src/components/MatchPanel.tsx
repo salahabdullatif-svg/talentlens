@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ChevronDown, Gem, HelpCircle, Play, Square, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronDown, FileSpreadsheet, Gem, GitCompareArrows, HelpCircle, Play, Square, XCircle } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ReportError } from './ReportError'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card, CardHeader } from './ui/card'
@@ -9,10 +10,11 @@ import { Alert, Toggle } from './ui/field'
 import { useI18n } from '../i18n'
 import { useEngine } from '../lib/engine-context'
 import { fmtDateTime, pct, shortId } from '../lib/format'
-import { scoreTone, TIER_TONE, TIERS } from '../lib/jobs'
+import { MAX_COMPARE, scoreTone, TIER_TONE, TIERS } from '../lib/jobs'
 import type { TaxIndex } from '../lib/search'
 import type { JobProfile, MatchItem, MatchRun } from '../lib/types'
 import { useDescribeError } from '../lib/use-describe'
+import { saveBlob } from '../lib/download'
 
 export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: JobProfile; ix: TaxIndex }) {
   const { t, errorText } = useI18n()
@@ -24,6 +26,13 @@ export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: Job
   const settings = useQuery({ queryKey: ['settings'], queryFn: engine.getSettings })
   const runs = useQuery({ queryKey: ['match-runs', jobId], queryFn: () => engine.matchRuns(jobId) })
   const [runId, setRunId] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string[]>([])
+  const navigate = useNavigate()
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_COMPARE ? [...p, id] : p))
+  const exportShortlist = useMutation({
+    mutationFn: async () => saveBlob(await engine.file(`/match-runs/${current}/shortlist.xlsx`), 'shortlist.xlsx'),
+  })
   const current = runId ?? runs.data?.items[0]?.id ?? null
   const results = useQuery({
     queryKey: ['match-results', current],
@@ -111,8 +120,36 @@ export function MatchPanel({ jobId, profile, ix }: { jobId: string; profile: Job
 
       {run && items.length > 0 && (
         <section aria-label={t('match.results')} className="space-y-3">
-          <p className="text-xs text-muted">{t('match.humanDecides')}</p>
-          {items.map((it) => <ResultRow key={it.candidate_id} item={it} profile={profile} deep={run.deep} ix={ix} />)}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted">{t('match.humanDecides')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={() => exportShortlist.mutate()} disabled={exportShortlist.isPending}>
+                <FileSpreadsheet className="size-4" aria-hidden />
+                {t('compare.exportShortlist')}
+              </Button>
+              <Button
+                disabled={picked.length < 2}
+                onClick={() => navigate(`/compare?job=${jobId}&ids=${picked.join(',')}`)}
+              >
+                <GitCompareArrows className="size-4" aria-hidden />
+                {t('compare.openWith', { n: picked.length, max: MAX_COMPARE })}
+              </Button>
+            </div>
+          </div>
+          {exportShortlist.isError && <Alert>{describe(exportShortlist.error)}</Alert>}
+          {items.map((it) => (
+            <ResultRow
+              key={it.candidate_id}
+              item={it}
+              profile={profile}
+              deep={run.deep}
+              ix={ix}
+              runId={run.id}
+              picked={picked.includes(it.candidate_id)}
+              canPick={picked.length < MAX_COMPARE}
+              onPick={() => toggle(it.candidate_id)}
+            />
+          ))}
         </section>
       )}
       {run && items.length === 0 && run.status !== 'running' && (
@@ -166,7 +203,18 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   )
 }
 
-function ResultRow({ item, profile, deep, ix }: { item: MatchItem; profile: JobProfile; deep: boolean; ix: TaxIndex }) {
+interface RowProps {
+  item: MatchItem
+  profile: JobProfile
+  deep: boolean
+  ix: TaxIndex
+  runId: string
+  picked: boolean
+  canPick: boolean
+  onPick: () => void
+}
+
+function ResultRow({ item, profile, deep, ix, runId, picked, canPick, onPick }: RowProps) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const r = item.result
@@ -174,7 +222,16 @@ function ResultRow({ item, profile, deep, ix }: { item: MatchItem; profile: JobP
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-[var(--accent)]"
+            checked={picked}
+            disabled={!picked && !canPick}
+            onChange={onPick}
+            aria-label={t('compare.pick', { name })}
+          />
+          <div className="min-w-0">
           <Link to={`/candidates/${item.candidate_id}`} className="font-medium text-accent hover:underline" dir="auto">
             {name}
           </Link>
@@ -182,6 +239,7 @@ function ResultRow({ item, profile, deep, ix }: { item: MatchItem; profile: JobP
             {[item.headline, item.role ? ix.role(item.role) : null].filter(Boolean).join(' · ')}
             {item.experience_months != null && ` · ${t('match.years', { n: Math.round(item.experience_months / 12) })}`}
           </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {item.hidden_gem && <Badge tone="accent"><Gem className="size-3" aria-hidden />{t('match.hiddenGem')}</Badge>}
@@ -273,6 +331,7 @@ function ResultRow({ item, profile, deep, ix }: { item: MatchItem; profile: JobP
               {r.gaps.map((id) => profile.criteria.find((c) => c.id === id)?.label ?? id).join('، ')}
             </p>
           )}
+          <ReportError targetType="match" targetId={`${runId}:${item.candidate_id}`} />
         </div>
       )}
     </Card>

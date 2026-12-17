@@ -16,6 +16,7 @@ import { profileValid, STATUS_TONE } from '../lib/jobs'
 import { taxIndex } from '../lib/search'
 import type { JobDescription, JobDraft, JobProfile, JobStatus, ProxyWarning } from '../lib/types'
 import { useDescribeError } from '../lib/use-describe'
+import { saveBlob } from '../lib/download'
 
 type Tab = 'profile' | 'market' | 'matching' | 'description' | 'versions'
 
@@ -227,13 +228,7 @@ function DescriptionPanel({ jobId, description }: { jobId: string; description: 
   })
   const download = useMutation({
     mutationFn: async () => {
-      const blob = await engine.descriptionDocx(jobId)
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'job-description.docx'
-      a.click()
-      URL.revokeObjectURL(url)
+      saveBlob(await engine.descriptionDocx(jobId), 'job-description.docx')
     },
   })
   return (

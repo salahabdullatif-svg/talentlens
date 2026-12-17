@@ -236,7 +236,10 @@ def test_memo_is_built_from_a_deidentified_brief_and_exports_open(client, corpus
     text = unicodedata.normalize("NFKC", doc[0].get_text())
     assert "مذكرة قرار" in text and m["candidates"][1]["name"] in text and "C1" in text
     assert "#2" not in text
-    assert any(f[3] for f in doc[0].get_fonts())  # fonts are embedded
+    # Every Arabic letter maps back (the renderer's built-in fallback font wrote lam wrong).
+    assert "الوظيفة" in text and "التوصية" in text
+    fonts = doc[0].get_fonts()
+    assert fonts and all(f[3].split("+")[-1].startswith("DejaVu Sans") for f in fonts)
     docx = Document(io.BytesIO(client.get(f"/memos/{m['id']}/memo.docx").content))
     all_text = "\n".join(p.text for p in docx.paragraphs)
     assert "التوصية" in all_text and "w:bidi" in docx.paragraphs[0]._p.xml

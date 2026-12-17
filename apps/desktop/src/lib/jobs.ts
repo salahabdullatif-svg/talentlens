@@ -74,7 +74,7 @@ export function newCriterion(criteria: Criterion[], label: string): Criterion {
 export function blankProfile(title = ''): JobProfile {
   return {
     title, language: 'en', purpose: '', responsibilities: [], location: '', employment_type: '',
-    min_years: null, ideal_years: null, roles: [],
+    min_years: null, ideal_years: null, roles: [], budget: '',
     criteria: [{ ...newCriterion([], ''), id: 'c1', label: title || 'Fit', kind: 'other', weight: 100 }],
   }
 }
@@ -91,3 +91,7 @@ export function scoreTone(score: number | null | undefined): Tone {
   if (score >= 45) return 'warn'
   return 'neutral'
 }
+
+/** The comparison room takes 2 to 5 candidates. */
+export const MIN_COMPARE = 2
+export const MAX_COMPARE = 5
