@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import threading
 from typing import Any, Literal
 
@@ -64,8 +65,9 @@ def create_card(
 
 
 class FeedbackBody(BaseModel):
-    target_type: Literal["card", "extraction", "search_interpretation"]
-    target_id: str = Field(min_length=1, max_length=64)
+    target_type: Literal["card", "extraction", "search_interpretation", "match", "pairwise", "memo"]
+    # match: "<run id>:<candidate id>"
+    target_id: str = Field(min_length=1, max_length=80)
     note: str = Field(min_length=1, max_length=4000)
 
 
@@ -85,6 +87,27 @@ def report_error(body: FeedbackBody, state: EngineState = Depends(engine)) -> di
         )
         if not row:
             raise NotFound("Version not found.")
+        run_id = row["ai_run_id"]
+    elif body.target_type == "match":
+        match_run, _, candidate = body.target_id.partition(":")
+        row = db.query_one(
+            "SELECT ai_run_id FROM match_results WHERE run_id = ? AND candidate_id = ?",
+            (match_run, candidate),
+        )
+        if not row:
+            raise NotFound("Evaluation not found.")
+        run_id = row["ai_run_id"]
+    elif body.target_type == "pairwise":
+        row = db.query_one(
+            "SELECT ai_run_ids_json FROM pairwise_results WHERE id = ?", (body.target_id,)
+        )
+        if not row:
+            raise NotFound("Comparison not found.")
+        run_id = (json.loads(row["ai_run_ids_json"]) or [None])[0]
+    elif body.target_type == "memo":
+        row = db.query_one("SELECT ai_run_id FROM decision_memos WHERE id = ?", (body.target_id,))
+        if not row:
+            raise NotFound("Memo not found.")
         run_id = row["ai_run_id"]
     fid = new_id()
     db.execute(

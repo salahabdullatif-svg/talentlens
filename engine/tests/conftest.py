@@ -55,3 +55,24 @@ def client(state, handshake):
     c = TestClient(create_app(state))
     c.headers["Authorization"] = f"Bearer {handshake.token}"
     return c
+
+
+# --- synthetic search corpus shared by the job and comparison tests ---------------------------
+
+CORPUS_N = 800
+
+
+@pytest.fixture(scope="module")
+def records():
+    from evaluation.search_corpus import generate
+
+    return generate(CORPUS_N)
+
+
+@pytest.fixture
+def corpus(unlocked, records):
+    from evaluation.search_corpus import load
+
+    ids = load(unlocked.db, records)
+    truth = {cid: t for cid, (_, _, t) in zip(ids, records, strict=True)}
+    return unlocked, truth

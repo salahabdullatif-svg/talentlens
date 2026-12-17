@@ -56,6 +56,9 @@ class JobProfile(BaseModel):
     min_years: float | None = Field(default=None, ge=0, le=50)
     ideal_years: float | None = Field(default=None, ge=0, le=50)
     roles: list[str] = Field(default_factory=list)  # taxonomy role ids the job is about
+    # Salary budget as the employer states it; shown next to stated expectations in the
+    # compare room. Internal: never sent to a model and never scored.
+    budget: str = Field(default="", max_length=200)
     criteria: list[Criterion] = Field(min_length=1, max_length=30)
 
     @model_validator(mode="after")

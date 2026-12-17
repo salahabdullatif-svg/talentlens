@@ -14,6 +14,8 @@ from ..errors import EngineError
 from ..state import EngineState
 from . import (
     routes_cards,
+    routes_compare,
+    routes_insights,
     routes_jobs,
     routes_library,
     routes_llm,
@@ -74,6 +76,8 @@ def create_app(state: EngineState) -> FastAPI:
         routes_search,
         routes_cards,
         routes_jobs,
+        routes_compare,
+        routes_insights,
     ):
         app.include_router(module.router)
     return app

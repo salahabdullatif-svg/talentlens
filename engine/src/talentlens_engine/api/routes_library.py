@@ -360,6 +360,28 @@ def delete_candidate(candidate_id: str, state: EngineState = Depends(engine)) ->
             "DELETE FROM ai_feedback WHERE target_type = 'match' AND target_id LIKE ?",
             (f"%:{candidate_id}",),
         )
+        # Pairwise tie-breaks (rows cascade) and decision memos that name the candidate.
+        conn.execute(
+            "DELETE FROM ai_cache WHERE run_id IN (SELECT j.value FROM pairwise_results p,"
+            " json_each(p.ai_run_ids_json) j WHERE (p.a_id = ? OR p.b_id = ?)"
+            " AND p.ai_run_ids_json IS NOT NULL)",
+            (candidate_id, candidate_id),
+        )
+        memos = (
+            "SELECT m.id FROM decision_memos m, json_each(m.candidate_ids_json) c WHERE c.value = ?"
+        )
+        conn.execute(
+            f"DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM decision_memos"
+            f" WHERE id IN ({memos}) AND ai_run_id IS NOT NULL)",
+            (candidate_id,),
+        )
+        conn.execute(
+            f"DELETE FROM ai_feedback WHERE target_type IN ('pairwise', 'memo') AND"
+            f" (target_id IN ({memos}) OR target_id IN (SELECT id FROM pairwise_results"
+            " WHERE a_id = ? OR b_id = ?))",
+            (candidate_id, candidate_id, candidate_id),
+        )
+        conn.execute(f"DELETE FROM decision_memos WHERE id IN ({memos})", (candidate_id,))
         remove_candidate(conn, candidate_id)
         conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
     audit.record(state.db, "candidate.erased", entity_type="candidate", entity_id=candidate_id)

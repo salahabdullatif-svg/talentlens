@@ -281,7 +281,7 @@ def start_run(
     top_n = max(1, min(MAX_TOP_N, top_n))
     db.execute(
         "UPDATE match_runs SET status = 'cancelled', finished_at = ? WHERE job_id = ?"
-        " AND status = 'running'",
+        " AND status = 'running' AND kind = 'rank'",
         (now(), job_id),
     )
     pool_size, passed, shortlist = retrieve(ctx, profile, top_n, pool_id, today)
@@ -312,6 +312,41 @@ def start_run(
                 for s in shortlist
             ],
         )
+    return get_run(db, run_id)
+
+
+def start_compare_run(
+    ctx: SearchContext, job_id: str, candidate_ids: list[str], today: date | None = None
+) -> dict[str, Any]:
+    """AI evaluation of candidates the recruiter picked (comparison room). No knock-out
+    filter: the comparison shows which must-haves each one misses instead."""
+    db = ctx.db
+    job = store.get_job(db, job_id)
+    profile = _profile(job)
+    tax = load_taxonomy()
+    year = (today or date.today()).year
+    rows = db.query(
+        "SELECT f.candidate_id, f.version_id, k.classification_json FROM candidate_facets f"
+        " JOIN candidate_classification k ON k.rid = f.rid"
+        " WHERE f.candidate_id IN (SELECT value FROM json_each(?))",
+        (json.dumps(candidate_ids),),
+    )
+    order = {cid: i for i, cid in enumerate(candidate_ids)}
+    rows.sort(key=lambda r: order[r["candidate_id"]])
+    run_id = new_id()
+    with db.transaction() as conn:
+        conn.execute(
+            "INSERT INTO match_runs (id, job_id, job_version_id, status, deep, top_n, kind,"
+            " pool_size, passed_knockout, retrieved) VALUES (?,?,?,'running',1,?,'compare',?,?,?)",
+            (run_id, job_id, job["current_version_id"], len(rows), len(rows), len(rows), len(rows)),
+        )
+        for i, r in enumerate(rows):
+            pre, per = prescore(profile, json.loads(r["classification_json"]), tax, year)
+            conn.execute(
+                "INSERT INTO match_results (run_id, candidate_id, version_id, retrieval_rank,"
+                " prescore, prescore_json, status) VALUES (?,?,?,?,?,?,'pending')",
+                (run_id, r["candidate_id"], r["version_id"], i + 1, pre, json.dumps(per)),
+            )
     return get_run(db, run_id)
 
 
@@ -650,7 +685,8 @@ def list_runs(db: Database, job_id: str) -> list[dict[str, Any]]:
     return [
         get_run(db, r["id"])
         for r in db.query(
-            "SELECT id FROM match_runs WHERE job_id = ? ORDER BY started_at DESC LIMIT 20",
+            "SELECT id FROM match_runs WHERE job_id = ? AND kind = 'rank'"
+            " ORDER BY started_at DESC LIMIT 20",
             (job_id,),
         )
     ]

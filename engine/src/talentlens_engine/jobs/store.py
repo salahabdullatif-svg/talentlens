@@ -43,7 +43,7 @@ def get_job(db: Database, job_id: str) -> dict[str, Any]:
 def list_jobs(db: Database) -> list[dict[str, Any]]:
     rows = db.query(
         "SELECT j.id, j.title, j.status, j.origin, j.updated_at, v.version, v.warnings_json,"
-        " (SELECT r.id FROM match_runs r WHERE r.job_id = j.id ORDER BY r.started_at DESC LIMIT 1)"
+        " (SELECT r.id FROM match_runs r WHERE r.job_id = j.id AND r.kind = 'rank' ORDER BY r.started_at DESC LIMIT 1)"
         " AS last_run_id"
         " FROM job_profiles j JOIN job_versions v ON v.id = j.current_version_id"
         " WHERE j.deleted_at IS NULL ORDER BY j.updated_at DESC"

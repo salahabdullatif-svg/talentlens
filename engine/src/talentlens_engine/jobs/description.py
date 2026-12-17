@@ -33,7 +33,7 @@ def generate(profile: JobProfile, llm, prompt) -> tuple[Description, str]:
     the sanitizer like every outbound payload."""
     from ..llm.provider import ModelTier
 
-    payload = profile.model_dump(exclude={"roles"})
+    payload = profile.model_dump(exclude={"roles", "budget"})
     for c in payload["criteria"]:
         c.pop("check", None)
         c.pop("weight", None)

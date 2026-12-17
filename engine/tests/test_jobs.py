@@ -12,7 +12,6 @@ from datetime import date
 import pytest
 
 from evaluation.match_gold import ndcg_at, relevance
-from evaluation.search_corpus import generate, load
 from talentlens_engine.jobs import match
 from talentlens_engine.jobs.draft import AiJob, to_profile
 from talentlens_engine.jobs.profile import Criterion, JobProfile, proxy_warnings, rebalance
@@ -25,18 +24,6 @@ from talentlens_engine.security.secrets import ANTHROPIC_API_KEY
 
 N = 800
 TODAY = date(2026, 12, 1)
-
-
-@pytest.fixture(scope="module")
-def records():
-    return generate(N)
-
-
-@pytest.fixture
-def corpus(unlocked, records):
-    ids = load(unlocked.db, records)
-    truth = {cid: t for cid, (_, _, t) in zip(ids, records, strict=True)}
-    return unlocked, truth
 
 
 def _crit(cid, weight, must=False, check=None, trainable=False, kind="skill"):

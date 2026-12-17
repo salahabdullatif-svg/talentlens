@@ -12,7 +12,7 @@ def job_changed(state, job_id: str) -> str | None:
     """Repeat the job's latest match against the new version, with the same settings.
     Returns the new run id, or None when the job was never matched."""
     last = state.db.query_one(
-        "SELECT deep, top_n, pool_id FROM match_runs WHERE job_id = ?"
+        "SELECT deep, top_n, pool_id FROM match_runs WHERE job_id = ? AND kind = 'rank'"
         " ORDER BY started_at DESC LIMIT 1",
         (job_id,),
     )
