@@ -1,5 +1,32 @@
 # Changelog
 
+## M5 — Workflow (0.6.0)
+
+### Added
+- **Pipeline:** one Kanban board per job (New → Screened → Shortlisted → Interview → Offer → Hired / Rejected / On hold). Add candidates from match results, a candidate page or re-discovery; drag or "Move". Every stage change needs a reason and is written to the decision log, which the database keeps append-only. Reordering inside a column needs no reason. Cards show days in stage, a stale marker after 14 days, AI score and tier, notes and the next reminder. Nothing moves a card on its own.
+- **Candidate workflow tab:** pipelines with Move and "add to a job's pipeline", notes with a 1–5 rating (general or per job), reminders with overdue marking, the candidate's emails and a full timeline (CV received, stages with reasons, matches, notes, reminders, kits, emails).
+- **Interview kit:** the `interview_kit` v1 prompt (deep tier, de-identified CV) writes one question per focus point chosen in code (missing must-haves, claims to verify, consistency flags, core criteria) with why, a verified quote, strong-answer guidance, red flags and follow-ups, and 1–4 scorecard anchors. Questions about protected topics are removed in code and counted. Scorecards per interviewer with a weighted score computed in code; Word download (right to left in Arabic). Model, prompt version, time and confidence shown; "Report error".
+- **Email:** built-in Arabic and English templates (application received, interview invitation, regret) plus custom ones, edited in Settings; placeholders filled locally. A draft is sent only after the recruiter ticks the approval box (SMTP with STARTTLS, SSL or none; password in the OS keychain), or "Approve and copy" to send from their own program. After a move to Interview or Rejected the board offers the matching draft.
+- **Talent re-discovery:** people who reached the shortlist or later for another job (rejected counts only after an interview), or were rated strong or potential elsewhere, who pass this job's knock-outs with a structured fit of 50+; added only by the recruiter.
+- **Talent assistant:** questions answered only from records retrieved in code (jobs, AI match results with verified quotes or the code ranking, coverage and pool statistics, search). Out-of-scope questions, questions filtering on protected attributes and questions with no records are refused locally, before any model call. Records and question are de-identified together; code removes unknown citation labels and quotes not found in the records and flags uncited answers. Citations link to candidates and jobs; threads are kept and erased with the candidate. Local-only mode lists the records without an answer.
+- **Dashboard:** pipeline health per job and reminders due.
+- **Evaluation:** `make eval` adds an M5 section (`--workflow-n 0` skips it).
+
+### Results (reports/eval_2026-12-17.md)
+- Assistant local layer on 5,000 profiles: 10/10 in-data gold questions (Arabic and English) answered from the right records; 8/8 questions beyond the data and 6/6 protected-attribute questions refused locally; retrieval median 71 ms, max 102 ms.
+- Decision log: moves without a reason (empty or blank) refused; editing the log blocked by the database.
+- Email guard against a local SMTP sink: unfilled placeholders, missing or non-boolean approval and re-sending all refused; nothing reached the sink before approval, 2 approved messages after; the Arabic message has a right-to-left HTML part.
+- Board with 500 candidates 6 ms; pipeline health 1 ms; re-discovery 3 ms.
+- Assistant answers and interview kits written by a model: not measured yet (needs a real API key; never simulated).
+
+### Fixed
+- "Report error" on assistant answers was rejected by the engine.
+- A flaky first-run check in the M1 end-to-end test (two headings briefly shared a name).
+
+### Tests
+- Engine: 167 pytest tests (13 new: pipeline add/move/reason/order, decision log append-only, notes and reminders, timeline, re-discovery, health; kit focus points, protected-topic removal, quote check, scorecards, DOCX; templates, drafts, approval guard, SMTP sink delivery; assistant grounding and citation checks, local refusals, local-only mode, de-identification of names in the question).
+- UI: 23 Vitest tests (4 new: pipeline columns and reason-required move, assistant citation links and refusals) and 26 Playwright end-to-end tests (5 new: mail set-up against a local SMTP sink; the full hiring flow from ranking to pipeline, moves with reasons, an approved interview invitation delivered to the sink, a rejection, decision log, notes, reminders, timeline and dashboard; interview kit refused in Local-only mode; re-discovery; assistant refusal and local-only records).
+
 ## M4 — Decide & insight (0.5.0)
 
 ### Added
