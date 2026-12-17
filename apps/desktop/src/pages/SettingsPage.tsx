@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, PlugZap } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { SemanticModelCard } from '../components/SemanticModelCard'
 import { SourcesCard } from '../components/SourcesCard'
 import { PageHeader } from '../components/Shell'
 import { Button } from '../components/ui/button'
@@ -197,6 +198,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
           </div>
         </Card>
 
+        <SemanticModelCard />
         <SourcesCard />
         <Card>
           <CardHeader title={t('settings.security')} />

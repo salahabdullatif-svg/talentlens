@@ -6,7 +6,8 @@
  * dev server exposes the same information at `/__engine` (never present in a build).
  */
 import type {
-  AppSettings, CandidateDetail, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
+  AppSettings, CandidateDetail, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
+  SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
   TableImportResult, TablePreview, UploadResult, Usage, VaultStatus,
 } from './types'
@@ -137,4 +138,40 @@ export class EngineClient {
   }
   tableCommit = (token: string, mapping: Record<string, string>) =>
     this.request<TableImportResult>('POST', '/import/tabular/commit', { token, mapping })
+
+  // --- M2: search, tags, pools, intelligence card ---
+  taxonomy = () => this.request<Taxonomy>('GET', '/taxonomy')
+  search = (q: SearchQuery) => this.request<SearchResult>('POST', '/search', q)
+  interpret = (query: string, useAi: boolean) =>
+    this.request<Interpretation>('POST', '/search/interpret', { query, use_ai: useAi })
+  searchStatus = () => this.request<SearchStatus>('GET', '/search/status')
+  installModel = () => this.request<ModelStatus>('POST', '/search/model/install')
+  removeModel = () => this.request<ModelStatus>('DELETE', '/search/model')
+  savedSearches = () => this.request<SavedSearch[]>('GET', '/saved-searches')
+  saveSearch = (name: string, query: SavedSearch['query']) =>
+    this.request<SavedSearch>('POST', '/saved-searches', { name, query })
+  markSearchRun = (id: string) => this.request<unknown>('POST', `/saved-searches/${id}/run`)
+  deleteSavedSearch = (id: string) => this.request<unknown>('DELETE', `/saved-searches/${id}`)
+  tags = () => this.request<Tag[]>('GET', '/tags')
+  createTag = (name: string, color: TagColor, rule: Filters | null = null) =>
+    this.request<Tag>('POST', '/tags', { name, color, rule })
+  deleteTag = (id: string) => this.request<unknown>('DELETE', `/tags/${id}`)
+  tagCandidates = (id: string, ids: string[]) =>
+    this.request<{ added: number }>('POST', `/tags/${id}/candidates`, { candidate_ids: ids })
+  untagCandidates = (id: string, ids: string[]) =>
+    this.request<unknown>('POST', `/tags/${id}/candidates/remove`, { candidate_ids: ids })
+  pools = () => this.request<Pool[]>('GET', '/pools')
+  createPool = (name: string, kind: Pool['kind'], description: string | null = null) =>
+    this.request<Pool>('POST', '/pools', { name, kind, description })
+  deletePool = (id: string) => this.request<unknown>('DELETE', `/pools/${id}`)
+  addToPool = (id: string, ids: string[]) =>
+    this.request<{ added: number }>('POST', `/pools/${id}/candidates`, { candidate_ids: ids })
+  removeFromPool = (id: string, ids: string[]) =>
+    this.request<unknown>('POST', `/pools/${id}/candidates/remove`, { candidate_ids: ids })
+  memberships = (id: string) => this.request<Memberships>('GET', `/candidates/${id}/memberships`)
+  card = (id: string) => this.request<CardView>('GET', `/candidates/${id}/card`)
+  generateCard = (id: string, regenerate = false) =>
+    this.request<{ id: string; status: string }>('POST', `/candidates/${id}/card`, { regenerate })
+  reportError = (targetType: 'card' | 'extraction' | 'search_interpretation', targetId: string, note: string) =>
+    this.request<{ id: string }>('POST', '/ai-feedback', { target_type: targetType, target_id: targetId, note })
 }

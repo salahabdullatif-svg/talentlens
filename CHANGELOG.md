@@ -1,5 +1,26 @@
 # Changelog
 
+## M2 — Search & cards (0.3.0)
+
+### Added
+- **Taxonomy and classification:** ISCO-08 (sub-major groups and 75 unit groups) with 66 regional job roles, 135 skills in 16 groups, 43 countries with cities and 6 regions (GCC, Levant, MENA, Maghreb, Europe, North America), 13 languages, 18 industries and the Big Four as an employer group, with Arabic, English and French labels (`/taxonomies`). A deterministic classifier assigns occupation, seniority, industries, countries (with months per country), languages (CEFR), skills (with last use) and education to every profile version; Arabic clitics and plurals are handled.
+- **Index:** built in the same transaction as each profile version and removed on erasure or merge; holds only active candidates. FTS5 over Arabic-normalized text, with role and skill labels in three languages so "بايثون" finds "Python"; rebuilt automatically when the taxonomy changes.
+- **Hybrid search:** structured filters in SQL, BM25 keyword ranking with Boolean syntax (AND/OR/NOT, أو/ليس/بدون, phrases, `-exclude`, `title:`, `skill:`, prefixes), optional meaning ranking with a local multilingual model (BGE-M3, int8 ONNX, downloaded only on request) through an in-memory binary shortlist and exact cosine rescoring, fused with Reciprocal Rank Fusion. Every result says why it matched. Blind mode hides names and excludes them from keyword search.
+- **Natural-language search (ar/en/fr):** local rules turn a sentence into editable filter chips (roles, skills with all/any, years and ranges, seniority, fresh graduates, places with "based in" vs "worked in", languages with level, education, industries, Big Four). An optional AI reader (`nl_to_filter` v1, fast tier, de-identified, cached) is mapped back to taxonomy ids locally. Gender, age, marital status, religion, nationality, disability and pregnancy are detected, shown as ignored and never become filters.
+- **Organize:** saved searches; manual tags and smart tags (a saved rule that applies automatically); pools and shortlists with bulk add from search results and per-candidate editing.
+- **Candidate Intelligence Card:** `general_profile` v1 prompt (deep tier) rates six dimensions on anchored 0–4 scales with verbatim evidence; the score is computed in code from fixed, visible weights (20/20/20/10/15/15), leaving out dimensions without enough information; every quote is located in the original CV and clickable, unverified quotes are marked; executive summary, narrative, strengths and "to verify in interview" points; the candidate's name never comes back into the card. Consistency flags computed in code (overlapping roles, gaps over 6 months, sudden title jumps, skills no role supports) are shown for review and never change the score. Regenerate bypasses the cache; history is kept; "Report error" stores feedback with the AI run.
+- **UI:** Search page (natural-language and Boolean modes, chips, quick filters, sort, why-matched, selection and bulk actions, saved searches, tags, pools); Intelligence card tab and tags/pools panel on the candidate page; candidate search from Ctrl+K; local model card in Settings.
+- **Evaluation:** 50,000-profile synthetic generator with ground truth; 20 gold queries (10 Arabic, 10 English); `make eval` now adds the search section to `reports/eval_<date>.md`.
+
+### Results (reports/eval_2026-12-17.md)
+- Gold natural-language queries: 20/20 (Arabic 10/10, English 10/10); result sets equal the ground truth exactly.
+- 50,000 profiles: worst p95 155 ms (filtered hybrid), keyword 15 ms, Boolean 9 ms, filters 118 ms; target < 500 ms. The vector part was timed with random vectors of the model's size (see Known limitations).
+
+### Tests
+- Engine: 117 pytest tests (51 new: taxonomy, classifier against ground truth, Boolean parser, cross-language and filter search, blind mode, semantic ranking with a test-only embedder, the 20 gold queries, protected-attribute guard, AI-output mapping, index cleanup on erasure, smart tags, pools, saved searches, the card's payload, score, evidence, cache, regenerate, local-only and failure paths, consistency flags).
+- UI: 9 Vitest tests (2 new) and 14 Playwright end-to-end tests (4 new: Arabic natural-language search, keyword search with tags/pools/saved searches, candidate card tab, palette search).
+- Packaged engine: one-file sidecar 158.6 MB (127 MB in M1; the ONNX runtime is now included, the model is not), started in 3.5 s, imported a spreadsheet, read an Arabic search locally and searched across languages.
+
 ## M1 — Ingestion (0.2.0)
 
 ### Added

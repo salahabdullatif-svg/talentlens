@@ -339,3 +339,238 @@ export interface TableImportResult {
   skipped: number
   possible_duplicates: number
 }
+
+// --- M2: search, tags, pools, intelligence card -----------------------------------------
+
+export interface LanguageReq {
+  code: string
+  min_level: number // CEFR rank: 1 A1 … 6 C2, 7 native; 0 = listed
+}
+
+export interface Filters {
+  roles: string[]
+  isco: string[]
+  skills_all: string[]
+  skills_any: string[]
+  min_years: number | null
+  max_years: number | null
+  seniority_min: number | null
+  seniority_max: number | null
+  countries: string[]
+  country_scope: 'any' | 'current' | 'experience'
+  languages: LanguageReq[]
+  education_min: number | null
+  industries: string[]
+  employer_groups: string[]
+  tags: string[]
+  pool_id: string | null
+  active_within_years: number | null
+}
+
+export interface SearchQuery {
+  text: string
+  semantic: string
+  filters: Filters
+  sort: 'relevance' | 'recent' | 'experience'
+  limit: number
+  offset: number
+}
+
+export interface MatchInfo {
+  roles: string[]
+  skills: string[]
+  countries: string[]
+  languages: string[]
+  industries: string[]
+  employer_groups: string[]
+  years: boolean
+  keyword: boolean
+  similarity: number | null
+  semantic_rank: number | null
+}
+
+export interface SearchItem {
+  id: string
+  name: string | null
+  role: string | null
+  isco: string | null
+  seniority: number | null
+  experience_months: number
+  education: number | null
+  current_country: string | null
+  headline: string | null
+  city: string | null
+  updated_at: string
+  confidence: number
+  open_reviews: number
+  skills: string[]
+  languages: Record<string, number>
+  countries: string[]
+  tags: string[]
+  match: MatchInfo
+  score: number
+}
+
+export interface SearchResult {
+  items: SearchItem[]
+  total: number
+  took_ms: number
+  semantic: boolean
+  terms: string[]
+  blind: boolean
+}
+
+export interface Chip {
+  kind: string // role | skill | skill_any | country | language | years | seniority | education | industry | employer_group | ignored | ...
+  value: string
+  source: string
+}
+
+export interface Interpretation {
+  query: SearchQuery
+  chips: Chip[]
+  remainder: string
+  method: 'rules' | 'ai'
+  ignored: string[]
+  model: string | null
+  cached: boolean
+  fallback: string | null
+}
+
+export type Labels = { en: string; ar?: string; fr?: string }
+export interface Taxonomy {
+  version: string
+  roles: ({ id: string; isco: string } & Labels)[]
+  isco: ({ code: string } & Labels)[]
+  skills: ({ id: string; group: string } & Labels)[]
+  skill_groups: ({ id: string } & Labels)[]
+  countries: ({ code: string } & Labels)[]
+  regions: ({ id: string; countries: string[] } & Labels)[]
+  languages: ({ code: string } & Labels)[]
+  industries: ({ id: string } & Labels)[]
+  employer_groups: ({ id: string } & Labels)[]
+}
+
+export interface ModelStatus {
+  model: string
+  status: 'absent' | 'downloading' | 'verifying' | 'ready' | 'failed'
+  received: number
+  total: number
+  error: string | null
+  available: boolean
+}
+
+export interface SearchStatus {
+  indexed: number
+  embedded: number
+  pending_embeddings: number
+  indexing: boolean
+  taxonomy_version: string
+  model: ModelStatus
+  semantic_ready: boolean
+}
+
+export interface SavedSearch {
+  id: string
+  name: string
+  query: { mode: 'nl' | 'keyword'; input: string; search: SearchQuery; chips?: Chip[] }
+  created_at: string
+  updated_at: string
+  last_run_at: string | null
+}
+
+export type TagColor = 'slate' | 'blue' | 'green' | 'amber' | 'red' | 'violet' | 'teal' | 'pink'
+export interface Tag {
+  id: string
+  name: string
+  color: TagColor
+  rule: Filters | null
+  smart: boolean
+  count: number
+  created_at: string
+}
+
+export interface Pool {
+  id: string
+  name: string
+  description: string | null
+  kind: 'pool' | 'shortlist'
+  count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface Memberships {
+  tags: string[]
+  pools: { id: string; name: string; kind: 'pool' | 'shortlist'; note: string | null }[]
+}
+
+export interface EvidenceQuote {
+  quote: string
+  span: SourceSpan | null
+  verified: boolean
+}
+
+export interface Rating {
+  score: number
+  insufficient_evidence: boolean
+  weight: number
+  rationale: string
+  evidence: EvidenceQuote[]
+}
+
+export interface CardPoint {
+  point: string
+  evidence: EvidenceQuote[]
+}
+
+export interface IntelligenceCard {
+  ratings: Record<string, Rating>
+  executive_summary: string[]
+  narrative: string
+  strengths: CardPoint[]
+  development_areas: CardPoint[]
+  notes: string[]
+  model_confidence: number
+  evidence_total: number
+  evidence_found: number
+  weights: Record<string, number>
+  rubric_version: number
+  language: string
+  score: number | null
+  confidence: number
+  flags: ConsistencyFlag[]
+  source: 'document' | 'profile'
+}
+
+export interface ConsistencyFlag {
+  kind: 'overlap' | 'gap' | 'title_jump' | 'unsupported_skill'
+  months: number | null
+  start_ym: string | null
+  end_ym: string | null
+  items: string[]
+  evidence: string[]
+}
+
+export interface CardRow {
+  id: string
+  version_id: string
+  status: 'running' | 'done' | 'failed'
+  prompt_version: number
+  rubric_version: number
+  model: string | null
+  cached: number
+  score: number | null
+  confidence: number | null
+  error_code: string | null
+  error_message: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CardView {
+  latest: (CardRow & { card: IntelligenceCard | null; stale: boolean }) | null
+  history: CardRow[]
+  flags: ConsistencyFlag[]
+  weights: Record<string, number>
+}

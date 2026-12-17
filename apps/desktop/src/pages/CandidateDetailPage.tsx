@@ -3,6 +3,8 @@ import { ArrowLeft, Eye, EyeOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DocumentViewer } from '../components/DocumentViewer'
+import { IntelligenceCardPanel } from '../components/IntelligenceCard'
+import { Memberships } from '../components/Memberships'
 import { ProfileView } from '../components/ProfileView'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -25,6 +27,7 @@ export function CandidateDetailPage() {
   const [span, setSpan] = useState<SourceSpan | null>(null)
   const [docId, setDocId] = useState<string | null>(null)
   const [showProtected, setShowProtected] = useState(false)
+  const [tab, setTab] = useState<'profile' | 'card'>('profile')
 
   const currentDoc = docId ?? detail.data?.versions[0]?.document_id ?? detail.data?.documents[0]?.id ?? null
   const doc = useQuery({
@@ -87,7 +90,36 @@ export function CandidateDetailPage() {
 
       <div className="grid gap-5 xl:grid-cols-5">
         <div className="space-y-5 xl:col-span-3">
-          <Card>{profile ? <ProfileView profile={profile} fromCv={fromCv} onEvidence={(s) => setSpan(s)} /> : null}</Card>
+          <div className="flex gap-1 border-b border-border" role="tablist">
+            {(['profile', 'card'] as const).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={
+                  tab === k
+                    ? '-mb-px border-b-2 border-accent px-3 py-2 text-sm font-medium text-accent'
+                    : 'px-3 py-2 text-sm text-muted hover:text-text'
+                }
+              >
+                {t(`candidates.tabs.${k}`)}
+              </button>
+            ))}
+          </div>
+          {tab === 'profile' ? (
+            <Card>{profile ? <ProfileView profile={profile} fromCv={fromCv} onEvidence={(s) => setSpan(s)} /> : null}</Card>
+          ) : (
+            <Card>
+              <IntelligenceCardPanel
+                candidateId={candidate.id}
+                onEvidence={(s) => {
+                  setDocId(versions[0]?.document_id ?? null)
+                  setSpan(s)
+                }}
+              />
+            </Card>
+          )}
           <Card>
             <CardHeader title={t('candidates.history')} />
             <ol className="space-y-3 text-sm" data-testid="versions">
@@ -122,6 +154,7 @@ export function CandidateDetailPage() {
           </Card>
         </div>
         <div className="space-y-5 xl:col-span-2">
+          <Memberships candidateId={candidate.id} />
           <Card>
             <CardHeader title={t('candidates.contact')} />
             {identity ? (

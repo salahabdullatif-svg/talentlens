@@ -14,6 +14,7 @@ import { CandidatesPage } from './pages/CandidatesPage'
 import { Dashboard } from './pages/Dashboard'
 import { EmptySection } from './pages/EmptySection'
 import { ReviewItemPage, ReviewListPage } from './pages/ReviewPage'
+import { SearchPage } from './pages/SearchPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { VaultScreen } from './pages/VaultScreen'
 
@@ -117,6 +118,7 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
         <Route path="/settings" element={<SettingsPage onLock={onLock} />} />
         <Route path="/candidates" element={<CandidatesPage />} />
         <Route path="/candidates/:id" element={<CandidateDetailPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/review" element={<ReviewListPage />} />
         <Route path="/review/:id" element={<ReviewItemPage />} />
         {NAV.filter((n) => n.milestone).map((n) => (

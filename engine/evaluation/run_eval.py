@@ -80,7 +80,7 @@ def ym(text: str) -> str | None:
     return f"{d.year:04d}-{d.month:02d}" if d.month else f"{d.year:04d}"
 
 
-def run(with_ai: bool = False, out_dir: Path = ROOT / "reports") -> Path:
+def run(with_ai: bool = False, out_dir: Path = ROOT / "reports", search_n: int = 50_000) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
     rows: list[dict] = []
@@ -148,6 +148,10 @@ def run(with_ai: bool = False, out_dir: Path = ROOT / "reports") -> Path:
     dedup = _dedup(golds, rows)
     ai = _ai_extraction(golds) if with_ai else None
     report = _report(golds, rows, dedup, ai, elapsed, tess is not None, with_ai)
+    if search_n:
+        from . import search_eval
+
+        report += "\n" + "\n".join(search_eval.report_section(search_eval.run(n=search_n)))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -429,7 +433,10 @@ def _report(golds, rows, dedup, ai, elapsed, has_ocr, with_ai) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-ai", action="store_true")
+    ap.add_argument(
+        "--search-n", type=int, default=50_000, help="profiles for the search benchmark; 0 skips"
+    )
     args = ap.parse_args()
-    path = run(with_ai=args.with_ai)
+    path = run(with_ai=args.with_ai, search_n=args.search_n)
     print(f"report: {path}")
     sys.exit(0)

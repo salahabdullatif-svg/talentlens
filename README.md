@@ -54,13 +54,20 @@ Optional tools, detected at start-up and shown on the dashboard:
 - **Tesseract** with `ara`, `eng` and `fra` data, for scanned CVs (or set its path in Settings).
 - **LibreOffice** (`soffice`), for legacy `.doc` files.
 
+## Search and the Intelligence Card (M2)
+
+- **Search** (sidebar, or type in Ctrl+K): write a request in Arabic, English or French ("محاسبين في الخليج يتقنون الفرنسية", "data engineers in the GCC with Python, 5+ years"). It becomes filter chips you can remove or extend; words about gender, age, marital status, religion, nationality or health are shown as ignored and never filter anyone. The Boolean mode accepts `AND`/`OR`/`NOT` (also `أو`/`ليس`/`بدون`), `"phrases"`, `-exclude`, `title:`, `skill:` and `prefix*`. Every result says why it matched.
+- **Meaning-based ranking** needs the optional local model: Settings → Meaning-based search → Download model. Nothing is sent outside the computer for it.
+- **Organize:** select results to add them to a pool/shortlist or a tag; a smart tag stores the current filters and applies to whoever matches; save a search to run it again.
+- **Intelligence card:** on a candidate page, open the "Intelligence card" tab and generate it (cloud AI on de-identified text; not available in Local-only mode). Click any quote to see it in the CV. Consistency flags are for you to check and never change the score.
+
 ## Evaluation
 
 ```bash
 make eval
 ```
 
-Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates. With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1.
+Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1.
 
 ## Tests
 

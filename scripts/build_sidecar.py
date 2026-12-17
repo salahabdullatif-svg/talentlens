@@ -38,6 +38,7 @@ def main() -> None:
         "--workpath", str(work / "work"),
         "--specpath", str(work),
         "--add-data", f"{ROOT / 'prompts'}{sep}prompts",
+        "--add-data", f"{ROOT / 'taxonomies'}{sep}taxonomies",
         "--collect-data", "talentlens_engine",
         "--collect-all", "sqlite_vec",
         "--collect-all", "sqlcipher3",
@@ -48,9 +49,13 @@ def main() -> None:
         "--collect-data", "docx",
         "--collect-binaries", "pymupdf",
         "--collect-submodules", "pymupdf",
+        # M2 local semantic search: ONNX runtime, tokenizer and numpy (ADR-026). The model
+        # itself is downloaded on request, never bundled.
+        "--collect-binaries", "onnxruntime",
+        "--collect-submodules", "onnxruntime",
+        "--collect-all", "tokenizers",
+        "--hidden-import", "numpy",
         # pymupdf 2.x ships an optional ML layout model; TalentLens does not use it.
-        "--exclude-module", "onnxruntime",
-        "--exclude-module", "numpy",
         "--exclude-module", "pymupdf4llm",
         "--exclude-module", "pymupdf_layout",
         "--exclude-module", "pymupdf.layout",

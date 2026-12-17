@@ -113,9 +113,9 @@ def _num(text: str) -> float:
 
 _PROTECTED = [
     r"\b(?:male|female|men|women|man|woman|gender|ladies|gentlemen|homme|hommes|femme|femmes"
-    r"|ذكر|ذكور|انثى|اناث|رجال|نساء|سيدات|شباب|فتيات)\b",
+    r"|ذكر|ذكور|انثى|اناث|رجال|نساء|سيدات|شباب|فتيات|شابات)\b",
     r"\b(?:married|single|divorced|widowed|unmarried|marie|mariee|celibataire|متزوج|متزوجه"
-    r"|اعزب|عزباء|مطلق|مطلقه|ارمل)\b",
+    r"|متزوجات|متزوجين|متزوجون|اعزب|عزاب|عزباء|مطلق|مطلقه|مطلقات|ارمل|ارمله|ارامل)\b",
     r"\b(?:muslim|muslims|christian|christians|sunni|shia|shiite|druze|jewish|catholic"
     r"|orthodox|maronite|musulmans?|musulmanes?|chretiens?|chretiennes?|مسلم|مسلمه|مسلمين|مسلمون|مسلمات"
     r"|مسيحي|مسيحيه|مسيحيين|مسيحيون|سني|شيعي|شيعه|درزي|دروز|يهودي|يهود"
