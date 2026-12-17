@@ -36,7 +36,7 @@ def test_locked_vault_flow(client):
     r = client.get("/settings")
     assert r.status_code == 409 and r.json()["error"]["code"] == "vault_not_initialized"
     assert client.post("/vault/setup", json={"password": PASSWORD}).json()["unlocked"] is True
-    assert client.get("/health").json()["database"]["schema"] == "0005_decide.sql"
+    assert client.get("/health").json()["database"]["schema"] == "0006_workflow.sql"
     client.post("/vault/lock", json={})
     r = client.get("/settings")
     assert r.status_code == 423 and r.json()["error"]["code"] == "vault_locked"

@@ -48,6 +48,18 @@ class LLMSettings(BaseModel):
         return v
 
 
+class MailSettings(BaseModel):
+    """Outgoing mail (M5). The SMTP password is kept in the OS secret store, never here."""
+
+    company_name: str = Field(default="", max_length=200)
+    sender_name: str = Field(default="", max_length=200)
+    from_address: str = Field(default="", max_length=254)
+    smtp_host: str = Field(default="", max_length=253)
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_username: str = Field(default="", max_length=254)
+
+
 class AppSettings(BaseModel):
     language: Literal["ar", "en"] = "ar"
     theme: Literal["system", "light", "dark"] = "system"
@@ -57,6 +69,7 @@ class AppSettings(BaseModel):
     tesseract_path: str | None = None  # auto-detected when empty
     queue_workers: int = Field(default=2, ge=1, le=8)
     llm: LLMSettings = Field(default_factory=LLMSettings)
+    mail: MailSettings = Field(default_factory=MailSettings)
 
 
 _KEY = "app"

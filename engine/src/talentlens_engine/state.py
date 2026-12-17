@@ -23,6 +23,7 @@ from .security.secrets import SecretStore, UnavailableSecretStore, make_secret_s
 from .security.vault import Vault
 from .settings_store import AppSettings, SettingsStore
 from .sources import SourceManager
+from .workflow.mail import smtp_transport
 
 
 class EngineState:
@@ -35,6 +36,7 @@ class EngineState:
         self._db: Database | None = None
         self._lock = threading.Lock()
         self.provider_factory = self._default_provider
+        self.mail_transport = smtp_transport  # replaced in tests by a local SMTP sink
         self.autostart_workers = True  # tests drive the queue synchronously
         self.queue: ProcessingQueue | None = None
         self.sources: SourceManager | None = None

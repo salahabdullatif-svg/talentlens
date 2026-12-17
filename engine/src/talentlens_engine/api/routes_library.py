@@ -18,6 +18,7 @@ from ..library import store
 from ..library.importers import expand_upload
 from ..search.index import remove_candidate
 from ..state import EngineState
+from ..workflow import assistant
 from .deps import engine
 
 router = APIRouter()
@@ -382,6 +383,21 @@ def delete_candidate(candidate_id: str, state: EngineState = Depends(engine)) ->
             (candidate_id, candidate_id, candidate_id),
         )
         conn.execute(f"DELETE FROM decision_memos WHERE id IN ({memos})", (candidate_id,))
+        # Interview kits (rows and scorecards cascade): cached answers and feedback.
+        conn.execute(
+            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM interview_kits"
+            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
+            (candidate_id,),
+        )
+        conn.execute(
+            "DELETE FROM ai_feedback WHERE target_type = 'kit' AND target_id IN"
+            " (SELECT id FROM interview_kits WHERE candidate_id = ?)",
+            (candidate_id,),
+        )
+        name = conn.execute(
+            "SELECT name FROM candidate_identity WHERE candidate_id = ?", (candidate_id,)
+        ).fetchone()
+        assistant.erase_candidate(conn, candidate_id, name[0] if name else None)
         remove_candidate(conn, candidate_id)
         conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
     audit.record(state.db, "candidate.erased", entity_type="candidate", entity_id=candidate_id)

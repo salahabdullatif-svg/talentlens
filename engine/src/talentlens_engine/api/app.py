@@ -24,6 +24,7 @@ from . import (
     routes_sources,
     routes_system,
     routes_vault,
+    routes_workflow,
 )
 
 
@@ -78,6 +79,7 @@ def create_app(state: EngineState) -> FastAPI:
         routes_jobs,
         routes_compare,
         routes_insights,
+        routes_workflow,
     ):
         app.include_router(module.router)
     return app
