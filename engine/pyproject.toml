@@ -22,6 +22,10 @@ dependencies = [
   "rapidfuzz>=3.9",
   "defusedxml>=0.7",
   "python-multipart>=0.0.9",
+  "numpy>=2.0",
+  "onnxruntime>=1.18",  # local embedding model (ADR-010)
+  "tokenizers>=0.19",
+  "httpx>=0.27",  # model download
 ]
 
 [project.optional-dependencies]

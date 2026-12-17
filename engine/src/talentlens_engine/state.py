@@ -14,6 +14,10 @@ from .llm.anthropic_provider import AnthropicProvider
 from .llm.provider import LLMProvider
 from .llm.service import LLMService
 from .prompts import PromptLibrary, find_prompts_dir
+from .search.embeddings import EmbeddingWorker, ModelManager
+from .search.engine import SearchContext
+from .search.index import rebuild_if_stale
+from .search.vectors import VectorIndex
 from .security import secrets as sk
 from .security.secrets import SecretStore, UnavailableSecretStore, make_secret_store
 from .security.vault import Vault
@@ -34,6 +38,11 @@ class EngineState:
         self.autostart_workers = True  # tests drive the queue synchronously
         self.queue: ProcessingQueue | None = None
         self.sources: SourceManager | None = None
+        # Public model weights, not personal data: stored outside the encrypted database.
+        self.models = ModelManager(self.data_dir / "models")
+        self.vectors: VectorIndex | None = None
+        self.embedding: EmbeddingWorker | None = None
+        self.indexing = False
 
     # --- vault ----------------------------------------------------------------------
 
@@ -103,6 +112,17 @@ class EngineState:
 
     def _start_workers(self) -> None:
         settings = self.settings()
+        # A card still "running" from an earlier session was interrupted (app closed).
+        self.db.execute(
+            "UPDATE candidate_cards SET status = 'failed', error_code = 'interrupted',"
+            " error_message = 'Generation was interrupted. Try again.' WHERE status = 'running'"
+        )
+        self.vectors = VectorIndex(self.db)
+        self.embedding = EmbeddingWorker(self.db, self.models.embedder, vectors=self.vectors)
+        if self.autostart_workers:
+            threading.Thread(target=self._prepare_search, name="search-index", daemon=True).start()
+        else:
+            rebuild_if_stale(self.db)
         self.queue = ProcessingQueue(
             self.db,
             self.extractor,
@@ -114,7 +134,37 @@ class EngineState:
             self.queue.start()
             self.sources.start()
 
+    def _prepare_search(self) -> None:
+        """After unlock: bring the index up to date (taxonomy or format changes), then
+        start embedding profiles if the model is installed."""
+        db, embedding = self._db, self.embedding
+        if db is None or embedding is None:
+            return
+        self.indexing = True
+        try:
+            rebuild_if_stale(db)
+        except Exception:
+            pass  # a locked vault mid-rebuild; the next unlock retries
+        finally:
+            self.indexing = False
+        if self._db is db:
+            embedding.start()
+
+    def search_context(self) -> SearchContext:
+        return SearchContext(
+            db=self.db,
+            blind=self.settings().blind_mode,
+            embedder=self.models.embedder(),
+            vectors=self.vectors,
+        )
+
     def _stop_workers(self) -> None:
+        if self.embedding:
+            self.embedding.stop()
+        self.embedding = None
+        if self.vectors:
+            self.vectors.invalidate()
+        self.vectors = None
         if self.sources:
             self.sources.stop()
         if self.queue:

@@ -24,6 +24,7 @@ from ..extraction.derived import compute_metrics, enrich_experiences, skill_rece
 from ..extraction.extractor import Correction, ExtractionOutcome
 from ..extraction.identity import IdentityCapture
 from ..extraction.schema import CandidateProfile
+from ..search.index import index_candidate, remove_candidate
 from ..text.arabic import name_skeleton
 from .keys import email_key, phone_key
 
@@ -320,6 +321,7 @@ def _insert_version(
             candidate_id,
         ),
     )
+    index_candidate(conn, candidate_id)  # same transaction: the index never lags
     return version_id
 
 
@@ -517,6 +519,15 @@ def resolve_duplicate(db: Database, review_id: str, action: str) -> dict[str, An
                 ),
             )
             conn.execute("UPDATE candidates SET deleted_at = ? WHERE id = ?", (now(), src))
+            # Tags and pool memberships follow the person.
+            for table in ("candidate_tags", "pool_members"):
+                conn.execute(
+                    f"UPDATE OR IGNORE {table} SET candidate_id = ? WHERE candidate_id = ?",
+                    (dst, src),
+                )
+                conn.execute(f"DELETE FROM {table} WHERE candidate_id = ?", (src,))
+            remove_candidate(conn, src)
+            index_candidate(conn, dst)
         conn.execute(
             "UPDATE review_items SET status = 'resolved', resolution = ?, resolved_at = ? WHERE id = ?",
             (action, now(), review_id),

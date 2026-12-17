@@ -1,0 +1,422 @@
+{
+ "name": "Industries",
+ "version": 1,
+ "note": "Broad sectors inspired by ISIC Rev. 4 sections; keywords match a role's stated industry or employer name. TalentLens's own list.",
+ "industries": [
+  {
+   "id": "banking",
+   "en": "Banking and financial services",
+   "ar": "البنوك والخدمات المالية",
+   "fr": "Banque et services financiers",
+   "keywords": [
+    "bank",
+    "banking",
+    "financial services",
+    "investment",
+    "asset management",
+    "fintech",
+    "microfinance",
+    "بنك",
+    "مصرف",
+    "مصرفي",
+    "البنوك",
+    "خدمات مالية",
+    "banque",
+    "bancaire",
+    "finance"
+   ]
+  },
+  {
+   "id": "insurance",
+   "en": "Insurance",
+   "ar": "التأمين",
+   "fr": "Assurance",
+   "keywords": [
+    "insurance",
+    "reinsurance",
+    "takaful",
+    "تأمين",
+    "التأمين",
+    "تكافل",
+    "assurance",
+    "assurances"
+   ]
+  },
+  {
+   "id": "audit_consulting",
+   "en": "Audit, tax and consulting",
+   "ar": "التدقيق والضرائب والاستشارات",
+   "fr": "Audit, fiscalité et conseil",
+   "keywords": [
+    "audit",
+    "consulting",
+    "advisory",
+    "deloitte",
+    "pwc",
+    "pricewaterhousecoopers",
+    "kpmg",
+    "ernst & young",
+    "ey",
+    "mckinsey",
+    "bcg",
+    "bain",
+    "accenture",
+    "استشارات",
+    "تدقيق",
+    "conseil",
+    "cabinet"
+   ]
+  },
+  {
+   "id": "technology",
+   "en": "Technology and software",
+   "ar": "التكنولوجيا والبرمجيات",
+   "fr": "Technologie et logiciels",
+   "keywords": [
+    "software",
+    "technology",
+    "tech",
+    "saas",
+    "it services",
+    "internet",
+    "e-commerce",
+    "ecommerce",
+    "information technology",
+    "برمجيات",
+    "تكنولوجيا",
+    "تقنية المعلومات",
+    "تجارة إلكترونية",
+    "logiciel",
+    "informatique",
+    "numérique"
+   ]
+  },
+  {
+   "id": "telecom",
+   "en": "Telecommunications",
+   "ar": "الاتصالات",
+   "fr": "Télécommunications",
+   "keywords": [
+    "telecom",
+    "telecommunications",
+    "mobile operator",
+    "touch",
+    "alfa",
+    "stc",
+    "etisalat",
+    "e&",
+    "du",
+    "ooredoo",
+    "zain",
+    "اتصالات",
+    "الاتصالات",
+    "télécoms",
+    "télécommunications"
+   ]
+  },
+  {
+   "id": "construction",
+   "en": "Construction and real estate",
+   "ar": "البناء والعقارات",
+   "fr": "Construction et immobilier",
+   "keywords": [
+    "construction",
+    "contracting",
+    "contractor",
+    "real estate",
+    "property",
+    "engineering consultancy",
+    "civil works",
+    "مقاولات",
+    "إنشاءات",
+    "البناء",
+    "عقارات",
+    "عقاري",
+    "btp",
+    "immobilier",
+    "construction"
+   ]
+  },
+  {
+   "id": "oil_gas_energy",
+   "en": "Oil, gas and energy",
+   "ar": "النفط والغاز والطاقة",
+   "fr": "Pétrole, gaz et énergie",
+   "keywords": [
+    "oil",
+    "gas",
+    "petroleum",
+    "energy",
+    "power",
+    "utilities",
+    "renewable",
+    "solar",
+    "aramco",
+    "adnoc",
+    "نفط",
+    "غاز",
+    "بترول",
+    "طاقة",
+    "كهرباء",
+    "énergie",
+    "pétrole"
+   ]
+  },
+  {
+   "id": "manufacturing",
+   "en": "Manufacturing and industry",
+   "ar": "التصنيع والصناعة",
+   "fr": "Industrie manufacturière",
+   "keywords": [
+    "manufacturing",
+    "factory",
+    "industrial",
+    "plant",
+    "production",
+    "fmcg",
+    "تصنيع",
+    "صناعة",
+    "مصنع",
+    "industrie",
+    "usine"
+   ]
+  },
+  {
+   "id": "retail",
+   "en": "Retail and consumer goods",
+   "ar": "التجزئة والسلع الاستهلاكية",
+   "fr": "Commerce de détail et biens de consommation",
+   "keywords": [
+    "retail",
+    "consumer goods",
+    "supermarket",
+    "fashion",
+    "luxury",
+    "wholesale",
+    "distribution",
+    "تجزئة",
+    "بيع بالتجزئة",
+    "توزيع",
+    "commerce",
+    "grande distribution"
+   ]
+  },
+  {
+   "id": "healthcare",
+   "en": "Healthcare and pharmaceuticals",
+   "ar": "الرعاية الصحية والأدوية",
+   "fr": "Santé et pharmacie",
+   "keywords": [
+    "hospital",
+    "healthcare",
+    "clinic",
+    "medical",
+    "pharmaceutical",
+    "pharma",
+    "health",
+    "مستشفى",
+    "صحة",
+    "طبي",
+    "أدوية",
+    "صيدلة",
+    "hôpital",
+    "santé",
+    "pharmaceutique",
+    "clinique"
+   ]
+  },
+  {
+   "id": "education",
+   "en": "Education",
+   "ar": "التعليم",
+   "fr": "Éducation",
+   "keywords": [
+    "university",
+    "school",
+    "college",
+    "education",
+    "academy",
+    "institute",
+    "جامعة",
+    "مدرسة",
+    "تعليم",
+    "أكاديمية",
+    "معهد",
+    "université",
+    "école",
+    "éducation",
+    "lycée"
+   ]
+  },
+  {
+   "id": "government",
+   "en": "Government and public sector",
+   "ar": "القطاع الحكومي والعام",
+   "fr": "Administration publique",
+   "keywords": [
+    "ministry",
+    "government",
+    "municipality",
+    "public sector",
+    "authority",
+    "وزارة",
+    "حكومي",
+    "بلدية",
+    "هيئة",
+    "القطاع العام",
+    "ministère",
+    "administration publique",
+    "municipalité"
+   ]
+  },
+  {
+   "id": "ngo",
+   "en": "NGOs and international organisations",
+   "ar": "المنظمات غير الحكومية والدولية",
+   "fr": "ONG et organisations internationales",
+   "keywords": [
+    "ngo",
+    "non-profit",
+    "nonprofit",
+    "united nations",
+    "un",
+    "unicef",
+    "unhcr",
+    "undp",
+    "wfp",
+    "red cross",
+    "international organization",
+    "منظمة",
+    "جمعية",
+    "الأمم المتحدة",
+    "ong",
+    "organisation internationale"
+   ]
+  },
+  {
+   "id": "hospitality",
+   "en": "Hospitality, travel and tourism",
+   "ar": "الضيافة والسفر والسياحة",
+   "fr": "Hôtellerie, voyage et tourisme",
+   "keywords": [
+    "hotel",
+    "hospitality",
+    "restaurant",
+    "tourism",
+    "travel",
+    "airline",
+    "aviation",
+    "فندق",
+    "ضيافة",
+    "سياحة",
+    "مطعم",
+    "طيران",
+    "hôtel",
+    "tourisme",
+    "restauration",
+    "aérien"
+   ]
+  },
+  {
+   "id": "logistics",
+   "en": "Transport and logistics",
+   "ar": "النقل والخدمات اللوجستية",
+   "fr": "Transport et logistique",
+   "keywords": [
+    "logistics",
+    "shipping",
+    "freight",
+    "transport",
+    "port",
+    "courier",
+    "supply chain",
+    "لوجستي",
+    "شحن",
+    "نقل",
+    "ميناء",
+    "logistique",
+    "transport"
+   ]
+  },
+  {
+   "id": "media",
+   "en": "Media, marketing and advertising",
+   "ar": "الإعلام والتسويق والإعلان",
+   "fr": "Médias, marketing et publicité",
+   "keywords": [
+    "media",
+    "advertising",
+    "agency",
+    "marketing agency",
+    "publishing",
+    "broadcast",
+    "newspaper",
+    "إعلام",
+    "إعلان",
+    "وكالة",
+    "صحيفة",
+    "médias",
+    "publicité",
+    "agence"
+   ]
+  },
+  {
+   "id": "legal",
+   "en": "Legal services",
+   "ar": "الخدمات القانونية",
+   "fr": "Services juridiques",
+   "keywords": [
+    "law firm",
+    "legal",
+    "attorneys",
+    "مكتب محاماة",
+    "قانوني",
+    "cabinet d'avocats"
+   ]
+  },
+  {
+   "id": "agriculture_food",
+   "en": "Agriculture and food",
+   "ar": "الزراعة والأغذية",
+   "fr": "Agriculture et agroalimentaire",
+   "keywords": [
+    "agriculture",
+    "food",
+    "farming",
+    "agri",
+    "beverage",
+    "زراعة",
+    "أغذية",
+    "agroalimentaire",
+    "agriculture"
+   ]
+  }
+ ],
+ "employer_groups": {
+  "big_four": {
+   "en": "Big Four audit firms",
+   "ar": "شركات التدقيق الأربع الكبرى",
+   "fr": "Big Four",
+   "aliases": [
+    "big four",
+    "big 4",
+    "big-four",
+    "الأربعة الكبار",
+    "الاربعة الكبار",
+    "الأربع الكبرى",
+    "شركات التدقيق الكبرى",
+    "big four"
+   ],
+   "employers": [
+    "deloitte",
+    "pwc",
+    "pricewaterhousecoopers",
+    "price waterhouse coopers",
+    "kpmg",
+    "ey",
+    "ernst & young",
+    "ernst and young"
+   ]
+  }
+ }
+}

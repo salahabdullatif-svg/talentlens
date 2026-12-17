@@ -16,6 +16,7 @@ from ..extraction.schema import CandidateProfile
 from ..ingest.ocr import find_tesseract
 from ..library import store
 from ..library.importers import expand_upload
+from ..search.index import remove_candidate
 from ..state import EngineState
 from .deps import engine
 
@@ -338,6 +339,18 @@ def delete_candidate(candidate_id: str, state: EngineState = Depends(engine)) ->
             " WHERE candidate_id = ?)",
             (candidate_id,),
         )
+        conn.execute(
+            "DELETE FROM ai_feedback WHERE (target_type = 'card' AND target_id IN"
+            " (SELECT id FROM candidate_cards WHERE candidate_id = ?))"
+            f" OR (target_type = 'extraction' AND target_id IN ({versions}))",
+            (candidate_id, candidate_id),
+        )
+        conn.execute(
+            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM candidate_cards"
+            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
+            (candidate_id,),
+        )
+        remove_candidate(conn, candidate_id)
         conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
     audit.record(state.db, "candidate.erased", entity_type="candidate", entity_id=candidate_id)
     return {"status": "erased"}

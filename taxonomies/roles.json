@@ -1,0 +1,1070 @@
+{
+ "name": "Roles",
+ "version": 1,
+ "note": "Specific job roles with Arabic/English/French synonyms, each mapped to an ISCO-08 unit group. TalentLens's own list; titles that match no role still map to an ISCO unit through isco08.json.",
+ "roles": [
+  {
+   "id": "software_engineer",
+   "isco": "2512",
+   "en": "Software engineer",
+   "ar": "مهندس برمجيات",
+   "fr": "Ingénieur logiciel",
+   "aliases": [
+    "software engineer",
+    "software developer",
+    "programmer",
+    "developer",
+    "مطور برمجيات",
+    "مبرمج",
+    "مطور",
+    "développeur",
+    "développeur logiciel",
+    "programmeur"
+   ]
+  },
+  {
+   "id": "backend_developer",
+   "isco": "2512",
+   "en": "Back-end developer",
+   "ar": "مطور خلفية",
+   "fr": "Développeur back-end",
+   "aliases": [
+    "backend developer",
+    "back-end developer",
+    "backend engineer",
+    "مطور الواجهة الخلفية",
+    "développeur backend"
+   ]
+  },
+  {
+   "id": "frontend_developer",
+   "isco": "2512",
+   "en": "Front-end developer",
+   "ar": "مطور واجهات أمامية",
+   "fr": "Développeur front-end",
+   "aliases": [
+    "frontend developer",
+    "front-end developer",
+    "frontend engineer",
+    "مطور الواجهة الأمامية",
+    "مطور واجهات",
+    "développeur frontend"
+   ]
+  },
+  {
+   "id": "full_stack_developer",
+   "isco": "2512",
+   "en": "Full-stack developer",
+   "ar": "مطور متكامل",
+   "fr": "Développeur full stack",
+   "aliases": [
+    "full stack developer",
+    "full-stack developer",
+    "fullstack developer",
+    "full stack engineer",
+    "مطور ويب متكامل",
+    "مطور فل ستاك",
+    "développeur full-stack"
+   ]
+  },
+  {
+   "id": "mobile_developer",
+   "isco": "2512",
+   "en": "Mobile developer",
+   "ar": "مطور تطبيقات الهاتف",
+   "fr": "Développeur mobile",
+   "aliases": [
+    "mobile developer",
+    "android developer",
+    "ios developer",
+    "flutter developer",
+    "مطور تطبيقات",
+    "مطور أندرويد",
+    "développeur android",
+    "développeur ios"
+   ]
+  },
+  {
+   "id": "devops_engineer",
+   "isco": "2512",
+   "en": "DevOps engineer",
+   "ar": "مهندس DevOps",
+   "fr": "Ingénieur DevOps",
+   "aliases": [
+    "devops engineer",
+    "site reliability engineer",
+    "sre",
+    "platform engineer",
+    "مهندس ديف أوبس",
+    "ingénieur devops"
+   ]
+  },
+  {
+   "id": "data_engineer",
+   "isco": "2512",
+   "en": "Data engineer",
+   "ar": "مهندس بيانات",
+   "fr": "Ingénieur de données",
+   "aliases": [
+    "data engineer",
+    "big data engineer",
+    "etl developer",
+    "مهندس البيانات",
+    "ingénieur données",
+    "data engineer"
+   ]
+  },
+  {
+   "id": "web_developer",
+   "isco": "2513",
+   "en": "Web developer",
+   "ar": "مطور ويب",
+   "fr": "Développeur web",
+   "aliases": [
+    "web developer",
+    "web designer",
+    "wordpress developer",
+    "مصمم مواقع",
+    "développeur web",
+    "intégrateur web"
+   ]
+  },
+  {
+   "id": "qa_engineer",
+   "isco": "2519",
+   "en": "QA engineer",
+   "ar": "مهندس ضمان الجودة",
+   "fr": "Ingénieur QA",
+   "aliases": [
+    "qa engineer",
+    "software tester",
+    "test engineer",
+    "quality assurance engineer",
+    "test automation engineer",
+    "مختبر برمجيات",
+    "مهندس اختبار برمجيات",
+    "testeur logiciel",
+    "ingénieur test"
+   ]
+  },
+  {
+   "id": "data_scientist",
+   "isco": "2120",
+   "en": "Data scientist",
+   "ar": "عالم بيانات",
+   "fr": "Data scientist",
+   "aliases": [
+    "data scientist",
+    "عالم البيانات",
+    "scientifique des données"
+   ]
+  },
+  {
+   "id": "ml_engineer",
+   "isco": "2120",
+   "en": "Machine learning engineer",
+   "ar": "مهندس تعلم آلي",
+   "fr": "Ingénieur machine learning",
+   "aliases": [
+    "machine learning engineer",
+    "ml engineer",
+    "ai engineer",
+    "مهندس ذكاء اصطناعي",
+    "ingénieur ia"
+   ]
+  },
+  {
+   "id": "statistician",
+   "isco": "2120",
+   "en": "Statistician",
+   "ar": "إحصائي",
+   "fr": "Statisticien",
+   "aliases": [
+    "statistician",
+    "actuary",
+    "خبير اكتواري",
+    "actuaire"
+   ]
+  },
+  {
+   "id": "data_analyst",
+   "isco": "2511",
+   "en": "Data analyst",
+   "ar": "محلل بيانات",
+   "fr": "Analyste de données",
+   "aliases": [
+    "data analyst",
+    "analytics specialist",
+    "محلل البيانات",
+    "analyste data",
+    "data analyst"
+   ]
+  },
+  {
+   "id": "bi_analyst",
+   "isco": "2511",
+   "en": "BI analyst",
+   "ar": "محلل ذكاء أعمال",
+   "fr": "Analyste BI",
+   "aliases": [
+    "bi analyst",
+    "business intelligence analyst",
+    "bi developer",
+    "مطور ذكاء أعمال",
+    "analyste décisionnel"
+   ]
+  },
+  {
+   "id": "erp_consultant",
+   "isco": "2511",
+   "en": "ERP consultant",
+   "ar": "استشاري أنظمة ERP",
+   "fr": "Consultant ERP",
+   "aliases": [
+    "erp consultant",
+    "sap consultant",
+    "oracle consultant",
+    "odoo consultant",
+    "systems analyst",
+    "محلل نظم",
+    "consultant sap"
+   ]
+  },
+  {
+   "id": "database_administrator",
+   "isco": "2521",
+   "en": "Database administrator",
+   "ar": "مدير قواعد بيانات",
+   "fr": "Administrateur de bases de données",
+   "aliases": [
+    "database administrator",
+    "dba",
+    "database developer",
+    "مسؤول قواعد البيانات",
+    "administrateur bdd"
+   ]
+  },
+  {
+   "id": "system_administrator",
+   "isco": "2522",
+   "en": "System administrator",
+   "ar": "مسؤول أنظمة",
+   "fr": "Administrateur système",
+   "aliases": [
+    "system administrator",
+    "systems administrator",
+    "sysadmin",
+    "مدير أنظمة",
+    "administrateur systèmes"
+   ]
+  },
+  {
+   "id": "cloud_engineer",
+   "isco": "2522",
+   "en": "Cloud engineer",
+   "ar": "مهندس سحابة",
+   "fr": "Ingénieur cloud",
+   "aliases": [
+    "cloud engineer",
+    "cloud architect",
+    "aws engineer",
+    "azure engineer",
+    "مهندس حوسبة سحابية",
+    "architecte cloud"
+   ]
+  },
+  {
+   "id": "network_engineer",
+   "isco": "2523",
+   "en": "Network engineer",
+   "ar": "مهندس شبكات",
+   "fr": "Ingénieur réseau",
+   "aliases": [
+    "network engineer",
+    "network administrator",
+    "مسؤول شبكات",
+    "administrateur réseau",
+    "ingénieur réseaux"
+   ]
+  },
+  {
+   "id": "security_engineer",
+   "isco": "2529",
+   "en": "Cybersecurity engineer",
+   "ar": "مهندس أمن معلومات",
+   "fr": "Ingénieur cybersécurité",
+   "aliases": [
+    "security engineer",
+    "cybersecurity engineer",
+    "cyber security engineer",
+    "information security analyst",
+    "security analyst",
+    "soc analyst",
+    "penetration tester",
+    "محلل أمن سيبراني",
+    "أخصائي أمن المعلومات",
+    "مهندس أمن سيبراني",
+    "ingénieur sécurité",
+    "analyste cybersécurité"
+   ]
+  },
+  {
+   "id": "it_support",
+   "isco": "3512",
+   "en": "IT support technician",
+   "ar": "فني دعم تقني",
+   "fr": "Technicien support",
+   "aliases": [
+    "it support",
+    "helpdesk",
+    "help desk technician",
+    "it support specialist",
+    "desktop support",
+    "it technician",
+    "فني دعم فني",
+    "فني تقنية معلومات",
+    "technicien support",
+    "technicien informatique"
+   ]
+  },
+  {
+   "id": "it_manager",
+   "isco": "1330",
+   "en": "IT manager",
+   "ar": "مدير تقنية المعلومات",
+   "fr": "Directeur informatique",
+   "aliases": [
+    "it manager",
+    "head of it",
+    "it director",
+    "engineering manager",
+    "head of engineering",
+    "head of data",
+    "مدير تكنولوجيا المعلومات",
+    "مدير قسم تقنية المعلومات",
+    "dsi",
+    "responsable informatique"
+   ]
+  },
+  {
+   "id": "cto",
+   "isco": "1330",
+   "en": "Chief technology officer",
+   "ar": "الرئيس التقني",
+   "fr": "Directeur technique",
+   "aliases": [
+    "cto",
+    "chief technology officer",
+    "cio",
+    "chief information officer",
+    "المدير التقني",
+    "directeur des systèmes d'information"
+   ]
+  },
+  {
+   "id": "accountant",
+   "isco": "2411",
+   "en": "Accountant",
+   "ar": "محاسب",
+   "fr": "Comptable",
+   "aliases": [
+    "accountant",
+    "senior accountant",
+    "chief accountant",
+    "general accountant",
+    "cpa",
+    "محاسب أول",
+    "رئيس المحاسبين",
+    "محاسب عام",
+    "comptable",
+    "chef comptable",
+    "expert-comptable"
+   ]
+  },
+  {
+   "id": "auditor",
+   "isco": "2411",
+   "en": "Auditor",
+   "ar": "مدقق حسابات",
+   "fr": "Auditeur",
+   "aliases": [
+    "auditor",
+    "external auditor",
+    "internal auditor",
+    "audit senior",
+    "audit manager",
+    "audit associate",
+    "مدقق داخلي",
+    "مراجع حسابات",
+    "مدقق",
+    "auditeur interne",
+    "auditeur externe"
+   ]
+  },
+  {
+   "id": "tax_specialist",
+   "isco": "2411",
+   "en": "Tax specialist",
+   "ar": "أخصائي ضرائب",
+   "fr": "Fiscaliste",
+   "aliases": [
+    "tax accountant",
+    "tax consultant",
+    "tax specialist",
+    "tax manager",
+    "مستشار ضريبي",
+    "fiscaliste"
+   ]
+  },
+  {
+   "id": "finance_manager",
+   "isco": "1211",
+   "en": "Finance manager",
+   "ar": "مدير مالي",
+   "fr": "Directeur financier",
+   "aliases": [
+    "finance manager",
+    "financial manager",
+    "finance director",
+    "financial controller",
+    "head of finance",
+    "treasury manager",
+    "المدير المالي",
+    "مدير الشؤون المالية",
+    "مدير مالية",
+    "responsable financier",
+    "contrôleur financier",
+    "directeur administratif et financier",
+    "daf"
+   ]
+  },
+  {
+   "id": "cfo",
+   "isco": "1211",
+   "en": "Chief financial officer",
+   "ar": "الرئيس المالي",
+   "fr": "Directeur financier groupe",
+   "aliases": [
+    "cfo",
+    "chief financial officer",
+    "الرئيس المالي التنفيذي"
+   ]
+  },
+  {
+   "id": "financial_analyst",
+   "isco": "2413",
+   "en": "Financial analyst",
+   "ar": "محلل مالي",
+   "fr": "Analyste financier",
+   "aliases": [
+    "financial analyst",
+    "investment analyst",
+    "fp&a analyst",
+    "محلل استثمار",
+    "analyste financier",
+    "analyste investissement"
+   ]
+  },
+  {
+   "id": "credit_analyst",
+   "isco": "2413",
+   "en": "Credit / risk analyst",
+   "ar": "محلل ائتمان ومخاطر",
+   "fr": "Analyste crédit et risques",
+   "aliases": [
+    "credit analyst",
+    "risk analyst",
+    "credit officer",
+    "محلل ائتمان",
+    "محلل مخاطر",
+    "analyste crédit",
+    "analyste risques"
+   ]
+  },
+  {
+   "id": "bookkeeper",
+   "isco": "4311",
+   "en": "Bookkeeper",
+   "ar": "ماسك دفاتر",
+   "fr": "Teneur de livres",
+   "aliases": [
+    "bookkeeper",
+    "accounts payable clerk",
+    "accounts receivable clerk",
+    "billing clerk",
+    "موظف حسابات",
+    "teneur de livres",
+    "aide comptable"
+   ]
+  },
+  {
+   "id": "payroll_specialist",
+   "isco": "3313",
+   "en": "Payroll specialist",
+   "ar": "أخصائي رواتب",
+   "fr": "Gestionnaire de paie",
+   "aliases": [
+    "payroll specialist",
+    "payroll officer",
+    "payroll accountant",
+    "محاسب رواتب",
+    "مسؤول الرواتب",
+    "gestionnaire de paie"
+   ]
+  },
+  {
+   "id": "hr_manager",
+   "isco": "1212",
+   "en": "HR manager",
+   "ar": "مدير الموارد البشرية",
+   "fr": "Responsable RH",
+   "aliases": [
+    "hr manager",
+    "human resources manager",
+    "head of hr",
+    "chief people officer",
+    "hr director",
+    "people manager",
+    "مدير موارد بشرية",
+    "مدير شؤون الموظفين",
+    "directeur des ressources humaines",
+    "drh",
+    "responsable ressources humaines"
+   ]
+  },
+  {
+   "id": "recruiter",
+   "isco": "2423",
+   "en": "Recruiter",
+   "ar": "مسؤول توظيف",
+   "fr": "Chargé de recrutement",
+   "aliases": [
+    "recruiter",
+    "talent acquisition specialist",
+    "talent acquisition manager",
+    "recruitment specialist",
+    "recruitment consultant",
+    "أخصائي توظيف",
+    "مسؤول استقطاب",
+    "recruteur",
+    "chargée de recrutement"
+   ]
+  },
+  {
+   "id": "hr_specialist",
+   "isco": "2423",
+   "en": "HR specialist",
+   "ar": "أخصائي موارد بشرية",
+   "fr": "Chargé RH",
+   "aliases": [
+    "hr specialist",
+    "hr business partner",
+    "hrbp",
+    "hr generalist",
+    "hr officer",
+    "compensation and benefits specialist",
+    "اختصاصي موارد بشرية",
+    "شريك أعمال الموارد البشرية",
+    "chargé rh",
+    "chargée rh"
+   ]
+  },
+  {
+   "id": "trainer",
+   "isco": "2424",
+   "en": "Trainer",
+   "ar": "مدرب",
+   "fr": "Formateur",
+   "aliases": [
+    "trainer",
+    "training specialist",
+    "learning and development specialist",
+    "l&d specialist",
+    "أخصائي تدريب",
+    "formateur",
+    "formatrice"
+   ]
+  },
+  {
+   "id": "sales_manager",
+   "isco": "1221",
+   "en": "Sales manager",
+   "ar": "مدير مبيعات",
+   "fr": "Directeur commercial",
+   "aliases": [
+    "sales manager",
+    "head of sales",
+    "sales director",
+    "commercial manager",
+    "مدير المبيعات",
+    "directeur des ventes",
+    "responsable commercial"
+   ]
+  },
+  {
+   "id": "marketing_manager",
+   "isco": "1221",
+   "en": "Marketing manager",
+   "ar": "مدير تسويق",
+   "fr": "Directeur marketing",
+   "aliases": [
+    "marketing manager",
+    "head of marketing",
+    "brand manager",
+    "cmo",
+    "مدير التسويق",
+    "مدير العلامة التجارية",
+    "responsable marketing"
+   ]
+  },
+  {
+   "id": "business_development_manager",
+   "isco": "1221",
+   "en": "Business development manager",
+   "ar": "مدير تطوير الأعمال",
+   "fr": "Responsable développement commercial",
+   "aliases": [
+    "business development manager",
+    "bdm",
+    "head of business development",
+    "مدير تطوير أعمال",
+    "business developer"
+   ]
+  },
+  {
+   "id": "sales_representative",
+   "isco": "3322",
+   "en": "Sales representative",
+   "ar": "مندوب مبيعات",
+   "fr": "Représentant commercial",
+   "aliases": [
+    "sales representative",
+    "sales executive",
+    "account manager",
+    "sales officer",
+    "ممثل مبيعات",
+    "مسؤول مبيعات",
+    "commercial terrain",
+    "chargé de clientèle"
+   ]
+  },
+  {
+   "id": "digital_marketing_specialist",
+   "isco": "2431",
+   "en": "Digital marketing specialist",
+   "ar": "أخصائي تسويق رقمي",
+   "fr": "Chargé de marketing digital",
+   "aliases": [
+    "digital marketing specialist",
+    "digital marketing executive",
+    "marketing specialist",
+    "marketing executive",
+    "seo specialist",
+    "social media specialist",
+    "content marketer",
+    "growth marketer",
+    "أخصائي تسويق",
+    "أخصائي تسويق إلكتروني",
+    "chargé de marketing",
+    "chargée de marketing digital",
+    "community manager"
+   ]
+  },
+  {
+   "id": "civil_engineer",
+   "isco": "2142",
+   "en": "Civil engineer",
+   "ar": "مهندس مدني",
+   "fr": "Ingénieur civil",
+   "aliases": [
+    "civil engineer",
+    "site engineer",
+    "مهندس موقع",
+    "ingénieur génie civil",
+    "ingénieur travaux"
+   ]
+  },
+  {
+   "id": "structural_engineer",
+   "isco": "2142",
+   "en": "Structural engineer",
+   "ar": "مهندس إنشائي",
+   "fr": "Ingénieur structure",
+   "aliases": [
+    "structural engineer",
+    "مهندس انشائي",
+    "ingénieur structures"
+   ]
+  },
+  {
+   "id": "mechanical_engineer",
+   "isco": "2144",
+   "en": "Mechanical engineer",
+   "ar": "مهندس ميكانيكي",
+   "fr": "Ingénieur mécanique",
+   "aliases": [
+    "mechanical engineer",
+    "hvac engineer",
+    "mep engineer",
+    "maintenance engineer",
+    "مهندس ميكانيك",
+    "مهندس صيانة",
+    "ingénieur mécanicien",
+    "ingénieur maintenance"
+   ]
+  },
+  {
+   "id": "electrical_engineer",
+   "isco": "2151",
+   "en": "Electrical engineer",
+   "ar": "مهندس كهربائي",
+   "fr": "Ingénieur électricien",
+   "aliases": [
+    "electrical engineer",
+    "power engineer",
+    "مهندس كهرباء",
+    "ingénieur électrique"
+   ]
+  },
+  {
+   "id": "architect",
+   "isco": "2161",
+   "en": "Architect",
+   "ar": "مهندس معماري",
+   "fr": "Architecte",
+   "aliases": [
+    "architect",
+    "building architect",
+    "معماري",
+    "architecte"
+   ]
+  },
+  {
+   "id": "quantity_surveyor",
+   "isco": "3112",
+   "en": "Quantity surveyor",
+   "ar": "مساح كميات",
+   "fr": "Métreur",
+   "aliases": [
+    "quantity surveyor",
+    "qs",
+    "draftsman",
+    "autocad draftsman",
+    "رسام هندسي",
+    "métreur",
+    "dessinateur"
+   ]
+  },
+  {
+   "id": "supply_chain_manager",
+   "isco": "1324",
+   "en": "Supply chain manager",
+   "ar": "مدير سلسلة التوريد",
+   "fr": "Responsable supply chain",
+   "aliases": [
+    "supply chain manager",
+    "logistics manager",
+    "warehouse manager",
+    "مدير اللوجستيات",
+    "مدير المستودعات",
+    "directeur logistique",
+    "responsable logistique"
+   ]
+  },
+  {
+   "id": "procurement_manager",
+   "isco": "1324",
+   "en": "Procurement manager",
+   "ar": "مدير المشتريات",
+   "fr": "Responsable achats",
+   "aliases": [
+    "procurement manager",
+    "purchasing manager",
+    "head of procurement",
+    "مدير مشتريات",
+    "directeur des achats"
+   ]
+  },
+  {
+   "id": "operations_manager",
+   "isco": "1219",
+   "en": "Operations manager",
+   "ar": "مدير العمليات",
+   "fr": "Directeur des opérations",
+   "aliases": [
+    "operations manager",
+    "administration manager",
+    "office manager",
+    "facilities manager",
+    "مدير إداري",
+    "مدير الشؤون الإدارية",
+    "responsable des opérations",
+    "responsable administratif"
+   ]
+  },
+  {
+   "id": "project_manager",
+   "isco": "1219",
+   "en": "Project manager",
+   "ar": "مدير مشاريع",
+   "fr": "Chef de projet",
+   "aliases": [
+    "project manager",
+    "program manager",
+    "programme manager",
+    "pmo manager",
+    "مدير مشروع",
+    "مدير برامج",
+    "chef de projet",
+    "directeur de projet"
+   ]
+  },
+  {
+   "id": "ceo",
+   "isco": "1120",
+   "en": "Chief executive",
+   "ar": "الرئيس التنفيذي",
+   "fr": "Directeur général",
+   "aliases": [
+    "ceo",
+    "chief executive officer",
+    "managing director",
+    "general manager",
+    "president",
+    "coo",
+    "chief operating officer",
+    "المدير العام",
+    "مدير عام",
+    "pdg"
+   ]
+  },
+  {
+   "id": "lawyer",
+   "isco": "2611",
+   "en": "Lawyer",
+   "ar": "محامٍ",
+   "fr": "Avocat",
+   "aliases": [
+    "lawyer",
+    "attorney",
+    "advocate",
+    "associate lawyer",
+    "محامي",
+    "محام",
+    "avocate"
+   ]
+  },
+  {
+   "id": "legal_counsel",
+   "isco": "2611",
+   "en": "Legal counsel",
+   "ar": "مستشار قانوني",
+   "fr": "Juriste d'entreprise",
+   "aliases": [
+    "legal counsel",
+    "in-house counsel",
+    "legal advisor",
+    "legal officer",
+    "general counsel",
+    "مسؤول قانوني",
+    "juriste",
+    "conseiller juridique"
+   ]
+  },
+  {
+   "id": "compliance_officer",
+   "isco": "2422",
+   "en": "Compliance officer",
+   "ar": "مسؤول امتثال",
+   "fr": "Responsable conformité",
+   "aliases": [
+    "compliance officer",
+    "compliance manager",
+    "aml officer",
+    "مسؤول الامتثال",
+    "مدير الامتثال",
+    "chargé de conformité"
+   ]
+  },
+  {
+   "id": "nurse",
+   "isco": "2221",
+   "en": "Nurse",
+   "ar": "ممرض",
+   "fr": "Infirmier",
+   "aliases": [
+    "nurse",
+    "registered nurse",
+    "head nurse",
+    "staff nurse",
+    "ممرضة",
+    "رئيس تمريض",
+    "infirmière"
+   ]
+  },
+  {
+   "id": "physician",
+   "isco": "2211",
+   "en": "Physician",
+   "ar": "طبيب",
+   "fr": "Médecin",
+   "aliases": [
+    "physician",
+    "doctor",
+    "medical doctor",
+    "general practitioner",
+    "طبيب عام",
+    "médecin",
+    "médecin généraliste"
+   ]
+  },
+  {
+   "id": "pharmacist",
+   "isco": "2262",
+   "en": "Pharmacist",
+   "ar": "صيدلي",
+   "fr": "Pharmacien",
+   "aliases": [
+    "pharmacist",
+    "صيدلانية",
+    "pharmacienne"
+   ]
+  },
+  {
+   "id": "teacher",
+   "isco": "2330",
+   "en": "Teacher",
+   "ar": "معلم",
+   "fr": "Enseignant",
+   "aliases": [
+    "teacher",
+    "secondary teacher",
+    "high school teacher",
+    "math teacher",
+    "english teacher",
+    "مدرس",
+    "معلمة",
+    "مدرسة",
+    "professeur",
+    "enseignante"
+   ]
+  },
+  {
+   "id": "lecturer",
+   "isco": "2310",
+   "en": "University lecturer",
+   "ar": "محاضر جامعي",
+   "fr": "Enseignant-chercheur",
+   "aliases": [
+    "lecturer",
+    "professor",
+    "assistant professor",
+    "associate professor",
+    "university instructor",
+    "أستاذ جامعي",
+    "أستاذ مساعد",
+    "أستاذ مشارك",
+    "محاضر",
+    "maître de conférences",
+    "professeur d'université"
+   ]
+  },
+  {
+   "id": "graphic_designer",
+   "isco": "2166",
+   "en": "Graphic designer",
+   "ar": "مصمم جرافيك",
+   "fr": "Graphiste",
+   "aliases": [
+    "graphic designer",
+    "multimedia designer",
+    "visual designer",
+    "مصمم غرافيك",
+    "graphiste",
+    "designer graphique"
+   ]
+  },
+  {
+   "id": "ux_designer",
+   "isco": "2166",
+   "en": "UX/UI designer",
+   "ar": "مصمم تجربة المستخدم",
+   "fr": "Designer UX/UI",
+   "aliases": [
+    "ux designer",
+    "ui designer",
+    "ui/ux designer",
+    "product designer",
+    "مصمم واجهات",
+    "مصمم واجهات المستخدم",
+    "designer ux",
+    "designer ui"
+   ]
+  },
+  {
+   "id": "translator",
+   "isco": "2643",
+   "en": "Translator",
+   "ar": "مترجم",
+   "fr": "Traducteur",
+   "aliases": [
+    "translator",
+    "interpreter",
+    "مترجم فوري",
+    "traducteur",
+    "interprète"
+   ]
+  },
+  {
+   "id": "customer_service",
+   "isco": "4222",
+   "en": "Customer service agent",
+   "ar": "موظف خدمة عملاء",
+   "fr": "Conseiller clientèle",
+   "aliases": [
+    "customer service representative",
+    "customer service agent",
+    "call center agent",
+    "customer support agent",
+    "customer support",
+    "ممثل خدمة العملاء",
+    "خدمة العملاء",
+    "téléconseiller"
+   ]
+  },
+  {
+   "id": "admin_assistant",
+   "isco": "4110",
+   "en": "Administrative assistant",
+   "ar": "مساعد إداري",
+   "fr": "Assistant administratif",
+   "aliases": [
+    "administrative assistant",
+    "admin assistant",
+    "office assistant",
+    "office clerk",
+    "data entry clerk",
+    "موظف إداري",
+    "مدخل بيانات",
+    "assistante administrative",
+    "employé de bureau"
+   ]
+  },
+  {
+   "id": "executive_assistant",
+   "isco": "3343",
+   "en": "Executive assistant",
+   "ar": "مساعد تنفيذي",
+   "fr": "Assistant de direction",
+   "aliases": [
+    "executive assistant",
+    "executive secretary",
+    "personal assistant",
+    "سكرتير تنفيذي",
+    "سكرتيرة تنفيذية",
+    "assistante de direction",
+    "secrétaire de direction"
+   ]
+  }
+ ]
+}

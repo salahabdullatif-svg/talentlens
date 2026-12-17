@@ -13,8 +13,10 @@ from .. import __version__
 from ..errors import EngineError
 from ..state import EngineState
 from . import (
+    routes_cards,
     routes_library,
     routes_llm,
+    routes_search,
     routes_settings,
     routes_sources,
     routes_system,
@@ -68,6 +70,8 @@ def create_app(state: EngineState) -> FastAPI:
         routes_llm,
         routes_library,
         routes_sources,
+        routes_search,
+        routes_cards,
     ):
         app.include_router(module.router)
     return app

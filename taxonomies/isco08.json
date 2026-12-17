@@ -1,0 +1,1527 @@
+{
+ "name": "ISCO-08",
+ "version": 1,
+ "note": "Major and sub-major groups of ISCO-08 (ILO) with a subset of unit groups common in office hiring in Lebanon and the GCC. Arabic and French labels and the job-title aliases are TalentLens's own and can be extended in a custom taxonomy file.",
+ "major": {
+  "0": {
+   "en": "Armed forces occupations",
+   "ar": "مهن القوات المسلحة",
+   "fr": "Professions militaires"
+  },
+  "1": {
+   "en": "Managers",
+   "ar": "المديرون",
+   "fr": "Directeurs, cadres de direction et gérants"
+  },
+  "2": {
+   "en": "Professionals",
+   "ar": "الاختصاصيون",
+   "fr": "Professions intellectuelles et scientifiques"
+  },
+  "3": {
+   "en": "Technicians and associate professionals",
+   "ar": "الفنيون والاختصاصيون المساعدون",
+   "fr": "Professions intermédiaires"
+  },
+  "4": {
+   "en": "Clerical support workers",
+   "ar": "الموظفون الكتابيون",
+   "fr": "Employés de type administratif"
+  },
+  "5": {
+   "en": "Service and sales workers",
+   "ar": "عمال الخدمات والمبيعات",
+   "fr": "Personnel des services directs aux particuliers, commerçants et vendeurs"
+  },
+  "6": {
+   "en": "Skilled agricultural, forestry and fishery workers",
+   "ar": "العمال المهرة في الزراعة والغابات وصيد الأسماك",
+   "fr": "Agriculteurs et ouvriers qualifiés de l'agriculture, de la sylviculture et de la pêche"
+  },
+  "7": {
+   "en": "Craft and related trades workers",
+   "ar": "الحرفيون والعمال في المهن المرتبطة بها",
+   "fr": "Métiers qualifiés de l'industrie et de l'artisanat"
+  },
+  "8": {
+   "en": "Plant and machine operators, and assemblers",
+   "ar": "مشغلو المصانع والآلات والمجمعون",
+   "fr": "Conducteurs d'installations et de machines, et ouvriers de l'assemblage"
+  },
+  "9": {
+   "en": "Elementary occupations",
+   "ar": "المهن الأولية",
+   "fr": "Professions élémentaires"
+  }
+ },
+ "sub_major": {
+  "01": {
+   "en": "Commissioned armed forces officers",
+   "ar": "ضباط القوات المسلحة",
+   "fr": "Officiers des forces armées"
+  },
+  "02": {
+   "en": "Non-commissioned armed forces officers",
+   "ar": "ضباط الصف في القوات المسلحة",
+   "fr": "Sous-officiers des forces armées"
+  },
+  "03": {
+   "en": "Armed forces occupations, other ranks",
+   "ar": "رتب أخرى في القوات المسلحة",
+   "fr": "Autres membres des forces armées"
+  },
+  "11": {
+   "en": "Chief executives, senior officials and legislators",
+   "ar": "الرؤساء التنفيذيون وكبار المسؤولين والمشرعون",
+   "fr": "Directeurs généraux, cadres supérieurs et membres de l'exécutif et des corps législatifs"
+  },
+  "12": {
+   "en": "Administrative and commercial managers",
+   "ar": "مديرو الإدارة والأعمال التجارية",
+   "fr": "Directeurs de services administratifs et commerciaux"
+  },
+  "13": {
+   "en": "Production and specialised services managers",
+   "ar": "مديرو الإنتاج والخدمات المتخصصة",
+   "fr": "Directeurs et cadres de direction, production et services spécialisés"
+  },
+  "14": {
+   "en": "Hospitality, retail and other services managers",
+   "ar": "مديرو الضيافة والتجزئة والخدمات الأخرى",
+   "fr": "Directeurs et gérants de l'hôtellerie, la restauration, le commerce et d'autres services"
+  },
+  "21": {
+   "en": "Science and engineering professionals",
+   "ar": "اختصاصيو العلوم والهندسة",
+   "fr": "Spécialistes des sciences techniques"
+  },
+  "22": {
+   "en": "Health professionals",
+   "ar": "الاختصاصيون في الصحة",
+   "fr": "Spécialistes de la santé"
+  },
+  "23": {
+   "en": "Teaching professionals",
+   "ar": "الاختصاصيون في التعليم",
+   "fr": "Spécialistes de l'enseignement"
+  },
+  "24": {
+   "en": "Business and administration professionals",
+   "ar": "الاختصاصيون في الأعمال والإدارة",
+   "fr": "Spécialistes en administration d'entreprises"
+  },
+  "25": {
+   "en": "Information and communications technology professionals",
+   "ar": "الاختصاصيون في تكنولوجيا المعلومات والاتصالات",
+   "fr": "Spécialistes des technologies de l'information et des communications"
+  },
+  "26": {
+   "en": "Legal, social and cultural professionals",
+   "ar": "الاختصاصيون في الشؤون القانونية والاجتماعية والثقافية",
+   "fr": "Spécialistes de la justice, des sciences sociales et de la culture"
+  },
+  "31": {
+   "en": "Science and engineering associate professionals",
+   "ar": "الفنيون في العلوم والهندسة",
+   "fr": "Professions intermédiaires des sciences et techniques"
+  },
+  "32": {
+   "en": "Health associate professionals",
+   "ar": "الفنيون الصحيون",
+   "fr": "Professions intermédiaires de la santé"
+  },
+  "33": {
+   "en": "Business and administration associate professionals",
+   "ar": "الاختصاصيون المساعدون في الأعمال والإدارة",
+   "fr": "Professions intermédiaires, finance et administration"
+  },
+  "34": {
+   "en": "Legal, social, cultural and related associate professionals",
+   "ar": "الاختصاصيون المساعدون في الشؤون القانونية والاجتماعية والثقافية",
+   "fr": "Professions intermédiaires des services juridiques, des services sociaux et assimilés"
+  },
+  "35": {
+   "en": "Information and communications technicians",
+   "ar": "فنيو المعلومات والاتصالات",
+   "fr": "Techniciens de l'information et des communications"
+  },
+  "41": {
+   "en": "General and keyboard clerks",
+   "ar": "الموظفون الكتابيون العامون ومشغلو لوحات المفاتيح",
+   "fr": "Employés de bureau, fonctions générales et claviéristes"
+  },
+  "42": {
+   "en": "Customer services clerks",
+   "ar": "موظفو خدمة العملاء",
+   "fr": "Employés de réception, guichetiers et assimilés"
+  },
+  "43": {
+   "en": "Numerical and material recording clerks",
+   "ar": "موظفو التسجيل الحسابي والمخزني",
+   "fr": "Employés des services comptables et d'approvisionnement"
+  },
+  "44": {
+   "en": "Other clerical support workers",
+   "ar": "موظفو الدعم الكتابي الآخرون",
+   "fr": "Autres employés de type administratif"
+  },
+  "51": {
+   "en": "Personal service workers",
+   "ar": "عمال الخدمات الشخصية",
+   "fr": "Personnel des services directs aux particuliers"
+  },
+  "52": {
+   "en": "Sales workers",
+   "ar": "عمال المبيعات",
+   "fr": "Commerçants et vendeurs"
+  },
+  "53": {
+   "en": "Personal care workers",
+   "ar": "عمال الرعاية الشخصية",
+   "fr": "Personnel soignant"
+  },
+  "54": {
+   "en": "Protective services workers",
+   "ar": "عمال خدمات الحماية",
+   "fr": "Personnel des services de protection et de sécurité"
+  },
+  "61": {
+   "en": "Market-oriented skilled agricultural workers",
+   "ar": "العمال المهرة في الزراعة الموجهة للسوق",
+   "fr": "Agriculteurs et ouvriers qualifiés, cultures et élevage destinés aux marchés"
+  },
+  "62": {
+   "en": "Market-oriented skilled forestry, fishery and hunting workers",
+   "ar": "العمال المهرة في الغابات والصيد الموجهة للسوق",
+   "fr": "Professions commerciales qualifiées de la sylviculture, de la pêche et de la chasse"
+  },
+  "63": {
+   "en": "Subsistence farmers, fishers, hunters and gatherers",
+   "ar": "المزارعون والصيادون لأغراض المعيشة",
+   "fr": "Agriculteurs, pêcheurs, chasseurs et cueilleurs de subsistance"
+  },
+  "71": {
+   "en": "Building and related trades workers, excluding electricians",
+   "ar": "عمال البناء والمهن المرتبطة به (باستثناء الكهربائيين)",
+   "fr": "Métiers qualifiés du bâtiment et assimilés, sauf électriciens"
+  },
+  "72": {
+   "en": "Metal, machinery and related trades workers",
+   "ar": "عمال المعادن والآلات والمهن المرتبطة بها",
+   "fr": "Métiers qualifiés de la métallurgie, de la construction mécanique et assimilés"
+  },
+  "73": {
+   "en": "Handicraft and printing workers",
+   "ar": "عمال الحرف اليدوية والطباعة",
+   "fr": "Métiers de l'artisanat et de l'imprimerie"
+  },
+  "74": {
+   "en": "Electrical and electronic trades workers",
+   "ar": "عمال الكهرباء والإلكترونيات",
+   "fr": "Métiers de l'électricité et de l'électrotechnique"
+  },
+  "75": {
+   "en": "Food processing, wood working, garment and other craft and related trades workers",
+   "ar": "عمال تصنيع الأغذية والأخشاب والملابس والحرف الأخرى",
+   "fr": "Métiers de l'alimentation, du travail sur bois, de l'habillement et autres"
+  },
+  "81": {
+   "en": "Stationary plant and machine operators",
+   "ar": "مشغلو المصانع والآلات الثابتة",
+   "fr": "Conducteurs de machines et d'installations fixes"
+  },
+  "82": {
+   "en": "Assemblers",
+   "ar": "المجمعون",
+   "fr": "Ouvriers de l'assemblage"
+  },
+  "83": {
+   "en": "Drivers and mobile plant operators",
+   "ar": "السائقون ومشغلو المعدات المتحركة",
+   "fr": "Conducteurs de véhicules et d'engins lourds de levage et de manœuvre"
+  },
+  "91": {
+   "en": "Cleaners and helpers",
+   "ar": "عمال النظافة والمساعدون",
+   "fr": "Aides de ménage"
+  },
+  "92": {
+   "en": "Agricultural, forestry and fishery labourers",
+   "ar": "العمال في الزراعة والغابات وصيد الأسماك",
+   "fr": "Manœuvres de l'agriculture, de la pêche et de la sylviculture"
+  },
+  "93": {
+   "en": "Labourers in mining, construction, manufacturing and transport",
+   "ar": "العمال في التعدين والبناء والتصنيع والنقل",
+   "fr": "Manœuvres des mines, du bâtiment et des travaux publics, des industries manufacturières et des transports"
+  },
+  "94": {
+   "en": "Food preparation assistants",
+   "ar": "مساعدو إعداد الطعام",
+   "fr": "Assistants de fabrication de l'alimentation"
+  },
+  "95": {
+   "en": "Street and related sales and service workers",
+   "ar": "الباعة وعمال الخدمات في الشوارع",
+   "fr": "Vendeurs ambulants et autres travailleurs des petits métiers des rues"
+  },
+  "96": {
+   "en": "Refuse workers and other elementary workers",
+   "ar": "عمال جمع النفايات والعمال الأوليون الآخرون",
+   "fr": "Éboueurs et autres travailleurs non qualifiés"
+  }
+ },
+ "units": [
+  {
+   "code": "1120",
+   "en": "Managing directors and chief executives",
+   "ar": "المديرون العامون والرؤساء التنفيذيون",
+   "fr": "Directeurs généraux d'entreprise",
+   "aliases": [
+    "ceo",
+    "chief executive officer",
+    "managing director",
+    "general manager",
+    "president",
+    "coo",
+    "chief operating officer",
+    "الرئيس التنفيذي",
+    "المدير العام",
+    "مدير عام",
+    "directeur général",
+    "pdg"
+   ]
+  },
+  {
+   "code": "1211",
+   "en": "Finance managers",
+   "ar": "مديرو الشؤون المالية",
+   "fr": "Directeurs des services financiers",
+   "aliases": [
+    "finance manager",
+    "financial manager",
+    "cfo",
+    "chief financial officer",
+    "finance director",
+    "financial controller",
+    "head of finance",
+    "treasury manager",
+    "المدير المالي",
+    "مدير مالي",
+    "مدير الشؤون المالية",
+    "رئيس الحسابات",
+    "directeur financier",
+    "responsable financier",
+    "contrôleur financier"
+   ]
+  },
+  {
+   "code": "1212",
+   "en": "Human resource managers",
+   "ar": "مديرو الموارد البشرية",
+   "fr": "Directeurs des ressources humaines",
+   "aliases": [
+    "hr manager",
+    "human resources manager",
+    "head of hr",
+    "chief people officer",
+    "hr director",
+    "people manager",
+    "talent acquisition manager",
+    "مدير الموارد البشرية",
+    "مدير موارد بشرية",
+    "مدير شؤون الموظفين",
+    "directeur des ressources humaines",
+    "drh",
+    "responsable rh"
+   ]
+  },
+  {
+   "code": "1213",
+   "en": "Policy and planning managers",
+   "ar": "مديرو السياسات والتخطيط",
+   "fr": "Directeurs des services de planification et de politique",
+   "aliases": [
+    "strategy manager",
+    "planning manager",
+    "head of strategy",
+    "policy manager",
+    "مدير التخطيط",
+    "مدير الاستراتيجية",
+    "directeur de la stratégie"
+   ]
+  },
+  {
+   "code": "1219",
+   "en": "Business services and administration managers not elsewhere classified",
+   "ar": "مديرو خدمات الأعمال والإدارة غير المصنفين في مكان آخر",
+   "fr": "Directeurs des services administratifs non classés ailleurs",
+   "aliases": [
+    "operations manager",
+    "administration manager",
+    "office manager",
+    "facilities manager",
+    "admin manager",
+    "مدير العمليات",
+    "مدير إداري",
+    "مدير الشؤون الإدارية",
+    "directeur des opérations",
+    "responsable administratif"
+   ]
+  },
+  {
+   "code": "1221",
+   "en": "Sales and marketing managers",
+   "ar": "مديرو المبيعات والتسويق",
+   "fr": "Directeurs des ventes et de la commercialisation",
+   "aliases": [
+    "sales manager",
+    "marketing manager",
+    "head of sales",
+    "commercial manager",
+    "business development manager",
+    "brand manager",
+    "cmo",
+    "مدير المبيعات",
+    "مدير مبيعات",
+    "مدير التسويق",
+    "مدير تسويق",
+    "مدير تطوير الأعمال",
+    "directeur commercial",
+    "directeur marketing",
+    "responsable marketing"
+   ]
+  },
+  {
+   "code": "1222",
+   "en": "Advertising and public relations managers",
+   "ar": "مديرو الإعلان والعلاقات العامة",
+   "fr": "Directeurs de la publicité et des relations publiques",
+   "aliases": [
+    "communications manager",
+    "pr manager",
+    "public relations manager",
+    "advertising manager",
+    "مدير العلاقات العامة",
+    "مدير الاتصال",
+    "directeur de la communication"
+   ]
+  },
+  {
+   "code": "1223",
+   "en": "Research and development managers",
+   "ar": "مديرو البحث والتطوير",
+   "fr": "Directeurs de la recherche-développement",
+   "aliases": [
+    "r&d manager",
+    "research manager",
+    "head of research",
+    "مدير البحث والتطوير",
+    "directeur r&d",
+    "directeur de la recherche"
+   ]
+  },
+  {
+   "code": "1321",
+   "en": "Manufacturing managers",
+   "ar": "مديرو التصنيع",
+   "fr": "Directeurs de la production industrielle",
+   "aliases": [
+    "plant manager",
+    "production manager",
+    "manufacturing manager",
+    "factory manager",
+    "مدير الإنتاج",
+    "مدير المصنع",
+    "directeur d'usine",
+    "directeur de production"
+   ]
+  },
+  {
+   "code": "1323",
+   "en": "Construction managers",
+   "ar": "مديرو البناء",
+   "fr": "Directeurs de la construction",
+   "aliases": [
+    "construction manager",
+    "site manager",
+    "project manager construction",
+    "مدير مشاريع إنشائية",
+    "مدير موقع",
+    "directeur de travaux",
+    "conducteur de travaux"
+   ]
+  },
+  {
+   "code": "1324",
+   "en": "Supply, distribution and related managers",
+   "ar": "مديرو التوريد والتوزيع",
+   "fr": "Directeurs des services d'approvisionnement et de distribution",
+   "aliases": [
+    "supply chain manager",
+    "logistics manager",
+    "procurement manager",
+    "purchasing manager",
+    "warehouse manager",
+    "مدير سلسلة التوريد",
+    "مدير اللوجستيات",
+    "مدير المشتريات",
+    "مدير المستودعات",
+    "directeur logistique",
+    "responsable achats"
+   ]
+  },
+  {
+   "code": "1330",
+   "en": "Information and communications technology service managers",
+   "ar": "مديرو خدمات تكنولوجيا المعلومات والاتصالات",
+   "fr": "Directeurs des services des technologies de l'information et des communications",
+   "aliases": [
+    "it manager",
+    "cto",
+    "chief technology officer",
+    "cio",
+    "chief information officer",
+    "head of it",
+    "it director",
+    "engineering manager",
+    "head of engineering",
+    "head of data",
+    "مدير تقنية المعلومات",
+    "مدير تكنولوجيا المعلومات",
+    "مدير قسم تقنية المعلومات",
+    "directeur informatique",
+    "dsi"
+   ]
+  },
+  {
+   "code": "1342",
+   "en": "Health services managers",
+   "ar": "مديرو الخدمات الصحية",
+   "fr": "Directeurs des services de santé",
+   "aliases": [
+    "hospital director",
+    "clinic manager",
+    "healthcare manager",
+    "مدير مستشفى",
+    "مدير الخدمات الصحية",
+    "directeur d'hôpital"
+   ]
+  },
+  {
+   "code": "1345",
+   "en": "Education managers",
+   "ar": "مديرو التعليم",
+   "fr": "Directeurs des services d'éducation",
+   "aliases": [
+    "school principal",
+    "head teacher",
+    "academic director",
+    "dean",
+    "مدير مدرسة",
+    "مدير أكاديمي",
+    "عميد",
+    "directeur d'école",
+    "proviseur"
+   ]
+  },
+  {
+   "code": "1346",
+   "en": "Financial and insurance services branch managers",
+   "ar": "مديرو فروع الخدمات المالية والتأمين",
+   "fr": "Directeurs de succursales de banque, de services financiers et d'assurances",
+   "aliases": [
+    "branch manager",
+    "bank branch manager",
+    "مدير فرع",
+    "directeur d'agence"
+   ]
+  },
+  {
+   "code": "1411",
+   "en": "Hotel managers",
+   "ar": "مديرو الفنادق",
+   "fr": "Directeurs et gérants d'hôtel",
+   "aliases": [
+    "hotel manager",
+    "front office manager",
+    "مدير فندق",
+    "directeur d'hôtel"
+   ]
+  },
+  {
+   "code": "1420",
+   "en": "Retail and wholesale trade managers",
+   "ar": "مديرو تجارة التجزئة والجملة",
+   "fr": "Directeurs et gérants du commerce de détail et de gros",
+   "aliases": [
+    "store manager",
+    "retail manager",
+    "shop manager",
+    "مدير متجر",
+    "مدير معرض",
+    "directeur de magasin",
+    "gérant de magasin"
+   ]
+  },
+  {
+   "code": "2120",
+   "en": "Mathematicians, actuaries and statisticians",
+   "ar": "علماء الرياضيات والاكتواريون والإحصائيون",
+   "fr": "Mathématiciens, actuaires et statisticiens",
+   "aliases": [
+    "statistician",
+    "actuary",
+    "data scientist",
+    "machine learning engineer",
+    "ml engineer",
+    "quantitative analyst",
+    "إحصائي",
+    "خبير اكتواري",
+    "عالم بيانات",
+    "مهندس تعلم آلي",
+    "statisticien",
+    "actuaire",
+    "data scientist"
+   ]
+  },
+  {
+   "code": "2141",
+   "en": "Industrial and production engineers",
+   "ar": "مهندسو الصناعة والإنتاج",
+   "fr": "Ingénieurs en construction industrielle et en production",
+   "aliases": [
+    "industrial engineer",
+    "production engineer",
+    "process engineer",
+    "quality engineer",
+    "مهندس صناعي",
+    "مهندس إنتاج",
+    "مهندس جودة",
+    "ingénieur industriel",
+    "ingénieur qualité"
+   ]
+  },
+  {
+   "code": "2142",
+   "en": "Civil engineers",
+   "ar": "المهندسون المدنيون",
+   "fr": "Ingénieurs civils",
+   "aliases": [
+    "civil engineer",
+    "structural engineer",
+    "site engineer",
+    "مهندس مدني",
+    "مهندس إنشائي",
+    "مهندس موقع",
+    "ingénieur civil",
+    "ingénieur génie civil",
+    "ingénieur structure"
+   ]
+  },
+  {
+   "code": "2143",
+   "en": "Environmental engineers",
+   "ar": "مهندسو البيئة",
+   "fr": "Ingénieurs de l'environnement",
+   "aliases": [
+    "environmental engineer",
+    "hse engineer",
+    "مهندس بيئة",
+    "مهندس سلامة",
+    "ingénieur environnement"
+   ]
+  },
+  {
+   "code": "2144",
+   "en": "Mechanical engineers",
+   "ar": "المهندسون الميكانيكيون",
+   "fr": "Ingénieurs mécaniciens",
+   "aliases": [
+    "mechanical engineer",
+    "hvac engineer",
+    "mep engineer",
+    "maintenance engineer",
+    "مهندس ميكانيكي",
+    "مهندس ميكانيك",
+    "مهندس صيانة",
+    "ingénieur mécanique",
+    "ingénieur mécanicien"
+   ]
+  },
+  {
+   "code": "2145",
+   "en": "Chemical engineers",
+   "ar": "المهندسون الكيميائيون",
+   "fr": "Ingénieurs chimistes",
+   "aliases": [
+    "chemical engineer",
+    "petroleum engineer",
+    "مهندس كيميائي",
+    "مهندس بترول",
+    "ingénieur chimiste"
+   ]
+  },
+  {
+   "code": "2151",
+   "en": "Electrical engineers",
+   "ar": "المهندسون الكهربائيون",
+   "fr": "Ingénieurs électriciens",
+   "aliases": [
+    "electrical engineer",
+    "power engineer",
+    "مهندس كهربائي",
+    "مهندس كهرباء",
+    "ingénieur électricien"
+   ]
+  },
+  {
+   "code": "2152",
+   "en": "Electronics engineers",
+   "ar": "مهندسو الإلكترونيات",
+   "fr": "Ingénieurs électroniciens",
+   "aliases": [
+    "electronics engineer",
+    "embedded engineer",
+    "مهندس إلكترونيات",
+    "ingénieur électronique"
+   ]
+  },
+  {
+   "code": "2153",
+   "en": "Telecommunications engineers",
+   "ar": "مهندسو الاتصالات",
+   "fr": "Ingénieurs des télécommunications",
+   "aliases": [
+    "telecommunications engineer",
+    "telecom engineer",
+    "rf engineer",
+    "network planning engineer",
+    "مهندس اتصالات",
+    "ingénieur télécoms"
+   ]
+  },
+  {
+   "code": "2161",
+   "en": "Building architects",
+   "ar": "المعماريون",
+   "fr": "Architectes, bâtiment",
+   "aliases": [
+    "architect",
+    "building architect",
+    "مهندس معماري",
+    "معماري",
+    "architecte"
+   ]
+  },
+  {
+   "code": "2166",
+   "en": "Graphic and multimedia designers",
+   "ar": "مصممو الجرافيك والوسائط المتعددة",
+   "fr": "Graphistes et concepteurs multimédia",
+   "aliases": [
+    "graphic designer",
+    "ui designer",
+    "ux designer",
+    "product designer",
+    "multimedia designer",
+    "مصمم جرافيك",
+    "مصمم واجهات",
+    "مصمم تجربة المستخدم",
+    "graphiste",
+    "designer ux"
+   ]
+  },
+  {
+   "code": "2211",
+   "en": "Generalist medical practitioners",
+   "ar": "الأطباء العامون",
+   "fr": "Médecins généralistes",
+   "aliases": [
+    "general practitioner",
+    "physician",
+    "doctor",
+    "medical doctor",
+    "طبيب عام",
+    "طبيب",
+    "médecin généraliste",
+    "médecin"
+   ]
+  },
+  {
+   "code": "2212",
+   "en": "Specialist medical practitioners",
+   "ar": "الأطباء الاختصاصيون",
+   "fr": "Médecins spécialistes",
+   "aliases": [
+    "surgeon",
+    "cardiologist",
+    "pediatrician",
+    "specialist physician",
+    "consultant physician",
+    "جراح",
+    "طبيب اختصاصي",
+    "استشاري",
+    "chirurgien",
+    "médecin spécialiste"
+   ]
+  },
+  {
+   "code": "2221",
+   "en": "Nursing professionals",
+   "ar": "الاختصاصيون في التمريض",
+   "fr": "Cadres infirmiers et infirmiers",
+   "aliases": [
+    "nurse",
+    "registered nurse",
+    "head nurse",
+    "ممرض",
+    "ممرضة",
+    "رئيس تمريض",
+    "infirmier",
+    "infirmière"
+   ]
+  },
+  {
+   "code": "2261",
+   "en": "Dentists",
+   "ar": "أطباء الأسنان",
+   "fr": "Dentistes",
+   "aliases": [
+    "dentist",
+    "dental surgeon",
+    "طبيب أسنان",
+    "dentiste"
+   ]
+  },
+  {
+   "code": "2262",
+   "en": "Pharmacists",
+   "ar": "الصيادلة",
+   "fr": "Pharmaciens",
+   "aliases": [
+    "pharmacist",
+    "صيدلي",
+    "صيدلانية",
+    "pharmacien"
+   ]
+  },
+  {
+   "code": "2310",
+   "en": "University and higher education teachers",
+   "ar": "أساتذة الجامعات والتعليم العالي",
+   "fr": "Professeurs d'université et d'établissements d'enseignement supérieur",
+   "aliases": [
+    "professor",
+    "lecturer",
+    "assistant professor",
+    "associate professor",
+    "university instructor",
+    "أستاذ جامعي",
+    "محاضر",
+    "أستاذ مساعد",
+    "أستاذ مشارك",
+    "professeur d'université",
+    "maître de conférences",
+    "enseignant-chercheur"
+   ]
+  },
+  {
+   "code": "2330",
+   "en": "Secondary education teachers",
+   "ar": "معلمو التعليم الثانوي",
+   "fr": "Professeurs de l'enseignement secondaire",
+   "aliases": [
+    "teacher",
+    "secondary teacher",
+    "high school teacher",
+    "math teacher",
+    "english teacher",
+    "معلم",
+    "مدرس",
+    "معلمة",
+    "مدرسة",
+    "professeur",
+    "enseignant"
+   ]
+  },
+  {
+   "code": "2341",
+   "en": "Primary school teachers",
+   "ar": "معلمو التعليم الابتدائي",
+   "fr": "Instituteurs, enseignement primaire",
+   "aliases": [
+    "primary teacher",
+    "elementary teacher",
+    "معلم ابتدائي",
+    "معلمة ابتدائي",
+    "instituteur",
+    "professeur des écoles"
+   ]
+  },
+  {
+   "code": "2411",
+   "en": "Accountants",
+   "ar": "المحاسبون",
+   "fr": "Comptables",
+   "aliases": [
+    "accountant",
+    "senior accountant",
+    "chief accountant",
+    "auditor",
+    "external auditor",
+    "internal auditor",
+    "audit senior",
+    "audit manager",
+    "tax accountant",
+    "cpa",
+    "محاسب",
+    "محاسب أول",
+    "رئيس المحاسبين",
+    "مدقق حسابات",
+    "مدقق داخلي",
+    "مراجع حسابات",
+    "comptable",
+    "auditeur",
+    "expert-comptable",
+    "chef comptable"
+   ]
+  },
+  {
+   "code": "2412",
+   "en": "Financial and investment advisers",
+   "ar": "المستشارون الماليون والاستثماريون",
+   "fr": "Conseillers financiers et en investissements",
+   "aliases": [
+    "financial advisor",
+    "investment advisor",
+    "wealth manager",
+    "relationship manager",
+    "مستشار مالي",
+    "مستشار استثمار",
+    "conseiller financier"
+   ]
+  },
+  {
+   "code": "2413",
+   "en": "Financial analysts",
+   "ar": "المحللون الماليون",
+   "fr": "Analystes financiers",
+   "aliases": [
+    "financial analyst",
+    "investment analyst",
+    "credit analyst",
+    "fp&a analyst",
+    "risk analyst",
+    "محلل مالي",
+    "محلل ائتمان",
+    "محلل مخاطر",
+    "analyste financier",
+    "analyste crédit"
+   ]
+  },
+  {
+   "code": "2421",
+   "en": "Management and organization analysts",
+   "ar": "محللو الإدارة والتنظيم",
+   "fr": "Analystes de la gestion et de l'organisation",
+   "aliases": [
+    "management consultant",
+    "business analyst",
+    "consultant",
+    "strategy consultant",
+    "process analyst",
+    "مستشار إداري",
+    "محلل أعمال",
+    "استشاري إداري",
+    "consultant en management",
+    "analyste métier"
+   ]
+  },
+  {
+   "code": "2422",
+   "en": "Policy administration professionals",
+   "ar": "اختصاصيو إدارة السياسات",
+   "fr": "Spécialistes des politiques d'administration",
+   "aliases": [
+    "policy analyst",
+    "compliance officer",
+    "compliance manager",
+    "program officer",
+    "محلل سياسات",
+    "مسؤول امتثال",
+    "chargé de conformité",
+    "responsable conformité"
+   ]
+  },
+  {
+   "code": "2423",
+   "en": "Personnel and careers professionals",
+   "ar": "اختصاصيو شؤون الموظفين والمسارات المهنية",
+   "fr": "Spécialistes des fonctions administratives (personnel et carrières)",
+   "aliases": [
+    "hr specialist",
+    "hr business partner",
+    "hrbp",
+    "recruiter",
+    "talent acquisition specialist",
+    "hr generalist",
+    "hr officer",
+    "compensation and benefits specialist",
+    "اختصاصي موارد بشرية",
+    "أخصائي موارد بشرية",
+    "مسؤول توظيف",
+    "شريك أعمال الموارد البشرية",
+    "chargé de recrutement",
+    "chargé rh",
+    "recruteur"
+   ]
+  },
+  {
+   "code": "2424",
+   "en": "Training and staff development professionals",
+   "ar": "اختصاصيو التدريب وتطوير الموظفين",
+   "fr": "Spécialistes de la formation du personnel",
+   "aliases": [
+    "trainer",
+    "training specialist",
+    "learning and development specialist",
+    "l&d specialist",
+    "مدرب",
+    "أخصائي تدريب",
+    "formateur",
+    "responsable formation"
+   ]
+  },
+  {
+   "code": "2431",
+   "en": "Advertising and marketing professionals",
+   "ar": "اختصاصيو الإعلان والتسويق",
+   "fr": "Spécialistes de la publicité et du marketing",
+   "aliases": [
+    "marketing specialist",
+    "digital marketing specialist",
+    "marketing executive",
+    "seo specialist",
+    "content marketer",
+    "growth marketer",
+    "أخصائي تسويق",
+    "أخصائي تسويق رقمي",
+    "chargé de marketing",
+    "chef de produit marketing"
+   ]
+  },
+  {
+   "code": "2432",
+   "en": "Public relations professionals",
+   "ar": "اختصاصيو العلاقات العامة",
+   "fr": "Spécialistes des relations publiques",
+   "aliases": [
+    "public relations specialist",
+    "communications specialist",
+    "pr officer",
+    "أخصائي علاقات عامة",
+    "chargé de communication"
+   ]
+  },
+  {
+   "code": "2433",
+   "en": "Technical and medical sales professionals (excluding ICT)",
+   "ar": "اختصاصيو المبيعات الفنية والطبية (باستثناء تكنولوجيا المعلومات)",
+   "fr": "Spécialistes des ventes techniques et médicales (sauf TIC)",
+   "aliases": [
+    "medical representative",
+    "sales engineer",
+    "technical sales",
+    "key account manager",
+    "مندوب طبي",
+    "مهندس مبيعات",
+    "délégué médical",
+    "ingénieur commercial"
+   ]
+  },
+  {
+   "code": "2434",
+   "en": "Information and communications technology sales professionals",
+   "ar": "اختصاصيو مبيعات تكنولوجيا المعلومات والاتصالات",
+   "fr": "Spécialistes de la vente en technologies de l'information et des communications",
+   "aliases": [
+    "it sales",
+    "software sales",
+    "account executive saas",
+    "مبيعات تقنية المعلومات",
+    "commercial informatique"
+   ]
+  },
+  {
+   "code": "2511",
+   "en": "Systems analysts",
+   "ar": "محللو النظم",
+   "fr": "Analystes de systèmes",
+   "aliases": [
+    "systems analyst",
+    "it analyst",
+    "erp consultant",
+    "sap consultant",
+    "data analyst",
+    "bi analyst",
+    "business intelligence analyst",
+    "محلل نظم",
+    "محلل بيانات",
+    "محلل ذكاء أعمال",
+    "analyste système",
+    "analyste de données",
+    "consultant erp"
+   ]
+  },
+  {
+   "code": "2512",
+   "en": "Software developers",
+   "ar": "مطورو البرمجيات",
+   "fr": "Concepteurs de logiciels",
+   "aliases": [
+    "software engineer",
+    "software developer",
+    "backend developer",
+    "back-end developer",
+    "frontend developer",
+    "front-end developer",
+    "full stack developer",
+    "full-stack developer",
+    "programmer",
+    "developer",
+    "mobile developer",
+    "android developer",
+    "ios developer",
+    "devops engineer",
+    "data engineer",
+    "site reliability engineer",
+    "مهندس برمجيات",
+    "مطور برمجيات",
+    "مبرمج",
+    "مطور",
+    "مهندس بيانات",
+    "مطور تطبيقات",
+    "ingénieur logiciel",
+    "développeur",
+    "développeur full stack",
+    "ingénieur de données"
+   ]
+  },
+  {
+   "code": "2513",
+   "en": "Web and multimedia developers",
+   "ar": "مطورو الويب والوسائط المتعددة",
+   "fr": "Concepteurs et développeurs de sites web et de multimédia",
+   "aliases": [
+    "web developer",
+    "web designer",
+    "wordpress developer",
+    "مطور ويب",
+    "مصمم مواقع",
+    "développeur web",
+    "intégrateur web"
+   ]
+  },
+  {
+   "code": "2514",
+   "en": "Applications programmers",
+   "ar": "مبرمجو التطبيقات",
+   "fr": "Programmeurs d'applications",
+   "aliases": [
+    "applications programmer",
+    "application developer",
+    "مبرمج تطبيقات",
+    "programmeur"
+   ]
+  },
+  {
+   "code": "2519",
+   "en": "Software and applications developers and analysts not elsewhere classified",
+   "ar": "مطورو ومحللو البرمجيات والتطبيقات غير المصنفين في مكان آخر",
+   "fr": "Concepteurs et analystes de logiciels et de multimédia non classés ailleurs",
+   "aliases": [
+    "qa engineer",
+    "software tester",
+    "test engineer",
+    "quality assurance engineer",
+    "مهندس اختبار برمجيات",
+    "مختبر برمجيات",
+    "ingénieur qa",
+    "testeur logiciel"
+   ]
+  },
+  {
+   "code": "2521",
+   "en": "Database designers and administrators",
+   "ar": "مصممو ومديرو قواعد البيانات",
+   "fr": "Spécialistes des bases de données",
+   "aliases": [
+    "database administrator",
+    "dba",
+    "database developer",
+    "مدير قواعد بيانات",
+    "مسؤول قواعد البيانات",
+    "administrateur de bases de données"
+   ]
+  },
+  {
+   "code": "2522",
+   "en": "Systems administrators",
+   "ar": "مديرو النظم",
+   "fr": "Administrateurs de systèmes",
+   "aliases": [
+    "system administrator",
+    "systems administrator",
+    "sysadmin",
+    "cloud engineer",
+    "مسؤول أنظمة",
+    "مدير أنظمة",
+    "administrateur système"
+   ]
+  },
+  {
+   "code": "2523",
+   "en": "Computer network professionals",
+   "ar": "اختصاصيو شبكات الحاسوب",
+   "fr": "Spécialistes des réseaux d'ordinateurs",
+   "aliases": [
+    "network engineer",
+    "network administrator",
+    "مهندس شبكات",
+    "مسؤول شبكات",
+    "ingénieur réseau",
+    "administrateur réseau"
+   ]
+  },
+  {
+   "code": "2529",
+   "en": "Database and network professionals not elsewhere classified",
+   "ar": "اختصاصيو قواعد البيانات والشبكات غير المصنفين في مكان آخر",
+   "fr": "Spécialistes des bases de données et des réseaux d'ordinateurs non classés ailleurs",
+   "aliases": [
+    "security engineer",
+    "cybersecurity engineer",
+    "information security analyst",
+    "security analyst",
+    "soc analyst",
+    "penetration tester",
+    "مهندس أمن معلومات",
+    "محلل أمن سيبراني",
+    "أخصائي أمن المعلومات",
+    "ingénieur sécurité",
+    "analyste cybersécurité"
+   ]
+  },
+  {
+   "code": "2611",
+   "en": "Lawyers",
+   "ar": "المحامون",
+   "fr": "Avocats",
+   "aliases": [
+    "lawyer",
+    "attorney",
+    "legal counsel",
+    "counsel",
+    "advocate",
+    "محامي",
+    "محام",
+    "مستشار قانوني",
+    "avocat",
+    "juriste d'entreprise"
+   ]
+  },
+  {
+   "code": "2619",
+   "en": "Legal professionals not elsewhere classified",
+   "ar": "الاختصاصيون القانونيون غير المصنفين في مكان آخر",
+   "fr": "Juristes non classés ailleurs",
+   "aliases": [
+    "legal officer",
+    "legal advisor",
+    "paralegal",
+    "contracts manager",
+    "باحث قانوني",
+    "مسؤول قانوني",
+    "juriste"
+   ]
+  },
+  {
+   "code": "2631",
+   "en": "Economists",
+   "ar": "الاقتصاديون",
+   "fr": "Économistes",
+   "aliases": [
+    "economist",
+    "اقتصادي",
+    "باحث اقتصادي",
+    "économiste"
+   ]
+  },
+  {
+   "code": "2635",
+   "en": "Social work and counselling professionals",
+   "ar": "اختصاصيو العمل الاجتماعي والإرشاد",
+   "fr": "Spécialistes du travail social",
+   "aliases": [
+    "social worker",
+    "counsellor",
+    "case manager",
+    "أخصائي اجتماعي",
+    "مرشد",
+    "assistant social",
+    "travailleur social"
+   ]
+  },
+  {
+   "code": "2642",
+   "en": "Journalists",
+   "ar": "الصحفيون",
+   "fr": "Journalistes",
+   "aliases": [
+    "journalist",
+    "editor",
+    "reporter",
+    "content writer",
+    "صحفي",
+    "محرر",
+    "كاتب محتوى",
+    "journaliste",
+    "rédacteur"
+   ]
+  },
+  {
+   "code": "2643",
+   "en": "Translators, interpreters and other linguists",
+   "ar": "المترجمون والمترجمون الفوريون واللغويون",
+   "fr": "Traducteurs, interprètes et linguistes",
+   "aliases": [
+    "translator",
+    "interpreter",
+    "مترجم",
+    "مترجم فوري",
+    "traducteur",
+    "interprète"
+   ]
+  },
+  {
+   "code": "3112",
+   "en": "Civil engineering technicians",
+   "ar": "فنيو الهندسة المدنية",
+   "fr": "Techniciens du génie civil",
+   "aliases": [
+    "civil technician",
+    "draftsman",
+    "autocad draftsman",
+    "quantity surveyor",
+    "فني مدني",
+    "رسام هندسي",
+    "مساح كميات",
+    "technicien génie civil",
+    "dessinateur"
+   ]
+  },
+  {
+   "code": "3313",
+   "en": "Accounting associate professionals",
+   "ar": "الاختصاصيون المساعدون في المحاسبة",
+   "fr": "Professions intermédiaires de la comptabilité",
+   "aliases": [
+    "accounting assistant",
+    "assistant accountant",
+    "junior accountant",
+    "payroll specialist",
+    "محاسب مساعد",
+    "مساعد محاسب",
+    "محاسب رواتب",
+    "aide-comptable",
+    "gestionnaire de paie"
+   ]
+  },
+  {
+   "code": "3322",
+   "en": "Commercial sales representatives",
+   "ar": "مندوبو المبيعات التجارية",
+   "fr": "Représentants commerciaux",
+   "aliases": [
+    "sales representative",
+    "sales executive",
+    "account manager",
+    "sales officer",
+    "مندوب مبيعات",
+    "ممثل مبيعات",
+    "مسؤول مبيعات",
+    "commercial",
+    "représentant commercial",
+    "chargé de clientèle"
+   ]
+  },
+  {
+   "code": "3343",
+   "en": "Administrative and executive secretaries",
+   "ar": "السكرتيرون الإداريون والتنفيذيون",
+   "fr": "Secrétaires d'administration et secrétaires de direction",
+   "aliases": [
+    "executive assistant",
+    "executive secretary",
+    "personal assistant",
+    "مساعد تنفيذي",
+    "سكرتير تنفيذي",
+    "سكرتيرة تنفيذية",
+    "assistante de direction",
+    "secrétaire de direction"
+   ]
+  },
+  {
+   "code": "3511",
+   "en": "Information and communications technology operations technicians",
+   "ar": "فنيو عمليات تكنولوجيا المعلومات والاتصالات",
+   "fr": "Techniciens des opérations des technologies de l'information et des communications",
+   "aliases": [
+    "it technician",
+    "noc engineer",
+    "operations technician",
+    "فني تقنية معلومات",
+    "technicien informatique"
+   ]
+  },
+  {
+   "code": "3512",
+   "en": "Information and communications technology user support technicians",
+   "ar": "فنيو دعم مستخدمي تكنولوجيا المعلومات والاتصالات",
+   "fr": "Techniciens de l'assistance aux utilisateurs des technologies de l'information et des communications",
+   "aliases": [
+    "it support",
+    "helpdesk",
+    "help desk technician",
+    "it support specialist",
+    "desktop support",
+    "فني دعم فني",
+    "دعم فني",
+    "technicien support",
+    "technicien helpdesk"
+   ]
+  },
+  {
+   "code": "4110",
+   "en": "General office clerks",
+   "ar": "الموظفون الكتابيون العامون",
+   "fr": "Employés de bureau, fonctions générales",
+   "aliases": [
+    "office clerk",
+    "administrative assistant",
+    "admin assistant",
+    "data entry",
+    "office assistant",
+    "موظف إداري",
+    "مساعد إداري",
+    "مدخل بيانات",
+    "employé de bureau",
+    "assistant administratif"
+   ]
+  },
+  {
+   "code": "4120",
+   "en": "Secretaries (general)",
+   "ar": "السكرتيرون (عام)",
+   "fr": "Secrétaires (fonctions générales)",
+   "aliases": [
+    "secretary",
+    "receptionist secretary",
+    "سكرتير",
+    "سكرتيرة",
+    "secrétaire"
+   ]
+  },
+  {
+   "code": "4222",
+   "en": "Contact centre information clerks",
+   "ar": "موظفو مراكز الاتصال",
+   "fr": "Employés de centres d'appel",
+   "aliases": [
+    "call center agent",
+    "customer service representative",
+    "customer service agent",
+    "customer support",
+    "موظف خدمة عملاء",
+    "خدمة العملاء",
+    "مركز اتصال",
+    "conseiller clientèle",
+    "téléconseiller"
+   ]
+  },
+  {
+   "code": "4311",
+   "en": "Accounting and bookkeeping clerks",
+   "ar": "موظفو المحاسبة ومسك الدفاتر",
+   "fr": "Employés des services comptables",
+   "aliases": [
+    "bookkeeper",
+    "accounts payable clerk",
+    "accounts receivable clerk",
+    "billing clerk",
+    "ماسك دفاتر",
+    "موظف حسابات",
+    "teneur de livres"
+   ]
+  },
+  {
+   "code": "4321",
+   "en": "Stock clerks",
+   "ar": "موظفو المخازن",
+   "fr": "Employés du service des approvisionnements",
+   "aliases": [
+    "storekeeper",
+    "inventory clerk",
+    "stock controller",
+    "أمين مستودع",
+    "أمين مخزن",
+    "magasinier"
+   ]
+  },
+  {
+   "code": "5120",
+   "en": "Cooks",
+   "ar": "الطهاة",
+   "fr": "Cuisiniers",
+   "aliases": [
+    "cook",
+    "chef",
+    "sous chef",
+    "طباخ",
+    "شيف",
+    "cuisinier"
+   ]
+  },
+  {
+   "code": "5223",
+   "en": "Shop sales assistants",
+   "ar": "مساعدو المبيعات في المتاجر",
+   "fr": "Vendeurs et assistants de vente",
+   "aliases": [
+    "sales assistant",
+    "cashier",
+    "retail sales associate",
+    "بائع",
+    "مساعد مبيعات",
+    "كاشير",
+    "vendeur",
+    "caissier"
+   ]
+  },
+  {
+   "code": "8322",
+   "en": "Car, taxi and van drivers",
+   "ar": "سائقو السيارات وسيارات الأجرة والشاحنات الصغيرة",
+   "fr": "Conducteurs d'automobiles, de taxis et de camionnettes",
+   "aliases": [
+    "driver",
+    "delivery driver",
+    "chauffeur",
+    "سائق",
+    "سائق توصيل",
+    "chauffeur-livreur"
+   ]
+  }
+ ]
+}
