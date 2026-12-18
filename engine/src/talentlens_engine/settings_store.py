@@ -72,6 +72,11 @@ class AppSettings(BaseModel):
     retention_auto: bool = True
     # Lock the vault after this many minutes without keyboard or mouse activity (0 = never).
     auto_lock_minutes: int = Field(default=15, ge=0, le=480)
+    # Encrypted backups (M7): daily while unlocked, newest `backup_keep` kept. An empty folder
+    # means `<data folder>/backups`; another disk or a synced folder is safer.
+    backup_auto: bool = True
+    backup_dir: str = Field(default="", max_length=1000)
+    backup_keep: int = Field(default=7, ge=1, le=90)
     # Blind mode also hides schools and universities (prestige can stand in for background).
     blind_hide_institutions: bool = True
     tesseract_path: str | None = None  # auto-detected when empty

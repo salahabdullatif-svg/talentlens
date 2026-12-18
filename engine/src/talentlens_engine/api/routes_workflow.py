@@ -294,6 +294,7 @@ def edit_email(email_id: str, body: DraftEdit, state: EngineState = Depends(engi
 @router.post("/emails/{email_id}/send")
 def send(email_id: str, body: ApproveBody, state: EngineState = Depends(engine)) -> dict:
     state.require_unlocked()
+    state.refuse_in_demo("Sending email")
     return mail.approve_and_send(state.db, email_id, state.settings(), state.secrets,
                                  approved=body.approved, transport=state.mail_transport)  # fmt: skip
 

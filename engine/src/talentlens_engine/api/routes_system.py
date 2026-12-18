@@ -19,6 +19,7 @@ def health(state: EngineState = Depends(engine)) -> dict:
             "initialized": state.vault.initialized,
             "unlocked": state.unlocked,
             "keychain": state.keychain_available,
+            "demo": state.demo,
         },
     }
     if state.unlocked:

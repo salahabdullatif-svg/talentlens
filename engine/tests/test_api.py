@@ -32,7 +32,12 @@ def test_cors_preflight_for_desktop_origin(client):
 
 def test_locked_vault_flow(client):
     body = client.get("/health").json()
-    assert body["vault"] == {"initialized": False, "unlocked": False, "keychain": True}
+    assert body["vault"] == {
+        "initialized": False,
+        "unlocked": False,
+        "keychain": True,
+        "demo": False,
+    }
     r = client.get("/settings")
     assert r.status_code == 409 and r.json()["error"]["code"] == "vault_not_initialized"
     assert client.post("/vault/setup", json={"password": PASSWORD}).json()["unlocked"] is True

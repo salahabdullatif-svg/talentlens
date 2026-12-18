@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FlaskConical } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { CommandPalette } from './components/CommandPalette'
@@ -91,11 +92,12 @@ function VaultGate() {
     )
   }
   if (!health.data) return null
-  const { initialized, unlocked, keychain } = health.data.vault
+  const { initialized, unlocked, keychain, demo } = health.data.vault
   if (!unlocked) return <VaultScreen mode={initialized ? 'unlock' : 'setup'} keychain={keychain} onDone={refresh} />
   return (
     <HashRouter>
       <Workspace
+        demo={demo}
         onLock={async (forget) => {
           await engine.vaultLock(forget)
           await qc.resetQueries()
@@ -129,7 +131,8 @@ function useIdleLock(minutes: number, lock: () => void) {
   }, [minutes])
 }
 
-function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
+function Workspace({ demo, onLock }: { demo: boolean; onLock: (forget: boolean) => void }) {
+  const { t } = useI18n()
   const engine = useEngine()
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => engine.getSettings() })
   useIdleLock(settings.data?.auto_lock_minutes ?? 0, () => onLock(false))
@@ -148,6 +151,15 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
   return (
     <Shell onLock={() => onLock(false)} onOpenPalette={() => setPaletteOpen(true)}>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
+      {demo && (
+        <div role="status" data-testid="demo-banner"
+          className="flex flex-wrap items-center gap-3 border-b border-warn/40 bg-warn/10 px-8 py-2 text-sm">
+          <FlaskConical className="size-4 text-warn" aria-hidden />
+          <span className="font-medium">{t('demo.banner')}</span>
+          <span className="text-muted">{t('demo.bannerHint')}</span>
+          <Button variant="secondary" className="ms-auto" onClick={() => onLock(false)}>{t('demo.leave')}</Button>
+        </div>
+      )}
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/settings" element={<SettingsPage onLock={onLock} />} />

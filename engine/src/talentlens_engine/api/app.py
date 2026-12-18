@@ -13,6 +13,7 @@ from .. import __version__
 from ..errors import EngineError
 from ..state import EngineState
 from . import (
+    routes_backup,
     routes_cards,
     routes_compare,
     routes_insights,
@@ -81,6 +82,7 @@ def create_app(state: EngineState) -> FastAPI:
         routes_compare,
         routes_insights,
         routes_workflow,
+        routes_backup,
         routes_privacy,
     ):
         app.include_router(module.router)

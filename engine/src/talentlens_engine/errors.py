@@ -12,6 +12,11 @@ class EngineError(Exception):
             self.code = code
 
 
+class DemoMode(EngineError):
+    status_code = 409
+    code = "demo_mode"
+
+
 class VaultLocked(EngineError):
     status_code = 423
     code = "vault_locked"

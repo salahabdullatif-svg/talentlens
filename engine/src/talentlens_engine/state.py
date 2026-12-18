@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import math
+import os
+import shutil
 import threading
 import time
+from pathlib import Path
 
-from . import audit
+from . import audit, backup
 from .config import Handshake
 from .db.database import DB_FILE, Database
 from .errors import (
+    DemoMode,
     InvalidPassword,
     LLMNotConfigured,
     SecretStoreUnavailable,
@@ -58,6 +62,9 @@ class EngineState:
         self.vectors: VectorIndex | None = None
         self.embedding: EmbeddingWorker | None = None
         self.indexing = False
+        # Demo Mode: a throwaway database with a random in-memory key, removed on lock.
+        self.demo = False
+        shutil.rmtree(self.demo_dir, ignore_errors=True)  # left over from a crash
 
     # --- vault ----------------------------------------------------------------------
 
@@ -102,15 +109,52 @@ class EngineState:
             try:
                 self._open(key, remember)
             except InvalidPassword:
-                self.failed_unlocks += 1
-                extra = self.failed_unlocks - self.FREE_ATTEMPTS
-                if extra >= 0:
-                    self._retry_at = self.clock() + min(2 ** (extra + 1), self.MAX_BACKOFF_S)
+                self._note_failure()
                 raise
             failed, self.failed_unlocks, self._retry_at = self.failed_unlocks, 0, 0.0
             if failed:
                 audit.record(self.db, "vault.failed_unlocks", details={"count": failed})
             audit.record(self.db, "vault.unlocked", details={"method": "password"})
+
+    def _note_failure(self) -> None:
+        self.failed_unlocks += 1
+        extra = self.failed_unlocks - self.FREE_ATTEMPTS
+        if extra >= 0:
+            self._retry_at = self.clock() + min(2 ** (extra + 1), self.MAX_BACKOFF_S)
+
+    def verify_backup(self, path: Path, password: str) -> dict:
+        """Check a backup and its password; a wrong password counts like a failed unlock."""
+        with self._lock:
+            self._check_backoff()
+            try:
+                return backup.verify(path, password)
+            except InvalidPassword:
+                self._note_failure()
+                raise
+
+    def restore(self, path: Path, password: str) -> Path:
+        """Replace the data with a backup. The password is the one in use when the backup
+        was made; it becomes the master password. The current data is kept aside first."""
+        self.refuse_in_demo("Restoring a backup")
+        with self._lock:
+            self._check_backoff()
+            try:
+                staging, key = backup.stage_restore(path, password, self.data_dir)
+            except InvalidPassword:
+                self._note_failure()
+                raise
+            if self._db is not None:
+                self._stop_workers()
+                audit.record(self._db, "backup.restore_started", details={"file": path.name})
+                self._db.close()
+                self._db = None
+            kept = backup.swap_in(staging, self.data_dir)
+            self.secrets.delete(sk.DB_KEY)  # the remembered key belongs to the old data
+            self.failed_unlocks, self._retry_at = 0, 0.0
+            self._open(key, remember=False)
+        audit.record(self.db, "backup.restored",
+                     details={"file": path.name, "previous_data": kept.name})  # fmt: skip
+        return kept
 
     def try_auto_unlock(self) -> bool:
         """Unlock with a key remembered in the OS keychain, if any."""
@@ -132,11 +176,53 @@ class EngineState:
         with self._lock:
             if self._db is not None:
                 self._stop_workers()
-                audit.record(self._db, "vault.locked")
+                if not self.demo:
+                    audit.record(self._db, "vault.locked")
                 self._db.close()
                 self._db = None
+            if self.demo:
+                self.demo = False
+                shutil.rmtree(self.demo_dir, ignore_errors=True)
             if forget_device:
                 self.secrets.delete(sk.DB_KEY)
+
+    # --- demo mode --------------------------------------------------------------------
+
+    @property
+    def demo_dir(self) -> Path:
+        return self.data_dir / "demo"
+
+    def start_demo(self, language: str = "en") -> dict:
+        """Open a fresh synthetic workspace. Only from the lock screen, so real data is never
+        open at the same time; local-only is on so the demo spends nothing by default."""
+        from .demo.seed import seed
+
+        with self._lock:
+            if self._db is not None:
+                raise DemoMode("Lock TalentLens before opening the demo.")
+            shutil.rmtree(self.demo_dir, ignore_errors=True)
+            self.demo_dir.mkdir(parents=True)
+            db = Database(self.demo_dir / DB_FILE, os.urandom(32))
+            try:
+                db.migrate()
+                counts = seed(db)
+                store = SettingsStore(db)
+                store.save(
+                    store.load().model_copy(
+                        update={"local_only": True, "backup_auto": False, "language": language}
+                    )
+                )
+            except Exception:
+                db.close()
+                shutil.rmtree(self.demo_dir, ignore_errors=True)
+                raise
+            self._db, self.demo = db, True
+            self._start_workers()
+            return counts
+
+    def refuse_in_demo(self, what: str) -> None:
+        if self.demo:
+            raise DemoMode(f"{what} is turned off in the demo.")
 
     def _open(self, key: bytes, remember: bool) -> None:
         db = Database(self.data_dir / DB_FILE, key)
@@ -169,7 +255,9 @@ class EngineState:
             workers=settings.queue_workers,
         )
         self.sources = SourceManager(self.db, self.secrets, on_added=self.queue.wake)
-        self.maintenance = Maintenance(self.db, self.settings)
+        self.maintenance = Maintenance(
+            self.db, self.settings, data_dir=None if self.demo else self.data_dir
+        )
         if self.autostart_workers:
             self.queue.start()
             self.sources.start()

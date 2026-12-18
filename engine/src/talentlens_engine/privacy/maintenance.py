@@ -1,20 +1,36 @@
-"""Daily privacy housekeeping while the vault is unlocked: the retention policy (when
-automatic) and a fairness snapshot per job, so the monitor has a periodic record."""
+"""Daily housekeeping while the vault is unlocked: an encrypted backup (when automatic), the
+retention policy (when automatic) and a fairness snapshot per job."""
 
 from __future__ import annotations
 
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 
+from .. import backup
 from ..db.database import Database
 from ..settings_store import AppSettings
 from . import data, fairness
 
 
-def run_once(db: Database, settings: AppSettings) -> dict[str, int]:
+def backup_dir(settings: AppSettings, data_dir: Path) -> Path:
+    return (
+        Path(settings.backup_dir).expanduser()
+        if settings.backup_dir
+        else backup.default_dir(data_dir)
+    )
+
+
+def run_once(db: Database, settings: AppSettings, data_dir: Path | None = None) -> dict[str, int]:
     today = datetime.now(UTC).date().isoformat()
-    done = {"retention": 0, "snapshots": 0}
+    done = {"retention": 0, "snapshots": 0, "backups": 0}
+    if data_dir is not None and settings.backup_auto:
+        dest = backup_dir(settings, data_dir)
+        existing = backup.list_backups(dest) if dest.exists() else []
+        if backup.due(existing[0]["created_at"] if existing else None):
+            backup.create(db, data_dir, dest, reason="auto", keep=settings.backup_keep)
+            done["backups"] = 1
     last = data.last_run(db)
     if settings.retention_auto and (not last or last["at"][:10] < today):
         done["retention"] = data.apply(db, settings)["processed"]
@@ -32,8 +48,10 @@ def run_once(db: Database, settings: AppSettings) -> dict[str, int]:
 
 
 class Maintenance:
-    def __init__(self, db: Database, settings: Callable[[], AppSettings], interval_s: float = 3600):
+    def __init__(self, db: Database, settings: Callable[[], AppSettings], interval_s: float = 3600,
+                 data_dir: Path | None = None):  # fmt: skip
         self.db, self.settings, self.interval = db, settings, interval_s
+        self.data_dir = data_dir
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -47,7 +65,7 @@ class Maintenance:
     def _loop(self) -> None:
         while not self._stop.is_set():
             try:
-                run_once(self.db, self.settings())
+                run_once(self.db, self.settings(), self.data_dir)
             except Exception:  # noqa: BLE001 - a locked vault or a busy database; retry later
                 pass
             self._stop.wait(self.interval)

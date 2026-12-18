@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
@@ -21,6 +23,7 @@ def _status(state: EngineState) -> dict:
         "initialized": state.vault.initialized,
         "unlocked": state.unlocked,
         "keychain": state.keychain_available,
+        "demo": state.demo,
     }
 
 
@@ -45,3 +48,14 @@ def unlock(body: PasswordBody, state: EngineState = Depends(engine)) -> dict:
 def lock(body: LockBody, state: EngineState = Depends(engine)) -> dict:
     state.lock(forget_device=body.forget_device)
     return _status(state)
+
+
+class DemoBody(BaseModel):
+    language: Literal["ar", "en"] = "en"
+
+
+@router.post("/demo")
+def start_demo(body: DemoBody, state: EngineState = Depends(engine)) -> dict:
+    """Open the synthetic demo workspace (Section 11). Lock to leave it; it is then deleted."""
+    counts = state.start_demo(body.language)
+    return {**_status(state), "counts": counts}

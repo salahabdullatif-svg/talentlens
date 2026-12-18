@@ -28,6 +28,9 @@ export interface AppSettings {
   retention_action: 'anonymize' | 'delete'
   retention_auto: boolean
   auto_lock_minutes: number
+  backup_auto: boolean
+  backup_dir: string
+  backup_keep: number
   tesseract_path: string | null
   queue_workers: number
   llm: LLMSettings
@@ -48,6 +51,7 @@ export interface VaultStatus {
   initialized: boolean
   unlocked: boolean
   keychain: boolean
+  demo: boolean
 }
 
 export interface Health {
@@ -1356,4 +1360,29 @@ export interface FairnessSnapshot {
   id: string
   created_at: string
   flags: FairnessAttribute[]
+}
+
+export interface BackupItem {
+  file: string
+  path: string
+  size: number
+  created_at: string
+  app_version: string
+  schema: string | null
+  reason: 'manual' | 'auto'
+}
+
+export interface BackupList {
+  dir: string
+  auto: boolean
+  keep: number
+  items: BackupItem[]
+  demo?: boolean
+}
+
+export interface BackupVerify {
+  format: string
+  created_at: string
+  app_version: string
+  integrity: string
 }

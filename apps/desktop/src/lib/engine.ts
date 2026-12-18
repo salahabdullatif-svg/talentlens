@@ -6,7 +6,7 @@
  * dev server exposes the same information at `/__engine` (never present in a build).
  */
 import type {
-  AppSettings, CandidateDetail, CandidateJobMatch, Job, JobDraft, JobOrigin, JobProfile, JobRow, JobStatus,
+  AppSettings, BackupItem, BackupList, BackupVerify, CandidateDetail, CandidateJobMatch, Job, JobDraft, JobOrigin, JobProfile, JobRow, JobStatus,
   JobVersion, MarketCheck, MatchItem, MatchRun, ProxyWarning, JobDescription, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
   SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
@@ -83,8 +83,16 @@ export class EngineClient {
     this.request<VaultStatus>('POST', '/vault/setup', { password, remember })
   vaultUnlock = (password: string, remember: boolean) =>
     this.request<VaultStatus>('POST', '/vault/unlock', { password, remember })
+  startDemo = (language: 'ar' | 'en') =>
+    this.request<VaultStatus & { counts: Record<string, number> }>('POST', '/vault/demo', { language })
   vaultLock = (forgetDevice = false) =>
     this.request<VaultStatus>('POST', '/vault/lock', { forget_device: forgetDevice })
+  listBackups = () => this.request<BackupList>('GET', '/backups')
+  createBackup = () => this.request<BackupItem & { removed: string[] }>('POST', '/backups')
+  verifyBackup = (path: string, password: string) =>
+    this.request<BackupVerify>('POST', '/backups/verify', { path, password })
+  restoreBackup = (path: string, password: string) =>
+    this.request<{ status: 'restored'; previous_data: string }>('POST', '/backups/restore', { path, password })
   getSettings = () => this.request<AppSettings>('GET', '/settings')
   putSettings = (s: AppSettings) => this.request<AppSettings>('PUT', '/settings', s)
   keyStatus = () => this.request<KeyStatus>('GET', '/secrets/llm')

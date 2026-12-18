@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, PlugZap } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { BackupsCard } from '../components/BackupsCard'
 import { MailCard, TemplatesCard } from '../components/MailSettings'
 import { SemanticModelCard } from '../components/SemanticModelCard'
 import { SourcesCard } from '../components/SourcesCard'
@@ -232,6 +233,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
           </div>
         </Card>
 
+        <BackupsCard draft={draft} set={set} />
         <SemanticModelCard />
         <MailCard mail={draft.mail} onChange={(mail) => set({ mail })} dirty={dirty} />
         <TemplatesCard />
