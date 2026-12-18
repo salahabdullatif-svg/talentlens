@@ -14,6 +14,8 @@ import type {
   Pairwise, PoolAnalytics, Recommendations, SkillsTrend, AddResult, AppSource, Application, AssistantMessage,
   AssistantThread, EmailMessage, EmailTemplate, InterviewKit, MailStatus, Note, PipelineBoard, PipelineHealth,
   Recommendation, Rediscovered, Reminder, Scorecard, Stage, StageEvent, TimelineEvent,
+  AuditPage, AuditVerify, CandidatePrivacy, FairnessOverviewItem, FairnessReport, FairnessSnapshot,
+  PrivacyInput, RetentionPlan,
 } from './types'
 
 export interface EngineConnection {
@@ -312,6 +314,25 @@ export class EngineClient {
   deleteThread = (id: string) => this.request<{ ok: boolean }>('DELETE', `/assistant/threads/${id}`)
 
   /** A file from the engine as a Blob (the token stays in the header, never in a link). */
+  // --- M6: privacy, audit, fairness ---
+  privacy = (id: string) => this.request<CandidatePrivacy>('GET', `/candidates/${id}/privacy`)
+  savePrivacy = (id: string, body: PrivacyInput) =>
+    this.request<CandidatePrivacy>('PUT', `/candidates/${id}/privacy`, body)
+  retention = () => this.request<RetentionPlan>('GET', '/privacy/retention')
+  applyRetention = () => this.request<RetentionPlan>('POST', '/privacy/retention/apply')
+  auditLog = (q: { action?: string; entity_id?: string; since?: string; until?: string; limit?: number; offset?: number }) => {
+    const params = new URLSearchParams()
+    for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') params.set(k, String(v))
+    return this.request<AuditPage>('GET', `/audit?${params}`)
+  }
+  verifyAudit = () => this.request<AuditVerify>('GET', '/audit/verify')
+  fairness = (outcome: 'advanced' | 'ai_tier') =>
+    this.request<{ items: FairnessOverviewItem[]; threshold: number; min_group: number }>('GET', `/fairness?outcome=${outcome}`)
+  jobFairness = (jobId: string, outcome: 'advanced' | 'ai_tier') =>
+    this.request<{ items: FairnessReport[]; snapshots: FairnessSnapshot[] }>('GET', `/fairness/jobs/${jobId}?outcome=${outcome}`)
+  fairnessSnapshot = (jobId: string) =>
+    this.request<{ id: string; snapshots: FairnessSnapshot[] }>('POST', `/fairness/jobs/${jobId}/snapshot`)
+
   file = async (path: string, body?: unknown): Promise<Blob> => {
     const res = await fetch(this.conn.url + path, {
       method: body === undefined ? 'GET' : 'POST',

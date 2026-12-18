@@ -70,6 +70,8 @@ class AppSettings(BaseModel):
     # or delete. Runs at unlock and daily when `retention_auto` is on.
     retention_action: Literal["anonymize", "delete"] = "anonymize"
     retention_auto: bool = True
+    # Lock the vault after this many minutes without keyboard or mouse activity (0 = never).
+    auto_lock_minutes: int = Field(default=15, ge=0, le=480)
     # Blind mode also hides schools and universities (prestige can stand in for background).
     blind_hide_institutions: bool = True
     tesseract_path: str | None = None  # auto-detected when empty

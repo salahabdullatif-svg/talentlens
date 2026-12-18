@@ -124,6 +124,38 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
               onChange={(e) => set({ retention_months: Number(e.target.value) })}
               className="max-w-48"
             />
+            <SelectField
+              label={t('settings.retentionAction')}
+              value={draft.retention_action}
+              onChange={(e) => set({ retention_action: e.target.value as 'anonymize' | 'delete' })}
+              options={[
+                { value: 'anonymize', label: t('privacy.action_anonymize') },
+                { value: 'delete', label: t('privacy.action_delete') },
+              ]}
+              className="max-w-72"
+            />
+            <Toggle
+              label={t('settings.retentionAuto')}
+              hint={t('settings.retentionAutoHint')}
+              checked={draft.retention_auto}
+              onChange={(v) => set({ retention_auto: v })}
+            />
+            <TextField
+              label={t('settings.autoLock')}
+              hint={t('settings.autoLockHint')}
+              type="number"
+              min={0}
+              max={480}
+              value={draft.auto_lock_minutes}
+              onChange={(e) => set({ auto_lock_minutes: Number(e.target.value) })}
+              className="max-w-48"
+            />
+            <Toggle
+              label={t('settings.blindInstitutions')}
+              hint={t('settings.blindInstitutionsHint')}
+              checked={draft.blind_hide_institutions}
+              onChange={(v) => set({ blind_hide_institutions: v })}
+            />
           </div>
         </Card>
 

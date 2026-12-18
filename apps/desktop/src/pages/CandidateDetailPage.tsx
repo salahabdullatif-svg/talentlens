@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DocumentViewer } from '../components/DocumentViewer'
 import { IntelligenceCardPanel } from '../components/IntelligenceCard'
 import { CandidateJobs } from '../components/CandidateJobs'
+import { CandidatePrivacyPanel } from '../components/CandidatePrivacy'
 import { CandidateWorkflow } from '../components/CandidateWorkflow'
 import { KitPanel } from '../components/KitPanel'
 import { Memberships } from '../components/Memberships'
@@ -30,7 +31,7 @@ export function CandidateDetailPage() {
   const [span, setSpan] = useState<SourceSpan | null>(null)
   const [docId, setDocId] = useState<string | null>(null)
   const [showProtected, setShowProtected] = useState(false)
-  const [tab, setTab] = useState<'profile' | 'card' | 'workflow' | 'kit'>('profile')
+  const [tab, setTab] = useState<'profile' | 'card' | 'workflow' | 'kit' | 'privacy'>('profile')
 
   const currentDoc = docId ?? detail.data?.versions[0]?.document_id ?? detail.data?.documents[0]?.id ?? null
   const doc = useQuery({
@@ -94,7 +95,7 @@ export function CandidateDetailPage() {
       <div className="grid gap-5 xl:grid-cols-5">
         <div className="space-y-5 xl:col-span-3">
           <div className="flex gap-1 border-b border-border" role="tablist">
-            {(['profile', 'card', 'workflow', 'kit'] as const).map((k) => (
+            {(['profile', 'card', 'workflow', 'kit', 'privacy'] as const).map((k) => (
               <button
                 key={k}
                 role="tab"
@@ -110,7 +111,9 @@ export function CandidateDetailPage() {
               </button>
             ))}
           </div>
-          {tab === 'workflow' ? (
+          {tab === 'privacy' ? (
+            <CandidatePrivacyPanel candidateId={candidate.id} />
+          ) : tab === 'workflow' ? (
             <CandidateWorkflow candidateId={candidate.id} name={title} />
           ) : tab === 'kit' ? (
             <KitPanel

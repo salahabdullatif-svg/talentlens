@@ -12,7 +12,8 @@ import { Badge } from './ui/badge'
 export function DocumentViewer({ doc, highlight }: { doc: DocumentDetail; highlight: SourceSpan | null }) {
   const { t, fmtNumber } = useI18n()
   const engine = useEngine()
-  const hasImage = ['pdf', 'png', 'jpg', 'tiff', 'webp', 'bmp'].includes(doc.file_type ?? '')
+  // Blind review: the page image would show the name and photo, so only masked text is shown.
+  const hasImage = !doc.blind && ['pdf', 'png', 'jpg', 'tiff', 'webp', 'bmp'].includes(doc.file_type ?? '')
   const [mode, setMode] = useState<'text' | 'image'>('text')
   const [page, setPage] = useState(1)
   const [ignored, setIgnored] = useState<SourceSpan | null>(null) // evidence the user paged away from
@@ -54,6 +55,12 @@ export function DocumentViewer({ doc, highlight }: { doc: DocumentDetail; highli
             </TabButton>
           )}
         </div>
+        {doc.blind && (
+          <Badge tone="accent" className="gap-1">
+            <ShieldAlert className="size-3" aria-hidden />
+            {t('privacy.blindDoc')}
+          </Badge>
+        )}
         {doc.pages.length > 1 && (
           <select
             aria-label={t('documents.pages')}

@@ -87,6 +87,7 @@ def run(
     match_n: int = 20_000,
     decide_n: int = 20_000,
     workflow_n: int = 5_000,
+    privacy_n: int = 2_000,
 ) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
@@ -172,6 +173,10 @@ def run(
         from . import workflow_eval
 
         report += "\n" + "\n".join(workflow_eval.report_section(workflow_eval.run(n=workflow_n)))
+    if privacy_n:
+        from . import privacy_eval
+
+        report += "\n" + "\n".join(privacy_eval.report_section(privacy_eval.run(n=privacy_n)))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -465,6 +470,9 @@ if __name__ == "__main__":
     ap.add_argument(
         "--workflow-n", type=int, default=5_000, help="profiles for the M5 checks; 0 skips"
     )
+    ap.add_argument(
+        "--privacy-n", type=int, default=2_000, help="profiles for the M6 checks; 0 skips"
+    )
     args = ap.parse_args()
     path = run(
         with_ai=args.with_ai,
@@ -472,6 +480,7 @@ if __name__ == "__main__":
         match_n=args.match_n,
         decide_n=args.decide_n,
         workflow_n=args.workflow_n,
+        privacy_n=args.privacy_n,
     )
     print(f"report: {path}")
     sys.exit(0)

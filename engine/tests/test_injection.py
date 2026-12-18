@@ -73,3 +73,14 @@ def test_injection_corpus_detection_rate(holdout):
     assert res["hidden_leaked"] == 0  # hidden text never reaches the document text
     for language, (hit, total) in res["by_language"].items():
         assert hit / total >= 0.9, language
+
+
+def test_privacy_eval_guards():
+    from evaluation import privacy_eval
+
+    assert all(privacy_eval.audit_tamper().values())
+    assert privacy_eval.fairness_checks() == {
+        "planted": "warning", "balanced": "ok", "small": "insufficient"
+    }  # fmt: skip
+    paired = privacy_eval.paired_cvs()
+    assert paired["identical"] == paired["pairs"] and paired["max_delta"] == 0

@@ -1,6 +1,6 @@
 import {
   BarChart3, Bot, Briefcase, ClipboardCheck, GitCompareArrows, KanbanSquare, LayoutDashboard,
-  Search, Settings, Sparkles, Users, type LucideIcon,
+  Search, Settings, ShieldCheck, Sparkles, Users, type LucideIcon,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -21,5 +21,6 @@ export const NAV: NavItem[] = [
   { key: 'insights', path: '/insights', icon: BarChart3 },
   { key: 'assistant', path: '/assistant', icon: Bot },
   { key: 'review', path: '/review', icon: ClipboardCheck },
+  { key: 'privacy', path: '/privacy', icon: ShieldCheck },
   { key: 'settings', path: '/settings', icon: Settings },
 ]

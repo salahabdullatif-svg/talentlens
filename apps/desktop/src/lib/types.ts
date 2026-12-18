@@ -23,7 +23,11 @@ export interface AppSettings {
   theme: 'system' | 'light' | 'dark'
   local_only: boolean
   blind_mode: boolean
+  blind_hide_institutions: boolean
   retention_months: number
+  retention_action: 'anonymize' | 'delete'
+  retention_auto: boolean
+  auto_lock_minutes: number
   tesseract_path: string | null
   queue_workers: number
   llm: LLMSettings
@@ -114,6 +118,7 @@ export interface Finding {
 }
 
 export interface DocumentDetail extends DocumentRow {
+  blind?: boolean
   pages: Page[]
   findings: Finding[]
   warnings: string[]
@@ -1251,4 +1256,104 @@ export interface AssistantThread {
   updated_at: string
   title: string | null
   messages: number
+}
+
+// --- M6: privacy, audit, fairness ---
+
+export type ConsentStatus = 'unknown' | 'given' | 'refused' | 'withdrawn'
+export type FairnessAttribute = 'gender' | 'age_band' | 'nationality' | 'disability'
+export interface SelfId {
+  gender: 'woman' | 'man' | 'other' | 'undisclosed' | null
+  age_band: 'under_30' | '30_44' | '45_plus' | 'undisclosed' | null
+  nationality: 'local' | 'other' | 'undisclosed' | null
+  disability: 'yes' | 'no' | 'undisclosed' | null
+}
+export interface CandidatePrivacy {
+  id: string
+  consent_status: ConsentStatus
+  consent_at: string | null
+  consent_note: string | null
+  hold_until: string | null
+  anonymized_at: string | null
+  created_at: string
+  updated_at: string
+  self_id: SelfId | null
+  sources: { id: string; filename: string; created_at: string; source_ref: string | null; source_name: string | null; channel: string }[]
+  retention_months: number
+  retention_action: 'anonymize' | 'delete'
+}
+export interface PrivacyInput {
+  consent_status: ConsentStatus
+  consent_note: string
+  hold_until: string | null
+  self_id?: SelfId
+}
+export interface RetentionPlan {
+  cutoff: string
+  action: 'anonymize' | 'delete'
+  items: { candidate_id: string; headline: string | null; last_activity: string; reason: 'consent_withdrawn' | 'retention_expired' }[]
+  kept: { in_process: number; hold: number }
+  months: number
+  auto: boolean
+  last_run: { at: string; processed: number; kept: { in_process: number; hold: number } } | null
+  counts: { total: number; anonymized: number; consent_given: number; consent_withdrawn: number; on_hold: number }
+  processed?: number
+}
+export interface AuditEntry {
+  id: string
+  at: string
+  actor: string
+  action: string
+  entity_type: string | null
+  entity_id: string | null
+  details: Record<string, unknown>
+  hash: string
+}
+export interface AuditPage {
+  items: AuditEntry[]
+  total: number
+  actions: string[]
+}
+export interface AuditVerify {
+  ok: boolean
+  entries: number
+  head?: string
+  broken_at?: string
+  reason?: 'unsealed' | 'missing_entry' | 'altered'
+}
+export interface FairnessGroup {
+  group: string
+  n: number
+  selected: number
+  rate: number | null
+  mean_score: number | null
+  comparable: boolean
+  impact_ratio: number | null
+  below_four_fifths: boolean
+}
+export interface FairnessReport {
+  job_id: string
+  attribute: FairnessAttribute
+  outcome: 'advanced' | 'ai_tier'
+  population: number
+  declared: number
+  undeclared: number
+  groups: FairnessGroup[]
+  flagged: string[]
+  status: 'ok' | 'warning' | 'insufficient'
+  threshold: number
+  min_group: number
+}
+export interface FairnessOverviewItem {
+  job_id: string
+  title: string
+  status: 'ok' | 'warning' | 'insufficient'
+  population: number
+  declared: number
+  flags: { attribute: FairnessAttribute; groups: string[] }[]
+}
+export interface FairnessSnapshot {
+  id: string
+  created_at: string
+  flags: FairnessAttribute[]
 }

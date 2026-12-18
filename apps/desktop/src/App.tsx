@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { CommandPalette } from './components/CommandPalette'
 import { Shell } from './components/Shell'
@@ -15,6 +15,7 @@ import { ComparePage } from './pages/ComparePage'
 import { InsightsPage } from './pages/InsightsPage'
 import { AssistantPage } from './pages/AssistantPage'
 import { PipelinePage } from './pages/PipelinePage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { Dashboard } from './pages/Dashboard'
 import { EmptySection } from './pages/EmptySection'
 import { ReviewItemPage, ReviewListPage } from './pages/ReviewPage'
@@ -104,7 +105,34 @@ function VaultGate() {
   )
 }
 
+/** Locks the vault after `minutes` without keyboard, mouse or touch activity (0 = never). */
+function useIdleLock(minutes: number, lock: () => void) {
+  const lockRef = useRef(lock)
+  useEffect(() => {
+    lockRef.current = lock
+  }, [lock])
+  useEffect(() => {
+    if (!minutes) return
+    let last = Date.now()
+    const touch = () => {
+      last = Date.now()
+    }
+    const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const
+    for (const e of events) window.addEventListener(e, touch, { passive: true })
+    const timer = window.setInterval(() => {
+      if (Date.now() - last >= minutes * 60_000) lockRef.current()
+    }, 15_000)
+    return () => {
+      window.clearInterval(timer)
+      for (const e of events) window.removeEventListener(e, touch)
+    }
+  }, [minutes])
+}
+
 function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
+  const engine = useEngine()
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => engine.getSettings() })
+  useIdleLock(settings.data?.auto_lock_minutes ?? 0, () => onLock(false))
   const [paletteOpen, setPaletteOpen] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -132,6 +160,7 @@ function Workspace({ onLock }: { onLock: (forget: boolean) => void }) {
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/pipeline" element={<PipelinePage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/review" element={<ReviewListPage />} />
         <Route path="/review/:id" element={<ReviewItemPage />} />
