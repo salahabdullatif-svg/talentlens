@@ -32,6 +32,15 @@ class InvalidPassword(EngineError):
     code = "invalid_password"
 
 
+class TooManyAttempts(EngineError):
+    status_code = 429
+    code = "too_many_attempts"
+
+    def __init__(self, retry_after: int):
+        super().__init__(f"Too many wrong passwords. Try again in {retry_after} seconds.")
+        self.retry_after = retry_after
+
+
 class WeakPassword(EngineError):
     status_code = 422
     code = "weak_password"

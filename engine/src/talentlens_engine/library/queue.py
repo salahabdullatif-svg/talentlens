@@ -28,7 +28,7 @@ from ..ingest.extract import ExtractionError
 from ..ingest.model import ExtractedDocument, Finding, Page
 from ..ingest.ocr import find_tesseract
 from ..ingest.sandbox import extract_isolated
-from ..security.injection import scan
+from ..security.injection import scan, strip_smuggling
 from ..text.language import detect_language
 from . import store
 
@@ -272,6 +272,7 @@ class ProcessingQueue:
             self._retry_later(job, "ocr_failed", "OCR failed on a page that needs it.")
             return None
         findings = scan(doc)
+        doc = strip_smuggling(doc)  # recorded above; never stored or sent to a model
         self.db.execute(
             "UPDATE documents SET file_type = ?, page_count = ?, pages_json = ?, quality = ?,"
             " language = ?, ocr_used = ?, findings_json = ?, warnings_json = ?, updated_at = ?"

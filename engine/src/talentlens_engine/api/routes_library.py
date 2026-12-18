@@ -16,9 +16,9 @@ from ..extraction.schema import CandidateProfile
 from ..ingest.ocr import find_tesseract
 from ..library import store
 from ..library.importers import expand_upload
-from ..search.index import remove_candidate
+from ..privacy import blind as blind_view
+from ..privacy import data as privacy_data
 from ..state import EngineState
-from ..workflow import assistant
 from .deps import engine
 
 router = APIRouter()
@@ -114,9 +114,29 @@ def _document(state: EngineState, doc_id: str) -> dict[str, Any]:
     return row
 
 
+class BlindModeOn(EngineError):
+    status_code = 409
+    code = "blind_mode"
+
+
 @router.get("/documents/{doc_id}")
 def get_document(doc_id: str, state: EngineState = Depends(engine)) -> dict[str, Any]:
-    return _document(state, doc_id)
+    doc = _document(state, doc_id)
+    blind = _blind(state)
+    if blind:
+        ident = state.db.query_one(
+            "SELECT i.* FROM documents d JOIN candidate_identity i ON i.candidate_id = d.candidate_id"
+            " WHERE d.id = ?",
+            (doc_id,),
+        )
+        known = blind_view.known_values(ident)
+        for page in doc["pages"]:
+            page["text"] = blind_view.mask_text(page["text"], known)
+        doc["filename"] = "CV" + (f".{doc['file_type']}" if doc.get("file_type") else "")
+        doc["blind"] = True
+    audit.record(state.db, "document.viewed", entity_type="document", entity_id=doc_id,
+                 details={"blind": blind})  # fmt: skip
+    return doc
 
 
 @router.get("/documents/{doc_id}/pages/{page}.png")
@@ -128,6 +148,10 @@ def page_image(
 ) -> Response:
     """Rendered page for side-by-side review. PDFs and images only; other formats are
     reviewed on their extracted text."""
+    if _blind(state):
+        # A page image cannot be masked reliably (photos, signatures, layout); the masked
+        # text is shown instead.
+        raise BlindModeOn("Page images are hidden in blind mode.")
     meta = state.db.query_one("SELECT file_type FROM documents WHERE id = ?", (doc_id,))
     data = store.document_blob(state.db, doc_id)
     if not meta or data is None:
@@ -296,10 +320,18 @@ def get_candidate(candidate_id: str, state: EngineState = Depends(engine)) -> di
     )
     for r in reviews:
         r["reasons"] = json.loads(r.pop("reasons_json"))
+    settings = state.settings()
+    profile = json.loads(current["profile_json"]) if current else None
+    if profile and settings.blind_mode:
+        profile = blind_view.redact_profile(
+            profile, hide_institutions=settings.blind_hide_institutions
+        )
+    audit.record(state.db, "candidate.viewed", entity_type="candidate", entity_id=candidate_id,
+                 details={"blind": settings.blind_mode})  # fmt: skip
     return {
         "candidate": c,
         "identity": _identity(state, candidate_id),
-        "profile": json.loads(current["profile_json"]) if current else None,
+        "profile": profile,
         "versions": versions,
         "documents": docs,
         "open_reviews": reviews,
@@ -321,86 +353,12 @@ def get_version(candidate_id: str, version_id: str, state: EngineState = Depends
 
 @router.delete("/candidates/{candidate_id}")
 def delete_candidate(candidate_id: str, state: EngineState = Depends(engine)) -> dict[str, str]:
-    """Right to erasure: identity, profiles and original files are removed (secure_delete is
-    on, so freed pages are overwritten). The audit log keeps only the id."""
-    with state.db.transaction() as conn:
-        ids = [
-            r["id"]
-            for r in conn.execute(
-                "SELECT id FROM documents WHERE candidate_id = ?", (candidate_id,)
-            )
-        ]
-        for doc_id in ids:
-            conn.execute("DELETE FROM document_blobs WHERE document_id = ?", (doc_id,))
-        conn.execute("DELETE FROM documents WHERE candidate_id = ?", (candidate_id,))
-        versions = "SELECT id FROM candidate_versions WHERE candidate_id = ?"
-        conn.execute(f"DELETE FROM corrections WHERE version_id IN ({versions})", (candidate_id,))
-        conn.execute(
-            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM candidate_versions"
-            " WHERE candidate_id = ?)",
-            (candidate_id,),
-        )
-        conn.execute(
-            "DELETE FROM ai_feedback WHERE (target_type = 'card' AND target_id IN"
-            " (SELECT id FROM candidate_cards WHERE candidate_id = ?))"
-            f" OR (target_type = 'extraction' AND target_id IN ({versions}))",
-            (candidate_id, candidate_id),
-        )
-        conn.execute(
-            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM candidate_cards"
-            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
-            (candidate_id,),
-        )
-        # Match evaluations: their cached answers and feedback (results cascade).
-        conn.execute(
-            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM match_results"
-            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
-            (candidate_id,),
-        )
-        conn.execute(
-            "DELETE FROM ai_feedback WHERE target_type = 'match' AND target_id LIKE ?",
-            (f"%:{candidate_id}",),
-        )
-        # Pairwise tie-breaks (rows cascade) and decision memos that name the candidate.
-        conn.execute(
-            "DELETE FROM ai_cache WHERE run_id IN (SELECT j.value FROM pairwise_results p,"
-            " json_each(p.ai_run_ids_json) j WHERE (p.a_id = ? OR p.b_id = ?)"
-            " AND p.ai_run_ids_json IS NOT NULL)",
-            (candidate_id, candidate_id),
-        )
-        memos = (
-            "SELECT m.id FROM decision_memos m, json_each(m.candidate_ids_json) c WHERE c.value = ?"
-        )
-        conn.execute(
-            f"DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM decision_memos"
-            f" WHERE id IN ({memos}) AND ai_run_id IS NOT NULL)",
-            (candidate_id,),
-        )
-        conn.execute(
-            f"DELETE FROM ai_feedback WHERE target_type IN ('pairwise', 'memo') AND"
-            f" (target_id IN ({memos}) OR target_id IN (SELECT id FROM pairwise_results"
-            " WHERE a_id = ? OR b_id = ?))",
-            (candidate_id, candidate_id, candidate_id),
-        )
-        conn.execute(f"DELETE FROM decision_memos WHERE id IN ({memos})", (candidate_id,))
-        # Interview kits (rows and scorecards cascade): cached answers and feedback.
-        conn.execute(
-            "DELETE FROM ai_cache WHERE run_id IN (SELECT ai_run_id FROM interview_kits"
-            " WHERE candidate_id = ? AND ai_run_id IS NOT NULL)",
-            (candidate_id,),
-        )
-        conn.execute(
-            "DELETE FROM ai_feedback WHERE target_type = 'kit' AND target_id IN"
-            " (SELECT id FROM interview_kits WHERE candidate_id = ?)",
-            (candidate_id,),
-        )
-        name = conn.execute(
-            "SELECT name FROM candidate_identity WHERE candidate_id = ?", (candidate_id,)
-        ).fetchone()
-        assistant.erase_candidate(conn, candidate_id, name[0] if name else None)
-        remove_candidate(conn, candidate_id)
-        conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
-    audit.record(state.db, "candidate.erased", entity_type="candidate", entity_id=candidate_id)
+    """Right to erasure: identity, profiles, original files, AI outputs, pipeline history,
+    notes and emails are removed (secure_delete is on, so freed pages are overwritten). The
+    audit log keeps only the id."""
+    if not state.db.query_one("SELECT 1 AS ok FROM candidates WHERE id = ?", (candidate_id,)):
+        raise NotFound("Candidate not found.")
+    privacy_data.erase(state.db, candidate_id)
     return {"status": "erased"}
 
 

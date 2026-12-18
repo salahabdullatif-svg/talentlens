@@ -2,17 +2,27 @@
 
 from __future__ import annotations
 
+import math
 import threading
+import time
 
 from . import audit
 from .config import Handshake
 from .db.database import DB_FILE, Database
-from .errors import LLMNotConfigured, SecretStoreUnavailable, VaultLocked, VaultNotInitialized
+from .errors import (
+    InvalidPassword,
+    LLMNotConfigured,
+    SecretStoreUnavailable,
+    TooManyAttempts,
+    VaultLocked,
+    VaultNotInitialized,
+)
 from .extraction.extractor import PROMPT_NAME, PROMPT_VERSION, Extractor
 from .library.queue import ProcessingQueue
 from .llm.anthropic_provider import AnthropicProvider
 from .llm.provider import LLMProvider
 from .llm.service import LLMService
+from .privacy.maintenance import Maintenance
 from .prompts import PromptLibrary, find_prompts_dir
 from .search.embeddings import EmbeddingWorker, ModelManager
 from .search.engine import SearchContext
@@ -37,6 +47,9 @@ class EngineState:
         self._lock = threading.Lock()
         self.provider_factory = self._default_provider
         self.mail_transport = smtp_transport  # replaced in tests by a local SMTP sink
+        self.clock = time.monotonic
+        self.failed_unlocks = 0
+        self._retry_at = 0.0
         self.autostart_workers = True  # tests drive the queue synchronously
         self.queue: ProcessingQueue | None = None
         self.sources: SourceManager | None = None
@@ -67,13 +80,36 @@ class EngineState:
             self._open(key, remember)
             audit.record(self.db, "vault.created")
 
+    # Wrong passwords: the first FREE_ATTEMPTS are free, then each attempt waits twice as
+    # long (2 s, 4 s ... up to 5 min). Argon2id already makes each guess slow; this stops a
+    # local process from hammering the endpoint. Kept in memory: the log is encrypted and
+    # cannot be written while the vault is locked.
+    FREE_ATTEMPTS = 5
+    MAX_BACKOFF_S = 300
+
+    def _check_backoff(self) -> None:
+        wait = self._retry_at - self.clock()
+        if wait > 0:
+            raise TooManyAttempts(math.ceil(wait))
+
     def unlock(self, password: str, remember: bool) -> None:
         self._check_remember(remember)
         with self._lock:
             if self._db is not None:
                 return
+            self._check_backoff()
             key = self.vault.derive(password)
-            self._open(key, remember)
+            try:
+                self._open(key, remember)
+            except InvalidPassword:
+                self.failed_unlocks += 1
+                extra = self.failed_unlocks - self.FREE_ATTEMPTS
+                if extra >= 0:
+                    self._retry_at = self.clock() + min(2 ** (extra + 1), self.MAX_BACKOFF_S)
+                raise
+            failed, self.failed_unlocks, self._retry_at = self.failed_unlocks, 0, 0.0
+            if failed:
+                audit.record(self.db, "vault.failed_unlocks", details={"count": failed})
             audit.record(self.db, "vault.unlocked", details={"method": "password"})
 
     def try_auto_unlock(self) -> bool:
@@ -105,6 +141,7 @@ class EngineState:
     def _open(self, key: bytes, remember: bool) -> None:
         db = Database(self.data_dir / DB_FILE, key)
         db.migrate()
+        audit.seal_legacy(db)
         self._db = db
         self._start_workers()
         if remember:
@@ -132,9 +169,11 @@ class EngineState:
             workers=settings.queue_workers,
         )
         self.sources = SourceManager(self.db, self.secrets, on_added=self.queue.wake)
+        self.maintenance = Maintenance(self.db, self.settings)
         if self.autostart_workers:
             self.queue.start()
             self.sources.start()
+            self.maintenance.start()
 
     def _prepare_search(self) -> None:
         """After unlock: bring the index up to date (taxonomy or format changes), then
@@ -169,6 +208,9 @@ class EngineState:
         self.vectors = None
         if self.sources:
             self.sources.stop()
+        if getattr(self, "maintenance", None):
+            self.maintenance.stop()
+        self.maintenance = None
         if self.queue:
             self.queue.stop()
         self.queue = self.sources = None

@@ -19,6 +19,7 @@ from . import (
     routes_jobs,
     routes_library,
     routes_llm,
+    routes_privacy,
     routes_search,
     routes_settings,
     routes_sources,
@@ -80,6 +81,7 @@ def create_app(state: EngineState) -> FastAPI:
         routes_compare,
         routes_insights,
         routes_workflow,
+        routes_privacy,
     ):
         app.include_router(module.router)
     return app

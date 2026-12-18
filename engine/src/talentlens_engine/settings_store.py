@@ -66,6 +66,12 @@ class AppSettings(BaseModel):
     local_only: bool = False  # ADR-004: cloud allowed after de-identification
     blind_mode: bool = False
     retention_months: int = Field(default=24, ge=1, le=120)
+    # What the retention policy does to records past the period: anonymize (keep statistics)
+    # or delete. Runs at unlock and daily when `retention_auto` is on.
+    retention_action: Literal["anonymize", "delete"] = "anonymize"
+    retention_auto: bool = True
+    # Blind mode also hides schools and universities (prestige can stand in for background).
+    blind_hide_institutions: bool = True
     tesseract_path: str | None = None  # auto-detected when empty
     queue_workers: int = Field(default=2, ge=1, le=8)
     llm: LLMSettings = Field(default_factory=LLMSettings)
