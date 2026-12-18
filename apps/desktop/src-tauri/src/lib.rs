@@ -26,7 +26,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![engine_info])
         .setup(|app| {
             if app.config().plugins.0.contains_key("updater") {
-                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
             }
             let data_dir = app.path().app_data_dir()?;
             let handle = app.handle().clone();
