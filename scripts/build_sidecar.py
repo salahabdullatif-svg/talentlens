@@ -1,9 +1,15 @@
-"""Build the engine as a single executable for Tauri's externalBin.
+"""Build the engine for Tauri's externalBin.
 
     python scripts/build_sidecar.py            # uses the current interpreter (engine venv)
+    python scripts/build_sidecar.py --onedir   # force the one-folder layout
+    python scripts/build_sidecar.py --onefile  # force the one-file layout
 
 Writes apps/desktop/src-tauri/binaries/talentlens-engine-<rust-target-triple>[.exe],
 the name Tauri expects for sidecars.
+
+Windows uses the one-folder layout (ADR-054): the executable starts without unpacking
+itself, and its libraries go to binaries/_internal/, which tauri.windows.conf.json ships
+next to it. Other platforms use one file (macOS starts in about 1.4 s).
 """
 
 from __future__ import annotations
@@ -27,12 +33,17 @@ def target_triple() -> str:
 
 
 def main() -> None:
+    onedir = os.name == "nt"
+    if "--onedir" in sys.argv:
+        onedir = True
+    if "--onefile" in sys.argv:
+        onedir = False
     triple = target_triple()
     sep = ";" if os.name == "nt" else ":"
     work = ENGINE / "build" / "pyinstaller"
     cmd = [
         sys.executable, "-m", "PyInstaller",
-        "--noconfirm", "--clean", "--onefile", "--console",
+        "--noconfirm", "--clean", "--onedir" if onedir else "--onefile", "--console",
         "--name", "talentlens-engine",
         "--distpath", str(work / "dist"),
         "--workpath", str(work / "work"),
@@ -71,7 +82,15 @@ def main() -> None:
     exe = "talentlens-engine.exe" if os.name == "nt" else "talentlens-engine"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     target = OUT_DIR / (f"talentlens-engine-{triple}" + (".exe" if os.name == "nt" else ""))
-    shutil.copy2(work / "dist" / exe, target)
+    internal = OUT_DIR / "_internal"
+    shutil.rmtree(internal, ignore_errors=True)
+    if onedir:
+        built = work / "dist" / "talentlens-engine"
+        shutil.copy2(built / exe, target)
+        # The bootloader looks for _internal next to the executable, whatever its name.
+        shutil.copytree(built / "_internal", internal)
+    else:
+        shutil.copy2(work / "dist" / exe, target)
     print(f"sidecar: {target} ({target.stat().st_size / 1e6:.1f} MB)")
 
 

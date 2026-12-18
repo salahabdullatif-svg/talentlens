@@ -155,6 +155,27 @@ jobs:
         run: |
           npm ci
           npx tauri build --bundles ${{ matrix.bundles }}
+      - name: Install silently and measure the installed engine (Windows)
+        if: matrix.name == 'windows'
+        working-directory: engine
+        shell: bash
+        run: |
+          installer=$(ls ../apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          "$installer" //S
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os
+          from pathlib import Path
+          from evaluation.perf_eval import startup
+          roots = [os.environ.get("LOCALAPPDATA", ""), os.environ.get("ProgramFiles", "")]
+          found = [p for r in roots if r for p in Path(r).glob("*/talentlens-engine.exe")]
+          assert found, "installed engine not found"
+          exe = found[0]
+          assert (exe.parent / "_internal").is_dir(), "_internal not installed next to the engine"
+          runs = [startup(str(exe)) for _ in range(3)]
+          best = min(runs, key=lambda r: r["health_s"])
+          print(f"Installed engine ({exe.parent.name}): ready in {best['health_s']:.2f} s"
+                f" (best of 3), {best['locked_mb']:.0f} MB locked, {best['idle_mb']:.0f} MB idle")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: talentlens-${{ matrix.name }}
