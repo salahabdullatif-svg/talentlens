@@ -153,13 +153,15 @@ def erasure(n: int) -> dict[str, Any]:
             f" ({','.join('?' * len(to_anon))})",
             tuple(to_anon),
         )["n"]
+        chain_ok = audit.verify(db)["ok"]
+        db.close()  # Windows cannot remove an open database file
         return {
             "erased": len(to_erase),
             "erase_traces": erase_hits,
             "anonymized": len(to_anon),
             "anon_traces": anon_hits,
             "anon_decisions_kept": kept_stats,
-            "chain_ok": audit.verify(db)["ok"],
+            "chain_ok": chain_ok,
         }
 
 
@@ -190,6 +192,7 @@ def audit_tamper() -> dict[str, bool]:
                 db.execute("UPDATE audit_log SET at = '2001-01-01T00:00:00.000Z' WHERE rowid = ?",
                            (mid["r"],))  # fmt: skip
             out[scenario] = not audit.verify(db)["ok"]
+            db.close()
     return out
 
 
@@ -219,6 +222,7 @@ def fairness_checks() -> dict[str, str]:
             for cid in women[:w_sel] + men[:m_sel]:
                 pipeline.move(db, apps[cid], "shortlisted", "Meets the must-haves")
             out[label] = fairness.report(db, job, "gender")["status"]
+        db.close()
         return out
 
 
