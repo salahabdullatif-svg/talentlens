@@ -90,6 +90,7 @@ def run(
     privacy_n: int = 2_000,
     perf: bool = True,
     sidecar: str | None = None,
+    sync_ops: int = 600,
 ) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
@@ -183,6 +184,11 @@ def run(
         from . import perf_eval
 
         report += "\n" + "\n".join(perf_eval.report_section(perf_eval.run(sidecar=sidecar)))
+    if sync_ops:
+        from . import sync_eval
+
+        runs = [sync_eval.run(ops=sync_ops, seed=seed) for seed in (8, 21, 34)]
+        report += "\n" + "\n".join(sync_eval.report_section(runs))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -481,6 +487,9 @@ if __name__ == "__main__":
     )
     ap.add_argument("--no-perf", action="store_true", help="skip the M7 performance checks")
     ap.add_argument("--sidecar", default=None, help="measure this packaged engine binary")
+    ap.add_argument(
+        "--sync-ops", type=int, default=600, help="edits per M8 sync convergence run; 0 skips"
+    )
     args = ap.parse_args()
     path = run(
         with_ai=args.with_ai,
@@ -491,6 +500,7 @@ if __name__ == "__main__":
         privacy_n=args.privacy_n,
         perf=not args.no_perf,
         sidecar=args.sidecar,
+        sync_ops=args.sync_ops,
     )
     print(f"report: {path}")
     sys.exit(0)

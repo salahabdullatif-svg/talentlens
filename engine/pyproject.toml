@@ -26,6 +26,7 @@ dependencies = [
   "onnxruntime>=1.18",  # local embedding model (ADR-010)
   "tokenizers>=0.19",
   "httpx>=0.27",  # model download
+  "cryptography>=42",  # key slots and sync encryption (M8)
 ]
 
 [project.optional-dependencies]

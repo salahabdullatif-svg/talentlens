@@ -17,7 +17,7 @@ from ..jobs import store as jobs
 from ..jobs.match import knockout_sql
 from ..jobs.profile import JobProfile
 from ..jobs.scoring import TIER_ORDER, prescore
-from ..library.store import new_id
+from ..library.store import new_id, stable_id
 from ..taxonomy.classify import load_taxonomy
 
 STAGES = ("new", "screened", "shortlisted", "interview", "offer", "hired", "rejected", "on_hold")
@@ -105,7 +105,7 @@ def add(
             if cid not in known or cid in existing:
                 continue
             top -= 1
-            app_id = new_id()
+            app_id = stable_id("app", job_id, cid)
             conn.execute(
                 "INSERT INTO applications (id, job_id, candidate_id, stage, position, source)"
                 " VALUES (?, ?, ?, 'new', ?, ?)",

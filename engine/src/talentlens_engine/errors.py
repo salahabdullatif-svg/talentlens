@@ -37,6 +37,21 @@ class InvalidPassword(EngineError):
     code = "invalid_password"
 
 
+class UsernameRequired(EngineError):
+    status_code = 422
+    code = "username_required"
+
+
+class Forbidden(EngineError):
+    status_code = 403
+    code = "forbidden"
+
+
+class SyncError(EngineError):
+    status_code = 409
+    code = "sync_error"
+
+
 class TooManyAttempts(EngineError):
     status_code = 429
     code = "too_many_attempts"

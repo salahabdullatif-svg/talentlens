@@ -155,11 +155,11 @@ def _extract(path: Path, into: Path) -> dict[str, Any]:
     return manifest
 
 
-def verify(path: Path, password: str) -> dict[str, Any]:
+def verify(path: Path, password: str, username: str | None = None) -> dict[str, Any]:
     """Check the archive, the checksum and the password without touching current data."""
     with tempfile.TemporaryDirectory() as tmp:
         manifest = _extract(path, Path(tmp))
-        key = Vault(Path(tmp)).derive(password)
+        key = Vault(Path(tmp)).open(password, username)
         db = Database(Path(tmp) / DB_FILE, key)  # raises InvalidPassword
         try:
             ok = db.query_one("PRAGMA integrity_check")
@@ -171,7 +171,9 @@ def verify(path: Path, password: str) -> dict[str, Any]:
     return {**manifest, "integrity": integrity}
 
 
-def stage_restore(path: Path, password: str, data_dir: Path) -> tuple[Path, bytes]:
+def stage_restore(
+    path: Path, password: str, data_dir: Path, username: str | None = None
+) -> tuple[Path, bytes]:
     """Unpack and prove a backup next to the data folder. Returns the staging folder and the
     key; nothing current is touched yet."""
     if (read_manifest(path).get("schema") or "") > _latest_schema():
@@ -179,7 +181,7 @@ def stage_restore(path: Path, password: str, data_dir: Path) -> tuple[Path, byte
     staging = Path(tempfile.mkdtemp(prefix="restore-", dir=data_dir))
     try:
         _extract(path, staging)
-        key = Vault(staging).derive(password)
+        key = Vault(staging).open(password, username)
         Database(staging / DB_FILE, key).close()  # raises InvalidPassword
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)

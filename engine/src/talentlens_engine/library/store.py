@@ -40,6 +40,14 @@ def new_id() -> str:
     return str(ULID())
 
 
+def stable_id(kind: str, *parts: str) -> str:
+    """An id derived from a record's natural key (M8 sync, ADR-056): the same tag, pipeline
+    entry or version number created on two synchronised computers is one record, merged
+    column by column, instead of two records that collide on a unique key."""
+    digest = hashlib.sha256("\x1f".join((kind, *parts)).encode("utf-8")).hexdigest()
+    return f"{kind}_{digest[:24]}"
+
+
 # --- documents ------------------------------------------------------------------------
 
 
@@ -286,7 +294,7 @@ def _insert_version(
         (candidate_id,),
     ).fetchone()["v"]
     data = profile.model_dump(mode="json")
-    version_id = new_id()
+    version_id = stable_id("cv", candidate_id, str(last + 1))
     conn.execute(
         "INSERT INTO candidate_versions(id, candidate_id, document_id, version, profile_json,"
         " confidence, evidence_total, evidence_found, origin, ai_run_id, model, prompt_version,"

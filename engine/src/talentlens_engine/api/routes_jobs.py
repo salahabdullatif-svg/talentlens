@@ -7,7 +7,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import audit
+from .. import audit, users
 from ..extraction.schema import CandidateProfile
 from ..ingest.extract import ExtractionError
 from ..ingest.sandbox import extract_isolated
@@ -27,7 +27,12 @@ Origin = Literal["manual", "text", "file", "title", "clone", "sample"]
 
 @router.get("/jobs")
 def list_jobs(state: EngineState = Depends(engine)) -> dict[str, Any]:
-    return {"items": store.list_jobs(state.db)}
+    items = store.list_jobs(state.db)
+    user = state.current_user()
+    if user is not None and user["role"] == "hiring_manager":  # only their jobs (M8)
+        mine = set(users.assigned_jobs(state.db, user["id"]))
+        items = [j for j in items if j["id"] in mine]
+    return {"items": items}
 
 
 class CreateBody(BaseModel):

@@ -28,6 +28,8 @@ def test_demo_opens_a_synthetic_workspace_and_is_deleted_on_lock(client, state):
         "unlocked": False,
         "keychain": True,
         "demo": False,
+        "multi_user": False,
+        "user": None,
     }
 
 

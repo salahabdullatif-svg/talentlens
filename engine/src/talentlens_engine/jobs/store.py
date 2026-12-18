@@ -8,7 +8,7 @@ from typing import Any
 from ..db.database import Database
 from ..errors import EngineError
 from ..extraction.schema import CandidateProfile
-from ..library.store import new_id, now
+from ..library.store import new_id, now, stable_id
 from ..search.query import Filters, LanguageReq
 from ..taxonomy import load_taxonomy
 from ..taxonomy.classify import CEFR_RANK, classify
@@ -56,7 +56,8 @@ def list_jobs(db: Database) -> list[dict[str, Any]]:
 def create_job(
     db: Database, profile: JobProfile, origin: str, ai_run_id: str | None = None
 ) -> dict[str, Any]:
-    job_id, vid = new_id(), new_id()
+    job_id = new_id()
+    vid = stable_id("jv", job_id, "1")
     warnings = [w.model_dump() for w in proxy_warnings(profile)]
     with db.transaction() as conn:
         conn.execute(
@@ -76,7 +77,7 @@ def update_job(db: Database, job_id: str, profile: JobProfile) -> tuple[dict[str
     current = _row(db, job_id)
     if JobProfile.model_validate(current["profile"]) == profile:
         return current, False
-    vid = new_id()
+    vid = stable_id("jv", job_id, str(current["version"] + 1))
     warnings = [w.model_dump() for w in proxy_warnings(profile)]
     with db.transaction() as conn:
         conn.execute(

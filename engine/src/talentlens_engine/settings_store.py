@@ -79,6 +79,11 @@ class AppSettings(BaseModel):
     backup_keep: int = Field(default=7, ge=1, le=90)
     # Blind mode also hides schools and universities (prestige can stand in for background).
     blind_hide_institutions: bool = True
+    # Encrypted sync between machines through a shared folder (M8, ADR-056). This machine's
+    # own choice; changed only through /sync.
+    sync_enabled: bool = False
+    sync_folder: str = Field(default="", max_length=1000)
+    sync_interval_s: int = Field(default=60, ge=15, le=3600)
     tesseract_path: str | None = None  # auto-detected when empty
     queue_workers: int = Field(default=2, ge=1, le=8)
     llm: LLMSettings = Field(default_factory=LLMSettings)
@@ -86,6 +91,9 @@ class AppSettings(BaseModel):
 
 
 _KEY = "app"
+
+
+SYNC_FIELDS = ("sync_enabled", "sync_folder")
 
 
 class SettingsStore:

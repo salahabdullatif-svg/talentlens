@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 
 from .. import audit
 from ..security import secrets as sk
-from ..settings_store import AppSettings, SettingsStore
+from ..settings_store import SYNC_FIELDS, AppSettings, SettingsStore
 from ..state import EngineState
 from .deps import engine
 
@@ -18,6 +18,8 @@ def get_settings(state: EngineState = Depends(engine)) -> AppSettings:
 @router.put("/settings")
 def put_settings(body: AppSettings, state: EngineState = Depends(engine)) -> AppSettings:
     before = state.settings()
+    # Sync is turned on and off through /sync, which checks the shared folder (M8).
+    body = body.model_copy(update={k: getattr(before, k) for k in SYNC_FIELDS})
     saved = SettingsStore(state.db).save(body)
     changed = sorted(k for k, v in body.model_dump().items() if before.model_dump().get(k) != v)
     audit.record(state.db, "settings.updated", details={"changed": changed})

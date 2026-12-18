@@ -5,12 +5,13 @@ from __future__ import annotations
 import hmac
 import secrets as pysecrets
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .. import __version__
 from ..errors import EngineError
+from ..security.rbac import authorize
 from ..state import EngineState
 from . import (
     routes_alerts,
@@ -25,7 +26,9 @@ from . import (
     routes_search,
     routes_settings,
     routes_sources,
+    routes_sync,
     routes_system,
+    routes_users,
     routes_vault,
     routes_workflow,
 )
@@ -86,8 +89,11 @@ def create_app(state: EngineState) -> FastAPI:
         routes_alerts,
         routes_backup,
         routes_privacy,
+        routes_users,
+        routes_sync,
     ):
-        app.include_router(module.router)
+        # Roles are checked on every route (M8, ADR-055); single-user mode passes.
+        app.include_router(module.router, dependencies=[Depends(authorize)])
     return app
 
 

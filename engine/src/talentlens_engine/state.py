@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audit, backup
+from . import audit, backup, users
 from .config import Handshake
 from .db.database import DB_FILE, Database
 from .errors import (
@@ -64,6 +64,11 @@ class EngineState:
         # Demo Mode: a throwaway database with a random in-memory key, removed on lock.
         self.demo = False
         shutil.rmtree(self.demo_dir, ignore_errors=True)  # left over from a crash
+        # User accounts (M8): the person signed in, and the key while unlocked (new users'
+        # key slots wrap it). None in single-user mode.
+        self.user_id: str | None = None
+        self._key: bytes | None = None
+        self.sync = None  # SyncService while sync is on (M8)
 
     # --- vault ----------------------------------------------------------------------
 
@@ -98,15 +103,20 @@ class EngineState:
         if wait > 0:
             raise TooManyAttempts(math.ceil(wait))
 
-    def unlock(self, password: str, remember: bool) -> None:
+    def unlock(self, password: str, remember: bool, username: str | None = None) -> None:
+        multi = self.vault.initialized and self.vault.multi_user
+        if multi:
+            remember = False  # with accounts, every session belongs to a signed-in person
         self._check_remember(remember)
         with self._lock:
             if self._db is not None:
                 return
             self._check_backoff()
-            key = self.vault.derive(password)
             try:
+                key = self.vault.open(password, username)
                 self._open(key, remember)
+                if multi:
+                    self._sign_in(username or "")
             except InvalidPassword:
                 self._note_failure()
                 raise
@@ -115,30 +125,58 @@ class EngineState:
                 audit.record(self.db, "vault.failed_unlocks", details={"count": failed})
             audit.record(self.db, "vault.unlocked", details={"method": "password"})
 
+    def _sign_in(self, username: str) -> None:
+        row = users.by_name(self._db, username)
+        if row is None or not row["active"]:
+            self._close()
+            raise InvalidPassword("The user name or password is not correct.")
+        self.signed_in(row["id"], row["username"])
+
+    def signed_in(self, uid: str, username: str) -> None:
+        self.user_id = uid
+        audit.set_actor(username)
+
+    def current_user(self) -> dict | None:
+        """The signed-in account, read fresh (an Admin or sync may change the role)."""
+        if self.user_id is None or self._db is None:
+            return None
+        row = users.get(self._db, self.user_id)
+        if row is None or not row["active"]:
+            self.lock()
+            raise VaultLocked("This account was turned off.")
+        return {k: row[k] for k in ("id", "username", "display_name", "role")}
+
+    def _close(self) -> None:
+        if self._db is not None:
+            self._stop_workers()
+            self._db.close()
+            self._db = None
+        self._key = None
+
     def _note_failure(self) -> None:
         self.failed_unlocks += 1
         extra = self.failed_unlocks - self.FREE_ATTEMPTS
         if extra >= 0:
             self._retry_at = self.clock() + min(2 ** (extra + 1), self.MAX_BACKOFF_S)
 
-    def verify_backup(self, path: Path, password: str) -> dict:
+    def verify_backup(self, path: Path, password: str, username: str | None = None) -> dict:
         """Check a backup and its password; a wrong password counts like a failed unlock."""
         with self._lock:
             self._check_backoff()
             try:
-                return backup.verify(path, password)
+                return backup.verify(path, password, username)
             except InvalidPassword:
                 self._note_failure()
                 raise
 
-    def restore(self, path: Path, password: str) -> Path:
+    def restore(self, path: Path, password: str, username: str | None = None) -> Path:
         """Replace the data with a backup. The password is the one in use when the backup
         was made; it becomes the master password. The current data is kept aside first."""
         self.refuse_in_demo("Restoring a backup")
         with self._lock:
             self._check_backoff()
             try:
-                staging, key = backup.stage_restore(path, password, self.data_dir)
+                staging, key = backup.stage_restore(path, password, self.data_dir, username)
             except InvalidPassword:
                 self._note_failure()
                 raise
@@ -150,14 +188,18 @@ class EngineState:
             kept = backup.swap_in(staging, self.data_dir)
             self.secrets.delete(sk.DB_KEY)  # the remembered key belongs to the old data
             self.failed_unlocks, self._retry_at = 0, 0.0
+            self.user_id = None
+            audit.set_actor(None)
             self._open(key, remember=False)
+            if self.vault.multi_user:
+                self._sign_in(username or "")
         audit.record(self.db, "backup.restored",
                      details={"file": path.name, "previous_data": kept.name})  # fmt: skip
         return kept
 
     def try_auto_unlock(self) -> bool:
         """Unlock with a key remembered in the OS keychain, if any."""
-        if not self.vault.initialized:
+        if not self.vault.initialized or self.vault.multi_user:
             return False
         stored = self.secrets.get(sk.DB_KEY)
         if not stored:
@@ -179,6 +221,8 @@ class EngineState:
                     audit.record(self._db, "vault.locked")
                 self._db.close()
                 self._db = None
+            self._key, self.user_id = None, None
+            audit.set_actor(None)
             if self.demo:
                 self.demo = False
                 shutil.rmtree(self.demo_dir, ignore_errors=True)
@@ -216,6 +260,7 @@ class EngineState:
                 shutil.rmtree(self.demo_dir, ignore_errors=True)
                 raise
             self._db, self.demo = db, True
+            self.user_id = None
             self._start_workers()
             return counts
 
@@ -227,7 +272,8 @@ class EngineState:
         db = Database(self.data_dir / DB_FILE, key)
         db.migrate()
         audit.seal_legacy(db)
-        self._db = db
+        self._db, self._key = db, key
+        users.write_vault(db, self.vault)  # slots changed by sync while this machine was off
         self._start_workers()
         if remember:
             self.secrets.set(sk.DB_KEY, key.hex())
@@ -262,6 +308,52 @@ class EngineState:
             self.queue.start()
             self.sources.start()
             self.maintenance.start()
+        if settings.sync_enabled and settings.sync_folder and not self.demo:
+            self._start_sync(settings)
+
+    def _start_sync(self, settings: AppSettings) -> None:
+        from .sync.service import SyncService
+
+        self.sync = SyncService(
+            self.db,
+            self.key,
+            Path(settings.sync_folder),
+            self.vault.path,
+            settings.sync_interval_s,
+            on_users=lambda: users.write_vault(self.db, self.vault),
+            on_candidates=self._synced_candidates,
+        )
+        if self.autostart_workers:
+            self.sync.start()
+
+    def _synced_candidates(self, ids: set[str]) -> None:
+        """Profiles changed by another machine: re-read vectors, embed new versions."""
+        if self.vectors:
+            self.vectors.invalidate()
+        if self.embedding:
+            self.embedding.wake()
+
+    def join_workspace(self, folder: Path, password: str, username: str | None) -> None:
+        """Set up this computer from a sync folder (new installation only)."""
+        from .sync import engine as se
+
+        with self._lock:
+            if self.vault.initialized:
+                raise se.SyncError("This computer already has TalentLens data.")
+            self._check_backoff()
+            try:
+                key = se.join(se.Folder(folder), self.data_dir, password, username)
+            except InvalidPassword:
+                self._note_failure()
+                raise
+            self._open(key, remember=False)
+            if self.vault.multi_user:
+                self._sign_in(username or "")
+            store = SettingsStore(self.db)
+            store.save(store.load().model_copy(
+                update={"sync_enabled": True, "sync_folder": str(folder)}))  # fmt: skip
+            self._start_sync(self.settings())
+        audit.record(self.db, "sync.joined", details={"folder": str(folder)})
 
     def _prepare_search(self) -> None:
         """After unlock: bring the index up to date (taxonomy or format changes), then
@@ -288,6 +380,9 @@ class EngineState:
         )
 
     def _stop_workers(self) -> None:
+        if self.sync:
+            self.sync.stop()
+        self.sync = None
         if self.embedding:
             self.embedding.stop()
         self.embedding = None
@@ -305,6 +400,13 @@ class EngineState:
 
     def extractor(self) -> Extractor:
         return Extractor(self.llm(), self.prompts.get(PROMPT_NAME, PROMPT_VERSION))
+
+    @property
+    def key(self) -> bytes:
+        _ = self.db
+        if self._key is None:
+            raise VaultLocked("Unlock TalentLens with the master password.")
+        return self._key
 
     def require_unlocked(self) -> None:
         _ = self.db

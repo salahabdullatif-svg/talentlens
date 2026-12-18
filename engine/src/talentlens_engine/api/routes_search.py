@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .. import audit
 from ..errors import EngineError, LocalOnlyMode
-from ..library.store import new_id
+from ..library.store import new_id, stable_id
 from ..search.engine import search as run_search
 from ..search.nl import PROMPT_NAME, PROMPT_VERSION, interpret_ai, interpret_rules
 from ..search.query import Filters, SearchQuery
@@ -264,7 +264,7 @@ def _unique_name(state: EngineState, name: str, tid: str | None = None) -> None:
 def create_tag(body: TagBody, state: EngineState = Depends(engine)) -> dict[str, Any]:
     name = body.name.strip()
     _unique_name(state, name)
-    tid = new_id()
+    tid = stable_id("tag", name.casefold())
     state.db.execute(
         "INSERT INTO tags (id, name, color, rule_json) VALUES (?, ?, ?, ?)",
         (tid, name, body.color, _clean_rule(body.rule)),

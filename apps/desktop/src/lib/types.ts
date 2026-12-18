@@ -52,6 +52,49 @@ export interface VaultStatus {
   unlocked: boolean
   keychain: boolean
   demo: boolean
+  multi_user: boolean // user accounts (M8): sign-in with a user name
+  user: SessionUser | null
+}
+
+export type Role = 'admin' | 'hr_manager' | 'recruiter' | 'hiring_manager'
+
+export interface SessionUser {
+  id: string
+  username: string
+  display_name: string
+  role: Role
+}
+
+export interface Me {
+  accounts: boolean
+  user: SessionUser | null // null in single-user mode (the one user is the Admin)
+  role: Role
+  jobs: string[] // jobs assigned to a hiring manager
+}
+
+export interface UserItem {
+  id: string
+  username: string
+  display_name: string
+  role: Role
+  active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface SyncStatus {
+  enabled: boolean
+  folder: string
+  interval_s: number
+  device?: string
+  pending?: number
+  peers?: { device: string; last_seq: number; last_seen: string | null }[]
+  last_run?: string | null
+  last_ok?: string | null
+  last_error?: { code: string; message: string } | null
+  last_sent?: number
+  last_received?: number
+  snapshot_at?: string | null
 }
 
 export interface Health {

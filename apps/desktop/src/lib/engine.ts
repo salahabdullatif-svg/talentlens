@@ -15,7 +15,7 @@ import type {
   AssistantThread, EmailMessage, EmailTemplate, InterviewKit, MailStatus, Note, PipelineBoard, PipelineHealth,
   Recommendation, Rediscovered, Reminder, Scorecard, Stage, StageEvent, TimelineEvent,
   AuditPage, AuditVerify, CandidatePrivacy, FairnessOverviewItem, FairnessReport, FairnessSnapshot,
-  PrivacyInput, RetentionPlan,
+  PrivacyInput, RetentionPlan, Me, Role, SyncStatus, UserItem,
 } from './types'
 
 export interface EngineConnection {
@@ -81,18 +81,44 @@ export class EngineClient {
   health = () => this.request<Health>('GET', '/health')
   vaultSetup = (password: string, remember: boolean) =>
     this.request<VaultStatus>('POST', '/vault/setup', { password, remember })
-  vaultUnlock = (password: string, remember: boolean) =>
-    this.request<VaultStatus>('POST', '/vault/unlock', { password, remember })
+  vaultUnlock = (password: string, remember: boolean, username?: string) =>
+    this.request<VaultStatus>('POST', '/vault/unlock', { password, remember, username: username || null })
   startDemo = (language: 'ar' | 'en') =>
     this.request<VaultStatus & { counts: Record<string, number> }>('POST', '/vault/demo', { language })
   vaultLock = (forgetDevice = false) =>
     this.request<VaultStatus>('POST', '/vault/lock', { forget_device: forgetDevice })
   listBackups = () => this.request<BackupList>('GET', '/backups')
   createBackup = () => this.request<BackupItem & { removed: string[] }>('POST', '/backups')
-  verifyBackup = (path: string, password: string) =>
-    this.request<BackupVerify>('POST', '/backups/verify', { path, password })
-  restoreBackup = (path: string, password: string) =>
-    this.request<{ status: 'restored'; previous_data: string }>('POST', '/backups/restore', { path, password })
+  verifyBackup = (path: string, password: string, username?: string) =>
+    this.request<BackupVerify>('POST', '/backups/verify', { path, password, username: username || null })
+  restoreBackup = (path: string, password: string, username?: string) =>
+    this.request<{ status: 'restored'; previous_data: string }>('POST', '/backups/restore', {
+      path, password, username: username || null,
+    })
+  // --- user accounts and roles (M8) ---
+  me = () => this.request<Me>('GET', '/me')
+  changeMyPassword = (current: string, password: string) =>
+    this.request<{ status: string }>('POST', '/me/password', { current, password })
+  listUsers = () => this.request<{ enabled: boolean; items: UserItem[] }>('GET', '/users')
+  enableAccounts = (body: { username: string; display_name: string; password: string }) =>
+    this.request<UserItem>('POST', '/users/enable', body)
+  createUser = (body: { username: string; display_name: string; role: Role; password: string }) =>
+    this.request<UserItem>('POST', '/users', body)
+  updateUser = (id: string, body: { display_name?: string; role?: Role; active?: boolean }) =>
+    this.request<UserItem>('PUT', `/users/${encodeURIComponent(id)}`, body)
+  resetPassword = (id: string, password: string) =>
+    this.request<{ status: string }>('POST', `/users/${encodeURIComponent(id)}/password`, { password })
+  jobAssignees = (jobId: string) =>
+    this.request<{ items: UserItem[] }>('GET', `/jobs/${encodeURIComponent(jobId)}/assignees`)
+  setJobAssignees = (jobId: string, userIds: string[]) =>
+    this.request<{ items: UserItem[] }>('PUT', `/jobs/${encodeURIComponent(jobId)}/assignees`, { user_ids: userIds })
+  // --- sync between computers (M8) ---
+  syncStatus = () => this.request<SyncStatus>('GET', '/sync')
+  syncEnable = (folder: string) => this.request<SyncStatus>('POST', '/sync/enable', { folder })
+  syncDisable = () => this.request<SyncStatus>('POST', '/sync/disable')
+  syncNow = () => this.request<SyncStatus & { result: { sent: number; received: number } }>('POST', '/sync/now')
+  syncJoin = (folder: string, password: string, username?: string) =>
+    this.request<SyncStatus>('POST', '/sync/join', { folder, password, username: username || null })
   getSettings = () => this.request<AppSettings>('GET', '/settings')
   putSettings = (s: AppSettings) => this.request<AppSettings>('PUT', '/settings', s)
   keyStatus = () => this.request<KeyStatus>('GET', '/secrets/llm')

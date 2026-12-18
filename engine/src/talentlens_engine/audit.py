@@ -20,6 +20,23 @@ from .db.database import Database
 LOCAL_USER = "local-admin"  # single-user mode (ADR-001)
 GENESIS = "0" * 64
 
+# Who is signed in on this machine (user accounts, M8). One desktop session = one person.
+_actor = LOCAL_USER
+
+
+def set_actor(name: str | None) -> None:
+    global _actor
+    _actor = name or LOCAL_USER
+
+
+def current_actor() -> str:
+    return _actor
+
+
+def _device(conn: Any) -> str | None:
+    row = conn.execute("SELECT value FROM local_meta WHERE key = 'device_id'").fetchone()
+    return row[0] if row else None
+
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
@@ -35,15 +52,19 @@ def _digest(prev: str, row: dict[str, Any]) -> str:
 
 
 def _append(conn: Any, row: dict[str, Any]) -> None:
+    # Each machine has its own chain (M8 sync): entries from other machines arrive sealed.
+    device = _device(conn)
     last = conn.execute(
-        "SELECT hash FROM audit_log WHERE hash IS NOT NULL ORDER BY rowid DESC LIMIT 1"
+        "SELECT hash FROM audit_log WHERE hash IS NOT NULL AND device IS ?"
+        " ORDER BY rowid DESC LIMIT 1",
+        (device,),
     ).fetchone()
     prev = last[0] if last else GENESIS
     conn.execute(
         "INSERT INTO audit_log(id, at, actor, action, entity_type, entity_id, details_json,"
-        " prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " prev_hash, hash, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (row["id"], row["at"], row["actor"], row["action"], row["entity_type"],
-         row["entity_id"], row["details_json"], prev, _digest(prev, row)),
+         row["entity_id"], row["details_json"], prev, _digest(prev, row), device),
     )  # fmt: skip
 
 
@@ -54,8 +75,9 @@ def record(
     entity_type: str | None = None,
     entity_id: str | None = None,
     details: dict[str, Any] | None = None,
-    actor: str = LOCAL_USER,
+    actor: str | None = None,
 ) -> None:
+    actor = actor or _actor
     row = {
         "id": str(ULID()), "at": _now(), "actor": actor, "action": action,
         "entity_type": entity_type, "entity_id": entity_id,
@@ -80,32 +102,41 @@ def seal_legacy(db: Database) -> int:
         ).fetchall()
         if not rows:
             return 0
+        device = _device(conn)
         last = conn.execute(
-            "SELECT hash FROM audit_log WHERE hash IS NOT NULL ORDER BY rowid DESC LIMIT 1"
+            "SELECT hash FROM audit_log WHERE hash IS NOT NULL AND device IS ?"
+            " ORDER BY rowid DESC LIMIT 1",
+            (device,),
         ).fetchone()
         prev = last[0] if last else GENESIS
         for r in rows:
             h = _digest(prev, dict(r))
             conn.execute(
-                "UPDATE audit_log SET prev_hash = ?, hash = ? WHERE rowid = ?", (prev, h, r["rid"])
+                "UPDATE audit_log SET prev_hash = ?, hash = ?, device = ? WHERE rowid = ?",
+                (prev, h, device, r["rid"]),
             )
             prev = h
     return len(rows)
 
 
 def verify(db: Database) -> dict[str, Any]:
-    """Recompute the chain. Returns the first broken entry, if any."""
-    prev, n = GENESIS, 0
+    """Recompute every machine's chain. Returns the first broken entry, if any; `head` is
+    this machine's latest hash, `chains` the number of machines in the log."""
+    prev: dict[str | None, str] = {}
+    n = 0
     for r in db.query("SELECT * FROM audit_log ORDER BY rowid"):
         n += 1
         if r["hash"] is None:
             return {"ok": False, "entries": n, "broken_at": r["id"], "reason": "unsealed"}
-        if r["prev_hash"] != prev:
+        p = prev.get(r["device"], GENESIS)
+        if r["prev_hash"] != p:
             return {"ok": False, "entries": n, "broken_at": r["id"], "reason": "missing_entry"}
-        if _digest(prev, r) != r["hash"]:
+        if _digest(p, r) != r["hash"]:
             return {"ok": False, "entries": n, "broken_at": r["id"], "reason": "altered"}
-        prev = r["hash"]
-    return {"ok": True, "entries": n, "head": prev}
+        prev[r["device"]] = r["hash"]
+    local = db.query_one("SELECT value FROM local_meta WHERE key = 'device_id'")
+    head = prev.get(local["value"] if local else None, GENESIS)
+    return {"ok": True, "entries": n, "head": head, "chains": max(len(prev), 1)}
 
 
 def entries(

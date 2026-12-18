@@ -30,7 +30,7 @@ def test_wrong_password_is_rejected_and_right_one_opens(unlocked, handshake, sec
 
 def test_migrations_and_extensions(unlocked):
     db = unlocked.db
-    assert db.schema_version() == "0007_privacy.sql"
+    assert db.schema_version() == "0008_users_sync.sql"
     caps = db.capabilities()
     assert caps["sqlcipher"] and caps["sqlite_vec"]
     db.execute("CREATE VIRTUAL TABLE t_fts USING fts5(body)")

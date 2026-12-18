@@ -19,6 +19,7 @@ router = APIRouter()
 class BackupFile(BaseModel):
     path: str = Field(min_length=1, max_length=2000)
     password: str = Field(min_length=1, max_length=1024)
+    username: str | None = Field(default=None, max_length=64)  # with user accounts
 
 
 def _file(path: str) -> Path:
@@ -54,10 +55,10 @@ def create_backup(state: EngineState = Depends(engine)) -> dict[str, Any]:
 @router.post("/backups/verify")
 def verify_backup(body: BackupFile, state: EngineState = Depends(engine)) -> dict[str, Any]:
     """Works while locked too: nothing current is opened or changed."""
-    return state.verify_backup(_file(body.path), body.password)
+    return state.verify_backup(_file(body.path), body.password, body.username)
 
 
 @router.post("/backups/restore")
 def restore_backup(body: BackupFile, state: EngineState = Depends(engine)) -> dict[str, Any]:
-    kept = state.restore(_file(body.path), body.password)
+    kept = state.restore(_file(body.path), body.password, body.username)
     return {"status": "restored", "previous_data": str(kept)}

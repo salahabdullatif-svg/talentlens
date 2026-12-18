@@ -14,16 +14,23 @@ class PasswordBody(BaseModel):
     remember: bool = False
 
 
+class UnlockBody(PasswordBody):
+    username: str | None = Field(default=None, max_length=64)  # with user accounts (M8)
+
+
 class LockBody(BaseModel):
     forget_device: bool = False
 
 
 def _status(state: EngineState) -> dict:
+    user = state.current_user() if state.unlocked else None
     return {
         "initialized": state.vault.initialized,
         "unlocked": state.unlocked,
         "keychain": state.keychain_available,
         "demo": state.demo,
+        "multi_user": state.vault.initialized and state.vault.multi_user,
+        "user": user,
     }
 
 
@@ -39,8 +46,8 @@ def setup(body: PasswordBody, state: EngineState = Depends(engine)) -> dict:
 
 
 @router.post("/unlock")
-def unlock(body: PasswordBody, state: EngineState = Depends(engine)) -> dict:
-    state.unlock(body.password, body.remember)
+def unlock(body: UnlockBody, state: EngineState = Depends(engine)) -> dict:
+    state.unlock(body.password, body.remember, body.username)
     return _status(state)
 
 
