@@ -41,6 +41,7 @@ the pipeline, insights, privacy features and the assistant's record retrieval ke
 | Retention | Configurable period (default 24 months after last activity); anonymize (keep statistics only) or delete; withdrawn consent always means full erasure; legal holds and open hiring processes are kept; runs daily | Settings, Privacy & fairness page, ADR-045 |
 | Access and portability | One-click export of everything held about a person (JSON + original files, ZIP) | Candidate → Privacy |
 | Erasure | One click removes the person from every table, the search index, AI caches and files; only the audit entry with the record ID remains. Verified in `make eval` by scanning every table | Candidate page, ADR-045 |
+| Access control (M8, optional) | User accounts with four roles enforced by the engine on every request; hiring managers see only the jobs assigned to them, view-only; the audit log records the user name; each computer in a synced workspace keeps its own hash chain | Settings → Users and roles, ADR-055, ADR-056 |
 | Audit log | Every view, export, decision, setting change, AI call and erasure, hash-chained so edits, deletions and forged entries are detected; filter, verify and export as CSV | Privacy & fairness page, ADR-044 |
 | Prompt-injection defense | CV text is always passed as data inside delimiters with an explicit instruction; hidden text (white, microscopic, off-page, hidden Word runs) is removed from what the model sees; instruction phrases are detected after undoing disguises; flagged CVs go to a person first | ADR-048 |
 | Security | Encrypted database; password-derived key (Argon2id); key in the OS keychain only if chosen; localhost-only engine with a per-launch token; sandboxed file parsing; auto-lock after inactivity; increasing delays after wrong passwords | ADR-009, ADR-049 |
@@ -133,6 +134,15 @@ data protection laws; organizations there should map against those instead.
   (lawfully obtained) data before relying on scores.
 - **Wrong-password delays** are kept in memory; they reset when the app restarts. Each attempt
   is still slowed by Argon2id.
+- **Removed users:** deactivating a user deletes their key slot, but someone who signed in
+  before could have kept the database key; there is no re-keying. Treat a departing user's
+  computer and any copies as exposed.
+- **Sync folder:** change files and snapshots are encrypted, but anyone who can read the folder
+  and knows any active user's password (or the master password) can open the data. Restrict access
+  to the folder. Erasure on one computer reaches the others at their next sync; until then
+  a copy remains there.
+- **Concurrent edits:** when two people change the same field, the later change wins; the earlier
+  one remains only in the audit log.
 - **Backups** are encrypted from M7; until then, copies of the data folder are only as safe as
   the master password.
 

@@ -166,3 +166,62 @@ package job:
 
 Uninstalling removes the program, not the data folder. To remove all data, delete the data
 folder (§3), the backup folder and the `TalentLens` entries in the OS keychain.
+
+## 10. User accounts and roles (optional)
+
+By default TalentLens has a single user, who is the Admin. To give each person their own
+sign-in, an Admin opens **Settings → Users and roles → Turn on user accounts** and picks a
+user name and password. That person becomes the first Admin, and the master password no longer
+opens the app on its own. This cannot be undone.
+
+| Role | Can |
+|---|---|
+| Admin | Everything: users, sync, backups, AI key, mail, sources, all settings |
+| HR Manager | All recruiting work, plus the privacy centre, audit log, fairness report, deleting candidates and jobs, e-mail templates, assigning hiring managers to jobs |
+| Recruiter | Import, search, match, compare, pipeline, interview kits, e-mails |
+| Hiring Manager | View only, and only the jobs an HR Manager or Admin assigned to them (Job → Profile → *Hiring managers for this job*): the job, its match results, memos, pipeline and the candidates in them |
+
+- The engine checks the role on every request, so a role cannot be bypassed from outside the app.
+- Each user's password unlocks their own encrypted copy of the database key ("key slot").
+  Deactivating a user deletes their slot. A deactivated user who already knew the data could
+  have copied it; when someone leaves on bad terms, export or back up what you need and
+  start a new workspace.
+- There is always at least one active Admin. Admins reset other users' passwords; everyone
+  changes their own password in Settings → My account.
+- "Remember on this device" is not offered once accounts are on.
+- The audit log records who did what by user name.
+- To restore a backup that has accounts, enter a user name and that user's password.
+
+## 11. Sync between computers (optional)
+
+Several computers can share one workspace through a folder that all of them can reach: a
+network share, Dropbox, OneDrive or Google Drive for desktop. No server is needed.
+
+1. On the first computer, an Admin opens **Settings → Sync between computers**, enters the
+   folder's full path and clicks **Start syncing**. Do this before other people start working:
+   changes made while sync is off are not sent.
+2. On each other computer, install TalentLens and, on the first screen, choose **Join a
+   workspace from a sync folder**. Enter the folder, plus a user name and password if accounts
+   are on (or the master password if they are not). The computer copies the latest snapshot
+   and then catches up.
+
+What it writes to the folder:
+
+| Item | Content |
+|---|---|
+| `workspace.json` | The workspace id and format |
+| `keys/<computer>.json` | A copy of `vault.json`, so that a joining computer can check the password |
+| `changes/<computer>/*.tlsync` | Numbered change files, encrypted with AES-GCM (key derived from the database key) |
+| `snapshots/*.tlsnap` | A daily encrypted copy of the database (two kept per computer), used for joining |
+
+How it behaves:
+
+- Sync runs every minute while the app is unlocked, and also on **Sync now**.
+- If two people edit the same field, the later edit wins. Edits to different fields of the
+  same record are both kept. A deletion wins over older edits.
+- Each computer keeps its own audit chain; *Verify integrity* checks all of them.
+- Settings, the AI cache, sources and the search index stay local to each computer.
+- All computers must run the same TalentLens version. If one is newer, the others stop
+  syncing and show *update needed*.
+- Anyone who can read the folder and knows a valid password can open the data, exactly as with
+  a backup. Limit who can read the folder.

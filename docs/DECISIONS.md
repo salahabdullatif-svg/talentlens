@@ -164,3 +164,36 @@ Format: Context · Decision · Consequences. Status is *Accepted* unless noted.
 
 ## ADR-054 One-folder engine on Windows
 **Context:** CI measured the packaged one-file engine at 3.49 s on Windows (ADR-052): a one-file PyInstaller binary unpacks about 380 MB of libraries into a temporary folder at every launch, and Windows antivirus scans the freshly written files each time. **Decision:** on Windows, `scripts/build_sidecar.py` builds `--onedir` by default: the renamed bootloader stays the Tauri sidecar (`talentlens-engine-<triple>.exe`) and its `_internal/` folder is shipped as a bundle resource through `tauri.windows.conf.json`; NSIS and MSI both install resources next to the sidecar, where the bootloader looks for them. macOS and Linux keep `--onefile` (on macOS the sidecar sits in `Contents/MacOS` and resources in `Contents/Resources`, and the one-file engine already starts in 1.4 s). `--onefile`/`--onedir` override the default. CI installs the NSIS build silently and measures the installed engine. **Consequences:** CI measured the Windows engine at 0.75 s (0.76 s after a silent NSIS install, `_internal` in place) against 3.49 s before; on Linux the same engine is ready in 0.62 s as one folder against about 2.1 s as one file; nothing is unpacked at start-up, so the temporary folder no longer fills with leftovers after a crash; the install folder holds about 400 MB of files instead of one 140 MB file (the installers are compressed as before); an antivirus exclusion is no longer needed.
+
+## ADR-055 User accounts are key slots over one database key; roles are enforced in the engine
+**Context:** Section 5 asks for optional multi-user mode with four roles, enforced in the engine and not only in the UI. The database stays one SQLCipher file with one key. **Decision:** "Turn on user accounts" (Admin, once) rewrites `vault.json` as format 2: a list of key slots, one per active user, each holding the database key K encrypted with AES-GCM under Argon2id(the user's password). A slot is found by `sha256(lookup_salt + normalized user name)`, where `lookup_salt` is derived from K, so `vault.json` does not list user names. Unknown names still run one Argon2id derivation, so timing does not reveal which names exist. The `users` table holds each slot; `vault.json` is rewritten from it after every change. Roles are ranked Admin > HR Manager > Recruiter > Hiring Manager. One FastAPI dependency on every router maps each route template to the level it needs (default Recruiter), before any route code runs. Hiring managers may only make GET requests on a short list of routes, each checked against the jobs assigned to them (job, match run, memo, pairwise result, kit, candidate, document); `GET /jobs` is filtered. At least one active Admin is always kept. Deactivating a user deletes their slot. "Remember this device" is refused in multi-user mode. Audit entries carry the user name as actor. **Consequences:** turning accounts on is one-way. A removed user who once signed in could have kept K; there is no re-keying (documented in COMPLIANCE). Hiring managers cannot write scorecards in this version. Backups and the sync folder's key files can be opened with any active user's password.
+
+## ADR-056 Sync through a shared folder: encrypted change files, per-column last writer wins
+**Context:** M8's done-when is "two machines stay consistent under concurrent edits", without a server. **Decision:** Every computer writes to a folder they all reach (network share, Dropbox, OneDrive). The folder holds:
+- `workspace.json`;
+- `keys/<device>.json`, a copy of `vault.json`;
+- `changes/<device>/<seq>.tlsync`: numbered change files, zlib JSON sealed with AES-GCM under HKDF(K, workspace id). The device and sequence number are bound in as associated data, so files cannot be swapped or replayed;
+- `snapshots/`: daily `VACUUM INTO` copies, SQLCipher-encrypted, two kept per device, used by a new computer to join.
+
+How changes are recorded:
+- SQL triggers on 36 shared tables record each insert, update and delete in an outbox.
+- Every column change is stamped with a hybrid logical clock (wall time, counter, device).
+- The engine syncs every 60 s and on "Sync now".
+
+How changes are merged:
+- Per column, the newer stamp wins.
+- A delete wins over older edits, but a newer re-insert survives.
+- Edits to rows that have not arrived yet wait in `sync_pending`.
+- Unique-key clashes are avoided by deterministic ids (tags by name, applications by job and candidate, versions by number). Two tags with the same name are both kept, one renamed. Any other clash keeps the smaller id, moves its children over and records an alias.
+- If a file is missing in a machine's sequence, that machine is paused until the file arrives. A file from a newer schema stops sync with `sync_update_needed`.
+
+What is not synced: settings, the AI cache and AI runs, sources, the job queue and the search index (rebuilt locally for the candidates that changed).
+
+The audit log is append-only per device: one hash chain per computer, and Verify reports each chain.
+
+**Consequences:** `make eval` drives three machines over the real API with 600 random concurrent edits each, with 30 % of the files delivered late, plus a computer that joins late. It then compares every shared table row by row: all must match. Seeds 8, 21 and 34 run in the report; 40 further seeds passed during development. Further consequences:
+- Edits made while sync is off are not captured, so sync must be on before others start working.
+- All computers must run the same version.
+- Two people editing the same field: the later edit wins, and the earlier one remains only in the audit log.
+- A sync round is not itself audited.
+- Anyone who can read the folder and knows a valid password can open the data, just as with a backup.

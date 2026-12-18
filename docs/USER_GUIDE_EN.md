@@ -129,6 +129,18 @@ Settings → **Updates** → **Check for updates**. Updates are signed; TalentLe
 signature before installing and restarts. Make a backup first. Builds without an update
 channel say so; your administrator installs new versions instead.
 
+## 10a. Several users and several computers (optional)
+
+**Accounts.** If your Admin has turned on user accounts, sign in with your user name and your
+own password. What you see depends on your role. Recruiters do the day-to-day work. HR Managers
+also see the privacy centre and the audit log. Hiring Managers see only the jobs assigned to them,
+and cannot change anything. Change your password in Settings → **My account**.
+
+**Working from several computers.** An Admin turns on Settings → **Sync between computers** and
+picks a shared folder. On another computer, choose **Join a workspace from a sync folder** on the
+first screen. Changes travel every minute, or straight away with **Sync now**. If two people
+change the same field, the later change wins.
+
 ## 11. Common questions
 
 | Question | Answer |

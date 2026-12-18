@@ -12,7 +12,7 @@ Every milestone ends with: runnable app, green CI (pytest + Vitest + Playwright)
 | **M5** Workflow ✅ | Kanban pipeline, notes, reminders, timeline, decision log (mandatory reason), interview kit, bilingual email templates with explicit send approval, talent re-discovery, RAG assistant with citations | End-to-end hiring flow on demo data via Playwright; assistant refuses out-of-data questions |
 | **M6** Responsible AI ✅ | Blind mode, fairness monitor (four-fifths), retention + anonymization, erasure/export, full audit log, injection hardening, `COMPLIANCE.md` | Paired-CV fairness test: protected-attribute changes alter scores by 0; injection detection rate reported ≥ 95 % on corpus |
 | **M7** Ship ✅ | Packaging (NSIS/MSI, DMG), auto-update, encrypted backups/restore, performance tuning, user guides ar/en, admin guide, Demo Mode | Installers built in CI; performance targets in §9 measured and met |
-| **M8** (opt.) | Multi-user roles + encrypted multi-machine sync | Two machines converge under concurrent edits |
+| **M8** (opt.) ✅ | Multi-user roles + encrypted multi-machine sync | Two machines converge under concurrent edits |
 
 ## Dev-environment note
 Development happens in a Linux container: the UI is tested in browser mode against the real engine, and Windows/macOS installers are produced by GitHub Actions.
