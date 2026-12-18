@@ -12,6 +12,7 @@ from ..extraction.schema import CandidateProfile
 from ..ingest.extract import ExtractionError
 from ..ingest.sandbox import extract_isolated
 from ..jobs import description, match, rescore, store
+from ..jobs.ai_templates import AI_JOBS
 from ..jobs.draft import PROMPT_NAME, PROMPT_VERSION, draft_profile
 from ..jobs.profile import JobProfile, proxy_warnings
 from ..jobs.samples import SAMPLE_JOBS
@@ -53,8 +54,13 @@ def create_job(body: CreateBody, state: EngineState = Depends(engine)) -> dict[s
 
 
 @router.post("/jobs/samples")
-def load_samples(state: EngineState = Depends(engine)) -> dict[str, Any]:
-    """Add the five fictional sample jobs (skipping any already loaded)."""
+def load_samples(
+    set: Literal["sample", "ai"] = "sample", state: EngineState = Depends(engine)
+) -> dict[str, Any]:
+    """Add a built-in set of jobs, skipping any already loaded.
+
+    ``sample`` is the five fictional sample jobs; ``ai`` is the AI and data templates.
+    """
     state.require_unlocked()
     have = {
         r["title"]
@@ -62,9 +68,10 @@ def load_samples(state: EngineState = Depends(engine)) -> dict[str, Any]:
             "SELECT title FROM job_profiles WHERE origin = 'sample' AND deleted_at IS NULL"
         )
     }
-    created = [
-        store.create_job(state.db, p, "sample")["id"] for p in SAMPLE_JOBS if p.title not in have
-    ]
+    jobs = AI_JOBS if set == "ai" else SAMPLE_JOBS
+    created = [store.create_job(state.db, p, "sample")["id"] for p in jobs if p.title not in have]
+    if created:
+        audit.record(state.db, "job.samples_loaded", details={"set": set, "created": len(created)})
     return {"created": created}
 
 

@@ -229,6 +229,7 @@ export class EngineClient {
   deleteJob = (id: string) => this.request<unknown>('DELETE', `/jobs/${id}`)
   jobVersions = (id: string) => this.request<{ items: JobVersion[] }>('GET', `/jobs/${id}/versions`)
   loadSampleJobs = () => this.request<{ created: string[] }>('POST', '/jobs/samples')
+  loadAiJobTemplates = () => this.request<{ created: string[] }>('POST', '/jobs/samples?set=ai')
   jobWarnings = (profile: JobProfile) =>
     this.request<{ warnings: ProxyWarning[] }>('POST', '/jobs/warnings', { profile })
   draftJob = (text: string, mode: 'text' | 'title', language?: 'ar' | 'en' | 'fr') =>

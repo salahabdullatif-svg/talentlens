@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.9.1 — AI and data job templates
+
+### Added
+- **Jobs → Add 14 AI & data jobs:** ready-made, editable jobs for AI application development
+  and related fields: AI application developer, AI engineer, generative AI / LLM engineer
+  (RAG and agents), machine-learning engineer, MLOps engineer, data scientist, NLP engineer
+  (Arabic and English), computer-vision engineer, data engineer (AI platforms), data analyst,
+  AI research scientist, AI product manager, AI solutions architect, responsible-AI and
+  governance specialist. Weights sum to 100, every must-have is checked in code, and none
+  triggers a proxy-bias warning. Loading twice adds nothing. API: `POST /jobs/samples?set=ai`.
+  The five sample jobs, the demo and the evaluation are unchanged.
+- **Taxonomy:** 23 skills (LLMs, generative AI, prompt engineering, RAG, AI agents, LLM
+  frameworks, vector databases, fine-tuning, model evaluation, computer vision, speech,
+  reinforcement learning, MLOps, GPU computing, data visualization, experimentation, ML
+  research, responsible AI, data labelling, recommender systems, time series, Arabic NLP,
+  mathematics for ML) and 10 roles (AI engineer, LLM engineer, MLOps engineer, NLP engineer,
+  computer-vision engineer, AI research scientist, AI product manager, AI solutions architect,
+  AI governance specialist, analytics engineer), in English, Arabic and French. "AI engineer"
+  now maps to its own role rather than to machine-learning engineer. The search index and
+  classification rebuild once on first start.
+- **User guides:** how to keep AI costs low.
+
 ## M8 — Users, roles and sync (0.9.0, optional)
 
 ### Added

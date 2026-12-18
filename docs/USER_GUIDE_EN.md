@@ -34,6 +34,18 @@ TalentLens uses Claude for reading CVs, deep evaluation, comparisons and the ass
 4. **Local-only mode** (Settings → Privacy) turns all cloud AI off. Search, filters, the
    pipeline and code-based ranking still work.
 
+**Keeping AI costs low.** The app costs nothing to run without AI (local-only mode). With AI,
+you pay Anthropic per use; to keep that small:
+
+- Put `claude-haiku-5-5`, the lowest-cost model, in both **Fast model** and **Deep model**.
+  `claude-sonnet-5-5` is a middle option for the deep model. The default deep model,
+  `claude-opus-5-5`, gives the best evaluations and costs the most.
+- Set **Effort** to `low` for both.
+- Set a small **Monthly spending cap (USD)**, for example 5. AI calls stop when it is reached;
+  everything else keeps working.
+- Results are cached, so the same CV or comparison is not paid for twice.
+- Run deep evaluation only on the top candidates of a match.
+
 Before any text goes to the AI, names, e-mails, phone numbers, addresses, ID numbers, photos
 and protected attributes (age, gender, religion, nationality, marital status…) are removed.
 
@@ -63,6 +75,11 @@ and protected attributes (age, gender, religion, nationality, marital status…)
 
 1. **Jobs → New job**: write the job, paste a description, upload a file, or start from a
    sample. Each criterion has a weight; must-haves are checked in code.
+   **Add 14 AI & data jobs** adds ready-made jobs: AI application developer, AI engineer,
+   generative AI / LLM engineer, machine-learning engineer, MLOps engineer, data scientist,
+   NLP engineer (Arabic and English), computer-vision engineer, data engineer, data analyst,
+   AI research scientist, AI product manager, AI solutions architect and responsible-AI
+   specialist. Edit them like any other job; pressing the button again adds nothing twice.
 2. TalentLens warns about criteria that can act as proxies for protected attributes
    (for example age limits or "native speaker").
 3. **Match** ranks candidates in three stages: filters and search (instant), a code score,

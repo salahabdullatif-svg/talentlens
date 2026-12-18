@@ -81,3 +81,14 @@ test('the admin starts syncing to a shared folder', async ({ page }) => {
   await expect(on.getByText(/\d+ sent, \d+ received/)).toBeVisible()
   await expect(page.getByTestId('sync-last-ok')).not.toHaveText('—')
 })
+
+test('the admin adds the built-in AI and data jobs', async ({ page }) => {
+  await page.goto('/#/jobs') // still signed in as the admin from the previous test
+  await page.getByTestId('load-ai-jobs').click()
+  await expect(page.getByRole('status').filter({ hasText: '14 jobs added.' })).toBeVisible()
+  const list = page.getByRole('list', { name: 'Jobs' })
+  await expect(list.getByRole('link', { name: /^AI Application Developer/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /^Data Scientist/ })).toBeVisible()
+  await page.getByTestId('load-ai-jobs').click()
+  await expect(page.getByRole('status').filter({ hasText: '0 jobs added.' })).toBeVisible()
+})

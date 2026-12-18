@@ -1,6 +1,6 @@
 {
  "name": "Roles",
- "version": 1,
+ "version": 2,
  "note": "Specific job roles with Arabic/English/French synonyms, each mapped to an ISCO-08 unit group. TalentLens's own list; titles that match no role still map to an ISCO unit through isco08.json.",
  "roles": [
   {
@@ -167,10 +167,157 @@
    "fr": "Ingénieur machine learning",
    "aliases": [
     "machine learning engineer",
-    "ml engineer",
+    "ml engineer"
+   ]
+  },
+  {
+   "id": "ai_engineer",
+   "isco": "2512",
+   "en": "AI engineer",
+   "ar": "مهندس ذكاء اصطناعي",
+   "fr": "Ingénieur IA",
+   "aliases": [
     "ai engineer",
-    "مهندس ذكاء اصطناعي",
-    "ingénieur ia"
+    "applied ai engineer",
+    "ai developer",
+    "ai application developer",
+    "ai software engineer",
+    "مطور تطبيقات ذكاء اصطناعي",
+    "مطور ذكاء اصطناعي",
+    "ingénieur ia",
+    "développeur ia"
+   ]
+  },
+  {
+   "id": "llm_engineer",
+   "isco": "2512",
+   "en": "LLM / generative AI engineer",
+   "ar": "مهندس نماذج لغوية وذكاء توليدي",
+   "fr": "Ingénieur LLM / IA générative",
+   "aliases": [
+    "llm engineer",
+    "generative ai engineer",
+    "genai engineer",
+    "prompt engineer",
+    "conversational ai engineer",
+    "مهندس ذكاء اصطناعي توليدي",
+    "مهندس أوامر",
+    "ingénieur ia générative"
+   ]
+  },
+  {
+   "id": "mlops_engineer",
+   "isco": "2512",
+   "en": "MLOps engineer",
+   "ar": "مهندس عمليات تعلم الآلة",
+   "fr": "Ingénieur MLOps",
+   "aliases": [
+    "mlops engineer",
+    "ml platform engineer",
+    "machine learning platform engineer",
+    "llmops engineer",
+    "مهندس mlops"
+   ]
+  },
+  {
+   "id": "nlp_engineer",
+   "isco": "2512",
+   "en": "NLP engineer",
+   "ar": "مهندس معالجة لغات طبيعية",
+   "fr": "Ingénieur NLP",
+   "aliases": [
+    "nlp engineer",
+    "nlp scientist",
+    "computational linguist",
+    "مهندس معالجة اللغة",
+    "ingénieur tal"
+   ]
+  },
+  {
+   "id": "computer_vision_engineer",
+   "isco": "2512",
+   "en": "Computer vision engineer",
+   "ar": "مهندس رؤية حاسوبية",
+   "fr": "Ingénieur vision par ordinateur",
+   "aliases": [
+    "computer vision engineer",
+    "cv engineer",
+    "vision engineer",
+    "image processing engineer",
+    "مهندس رؤية حاسوبية"
+   ]
+  },
+  {
+   "id": "ai_research_scientist",
+   "isco": "2120",
+   "en": "AI research scientist",
+   "ar": "باحث في الذكاء الاصطناعي",
+   "fr": "Chercheur en IA",
+   "aliases": [
+    "ai research scientist",
+    "research scientist",
+    "machine learning researcher",
+    "ai researcher",
+    "applied scientist",
+    "باحث ذكاء اصطناعي",
+    "chercheur en apprentissage automatique"
+   ]
+  },
+  {
+   "id": "ai_product_manager",
+   "isco": "1330",
+   "en": "AI product manager",
+   "ar": "مدير منتجات الذكاء الاصطناعي",
+   "fr": "Product manager IA",
+   "aliases": [
+    "ai product manager",
+    "ml product manager",
+    "technical product manager ai",
+    "product owner ai",
+    "مدير منتج ذكاء اصطناعي",
+    "chef de produit ia"
+   ]
+  },
+  {
+   "id": "ai_solutions_architect",
+   "isco": "2511",
+   "en": "AI solutions architect",
+   "ar": "مهندس حلول الذكاء الاصطناعي",
+   "fr": "Architecte de solutions IA",
+   "aliases": [
+    "ai solutions architect",
+    "ai architect",
+    "ml architect",
+    "machine learning architect",
+    "معماري حلول ذكاء اصطناعي",
+    "architecte ia"
+   ]
+  },
+  {
+   "id": "ai_governance_specialist",
+   "isco": "2422",
+   "en": "AI governance specialist",
+   "ar": "أخصائي حوكمة الذكاء الاصطناعي",
+   "fr": "Spécialiste de la gouvernance de l'IA",
+   "aliases": [
+    "ai governance specialist",
+    "responsible ai lead",
+    "ai ethics specialist",
+    "ai risk manager",
+    "ai policy analyst",
+    "أخصائي أخلاقيات الذكاء الاصطناعي",
+    "responsable ia de confiance"
+   ]
+  },
+  {
+   "id": "analytics_engineer",
+   "isco": "2511",
+   "en": "Analytics engineer",
+   "ar": "مهندس تحليلات",
+   "fr": "Analytics engineer",
+   "aliases": [
+    "analytics engineer",
+    "مهندس تحليلات البيانات"
    ]
   },
   {

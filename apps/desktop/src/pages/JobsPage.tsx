@@ -46,6 +46,11 @@ export function JobsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['jobs'] }),
   })
 
+  const aiJobs = useMutation({
+    mutationFn: engine.loadAiJobTemplates,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['jobs'] }),
+  })
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (mode === 'blank') {
@@ -70,12 +75,29 @@ export function JobsPage() {
           <CardHeader
             title={t('jobs.list')}
             action={
-              <Button variant="secondary" onClick={() => samples.mutate()} disabled={samples.isPending}>
-                {t('jobs.loadSamples')}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => aiJobs.mutate()}
+                  disabled={aiJobs.isPending}
+                  title={t('jobs.loadAiTemplatesHint')}
+                  data-testid="load-ai-jobs"
+                >
+                  {t('jobs.loadAiTemplates')}
+                </Button>
+                <Button variant="secondary" onClick={() => samples.mutate()} disabled={samples.isPending}>
+                  {t('jobs.loadSamples')}
+                </Button>
+              </div>
             }
           />
           {samples.isError && <Alert>{describe(samples.error)}</Alert>}
+          {aiJobs.isError && <Alert>{describe(aiJobs.error)}</Alert>}
+          {aiJobs.isSuccess && (
+            <p className="mb-2 text-sm text-muted" role="status">
+              {t('jobs.templatesAdded', { n: aiJobs.data.created.length })}
+            </p>
+          )}
           {jobs.isError && <Alert>{describe(jobs.error)}</Alert>}
           {jobs.data && jobs.data.items.length === 0 && (
             <div className="flex flex-col items-center py-12 text-center text-sm text-muted">
