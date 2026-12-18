@@ -7,6 +7,7 @@ Arabic and English, local-first, encrypted, with human decisions and evidence be
 - Roadmap and acceptance criteria: [`docs/ROADMAP.md`](docs/ROADMAP.md)
 - Decisions (ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Changes per milestone: [`CHANGELOG.md`](CHANGELOG.md)
+- User guide: [English](docs/USER_GUIDE_EN.md) · [العربية](docs/USER_GUIDE_AR.md); administrators: [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md)
 
 ## Layout
 
@@ -91,13 +92,20 @@ Optional tools, detected at start-up and shown on the dashboard:
 - **Settings → Privacy:** blind review (hides names, contact details, page images, graduation dates and optionally universities), retention period and action (anonymize or delete), automatic retention, and the auto-lock delay.
 - Compliance notes for GDPR, Lebanon Law 81/2018, Saudi PDPL, UAE PDPL and the EU AI Act: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) (not legal advice).
 
+## Backups, demo and updates (M7)
+
+- **Settings → Backups:** daily encrypted backups (on by default, keep 7, folder of your choice), "Back up now", and restore with a check of the file and password first; the previous data is kept in `pre-restore-<time>/`. The lock screen also offers "Restore from a backup" (new computer) and "Try the demo".
+- **Demo Mode:** 300 synthetic candidates, five sample jobs and a pipeline in a throwaway database, deleted when you leave it.
+- **Settings → Updates:** signed updates through the Tauri updater in release builds that carry an update key (see the admin guide for setting it up).
+- **Dashboard → Needs attention:** retention deadlines, backups, failed files and the AI budget.
+
 ## Evaluation
 
 ```bash
 make eval
 ```
 
-Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it), and since M3 the matching evaluation: nDCG@10 of the code ranking for the five sample jobs, fairness pairs and latency on 20,000 profiles (`--match-n 0` skips it), and since M4 the heatmap against the ground truth, insight latency, the tie-breaker's position-bias guard and export checks (`--decide-n 0` skips it), and since M5 the assistant's scope and refusals on gold questions, the decision-log and email-approval guards against a local SMTP sink, and pipeline latency (`--workflow-n 0` skips it), and since M6 the paired-CV fairness test, prompt-injection detection on a development and a held-out corpus, erasure and anonymization completeness, audit-chain tampering and the fairness monitor (`--privacy-n 0` skips it). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1, the AI re-ranking and score stability over three runs.
+Generates the synthetic 60-CV corpus (`engine/evaluation/corpus/`, not committed) and writes `reports/eval_<date>.md`: text accuracy, language, injection detection, identifier leaks, evidence location, dates and duplicates; since M2 it also runs the 20 gold search queries and the 50,000-profile latency benchmark (`--search-n 0` skips it), and since M3 the matching evaluation: nDCG@10 of the code ranking for the five sample jobs, fairness pairs and latency on 20,000 profiles (`--match-n 0` skips it), and since M4 the heatmap against the ground truth, insight latency, the tie-breaker's position-bias guard and export checks (`--decide-n 0` skips it), and since M5 the assistant's scope and refusals on gold questions, the decision-log and email-approval guards against a local SMTP sink, and pipeline latency (`--workflow-n 0` skips it), and since M6 the paired-CV fairness test, prompt-injection detection on a development and a held-out corpus, erasure and anonymization completeness, audit-chain tampering and the fairness monitor (`--privacy-n 0` skips it), and since M7 the Section 9 performance checks: engine cold start and memory, local import work for a two-page PDF and deep-ranking orchestration for 100 candidates (`--no-perf` skips it; `--sidecar PATH` measures a packaged engine). With `ANTHROPIC_API_KEY` set, `make eval-ai` also reports extraction F1, the AI re-ranking and score stability over three runs.
 
 ## Tests
 
@@ -123,4 +131,4 @@ engine/.venv/bin/python scripts/build_sidecar.py
 cd apps/desktop && npx tauri build
 ```
 
-Windows (NSIS/MSI) and macOS (DMG) installers are built by GitHub Actions (`.github/workflows/ci.yml`) and attached to each run as artifacts. Builds are unsigned until signing certificates are provided (ADR-011).
+Windows (NSIS/MSI) and macOS (DMG) installers are built by GitHub Actions (`.github/workflows/ci.yml`) and attached to each run as artifacts; the package job also measures the packaged engine's start-up and memory. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the installers and drafts a GitHub release, with signed update bundles and `latest.json` when the update key is configured (ADR-051, [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md)). Installers are not code-signed until signing certificates are provided (ADR-011).

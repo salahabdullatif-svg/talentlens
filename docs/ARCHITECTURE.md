@@ -61,7 +61,7 @@ flowchart LR
 | Component | Responsibility | Notes |
 |---|---|---|
 | **UI (apps/desktop/src)** | All screens; RTL/LTR via `dir` + logical CSS properties; i18n (ar/en); command palette; evidence viewer | Never computes scores; never holds the DB key |
-| **Rust core (apps/desktop/src-tauri)** | Starts/stops sidecar, generates per-session 256-bit token, hands `{url, token}` to the UI, updater (M7), native dialogs | Handshake over stdin, never argv/env; engine exits when stdin closes (ADR-009, ADR-016) |
+| **Rust core (apps/desktop/src-tauri)** | Starts/stops sidecar, generates per-session 256-bit token, hands `{url, token}` to the UI; signed updates through the Tauri updater when the build carries an update key (ADR-051) | Handshake over stdin, never argv/env; engine exits when stdin closes (ADR-009, ADR-016) |
 | **Vault & secrets** | Argon2id(master password) → SQLCipher raw key; OS keychain (via `keyring`) for the API key and the optional remembered DB key | Wrong password = SQLCipher cannot read page 1 |
 | **Engine API** | FastAPI routers per module; SSE for progress streams; token + role check middleware | Binds `127.0.0.1`, random free port, reported to Rust on stdout handshake |
 | **Job queue** | `jobs` table, states `pending/running/blocked/done/failed/cancelled`, back-off 30 s × 2ⁿ (4 attempts), two phases (local text stored, then AI), blocked jobs resume when settings change (ADR-021) | Survives restart; 2 worker threads; parsing in a spawned sandbox process |
@@ -75,6 +75,8 @@ flowchart LR
 | **Workflow** | Kanban pipeline per job, decision log (reason required, append-only), notes, reminders, timeline, talent re-discovery in SQL; interview kit (deep tier, protected topics removed in code) and scorecards; email drafts filled locally, sent over SMTP only with explicit approval | No automatic stage change, rejection or email |
 | **Privacy and fairness** | Consent and source per candidate; voluntary self-identification (own table, read only here); retention with anonymization or deletion, daily; complete erasure and personal-data export; hash-chained audit log with verification; fairness monitor (four-fifths rule) with snapshots; blind review masking | No inferred protected attributes; a fairness warning never changes a score or a decision |
 | **Talent assistant** | Retrieval in code (jobs, match results with verified quotes, coverage and pool statistics, search); local refusals beyond the data and on protected attributes; de-identified records to the deep tier; citations checked against the records | Local-only mode returns the records without an answer |
+| **Backups** | Daily and on-demand `.tlbackup` archives (`VACUUM INTO` copy that stays encrypted, vault salt, manifest with SHA-256); verify; staged restore that keeps the previous data aside (ADR-050) | Never decrypts; restore proves the password before touching files |
+| **Demo Mode** | Throwaway synthetic workspace with a random in-memory key, opened from the lock screen and deleted on lock (ADR-053) | Backups, restore and e-mail refused inside it |
 | **Reports** | Decision memo, job description, shortlist exports (WeasyPrint PDF with Arabic shaping, openpyxl, python-docx) | Every export audited |
 
 ## 4. Data flow — one CV
@@ -151,6 +153,7 @@ Key tables beyond the diagram: `job_profiles` and immutable `job_versions` (prof
 - DB key: Argon2id(master password, salt; 64 MiB, t=3, p=4) → 256-bit raw SQLCipher key. Only the salt and KDF parameters are on disk (`vault.json`). "Remember on this device" stores the derived key in the OS keychain; "Lock and forget" removes it. The UI locks the vault after 15 minutes without input (configurable); after five wrong passwords each attempt waits twice as long (ADR-049).
 - Parsing: per-file subprocess with timeout (60 s), size cap (25 MB), page cap (40), `defusedxml`, no macros, no external entities.
 - Prompt injection: CV text always passed inside a delimited data block with an explicit system rule; hidden text removed before any model sees it; the detector runs on normalized text (homoglyphs, invisible characters, spacing, leetspeak, full-width, tag characters, Base64; ADR-048) and flags the CV for a person; scoring outputs validated by schema and range; a flagged CV is shown with a banner, never silently scored.
+- Backups: encrypted with the database key (never decrypted to write them); restore checks archive, checksum and password first and counts wrong passwords toward the back-off (ADR-050).
 - Audit: hash-chained, append-only log of views, exports, decisions and AI calls (ADR-044). Compliance mapping in `docs/COMPLIANCE.md`.
 - Logs: structured, PII-redacted; no secrets.
 

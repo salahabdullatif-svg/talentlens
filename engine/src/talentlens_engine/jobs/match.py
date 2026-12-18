@@ -38,7 +38,7 @@ PROMPT_NAME = "criterion_scoring"
 PROMPT_VERSION = 1
 DEFAULT_TOP_N = 100
 MAX_TOP_N = 300
-WORKERS = 6
+WORKERS = 10  # stage-3 calls in flight; ~10 waves for 100 candidates (M7 perf, ADR-052)
 MAX_TOKENS = 6000
 
 _CANDIDATE_WORD = {"ar": "المرشح", "en": "the candidate", "fr": "le candidat"}

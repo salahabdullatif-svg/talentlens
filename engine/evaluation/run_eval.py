@@ -88,6 +88,8 @@ def run(
     decide_n: int = 20_000,
     workflow_n: int = 5_000,
     privacy_n: int = 2_000,
+    perf: bool = True,
+    sidecar: str | None = None,
 ) -> Path:
     golds = corpus.build()
     tess = find_tesseract()
@@ -177,6 +179,10 @@ def run(
         from . import privacy_eval
 
         report += "\n" + "\n".join(privacy_eval.report_section(privacy_eval.run(n=privacy_n)))
+    if perf:
+        from . import perf_eval
+
+        report += "\n" + "\n".join(perf_eval.report_section(perf_eval.run(sidecar=sidecar)))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"eval_{date.today().isoformat()}.md"
     path.write_text(report, encoding="utf-8")
@@ -473,6 +479,8 @@ if __name__ == "__main__":
     ap.add_argument(
         "--privacy-n", type=int, default=2_000, help="profiles for the M6 checks; 0 skips"
     )
+    ap.add_argument("--no-perf", action="store_true", help="skip the M7 performance checks")
+    ap.add_argument("--sidecar", default=None, help="measure this packaged engine binary")
     args = ap.parse_args()
     path = run(
         with_ai=args.with_ai,
@@ -481,6 +489,8 @@ if __name__ == "__main__":
         decide_n=args.decide_n,
         workflow_n=args.workflow_n,
         privacy_n=args.privacy_n,
+        perf=not args.no_perf,
+        sidecar=args.sidecar,
     )
     print(f"report: {path}")
     sys.exit(0)

@@ -1386,3 +1386,13 @@ export interface BackupVerify {
   app_version: string
   integrity: string
 }
+
+export interface DashboardAlert {
+  kind: 'retention_due' | 'retention_soon' | 'backup_off' | 'backup_stale' | 'documents_failed' | 'ai_budget'
+  severity: 'info' | 'warn' | 'danger'
+  link: string
+  count?: number
+  days?: number
+  percent?: number
+  since?: string | null
+}

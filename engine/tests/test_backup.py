@@ -144,3 +144,29 @@ def test_backup_from_a_newer_schema_is_refused(client, unlocked, tmp_path):
             dst.writestr(n, data)
     r = client.post("/backups/restore", json={"path": str(newer), "password": PASSWORD})
     assert r.status_code == 422 and "newer" in r.json()["error"]["message"]
+
+
+def test_dashboard_alerts_cover_backups_and_retention(client, corpus):
+    from datetime import UTC, datetime, timedelta
+
+    from talentlens_engine.api import routes_alerts
+
+    state, _ = corpus
+    kinds = {a["kind"]: a for a in client.get("/alerts").json()["items"]}
+    assert kinds["backup_stale"]["since"] is None  # no backup yet
+    client.post("/backups")
+    kinds = {a["kind"] for a in client.get("/alerts").json()["items"]}
+    assert "backup_stale" not in kinds
+    later = datetime.now(UTC) + timedelta(days=3)
+    assert "backup_stale" in {a["kind"] for a in routes_alerts.collect(state, later)}
+    _set(client, backup_auto=False)
+    assert "backup_off" in {a["kind"] for a in client.get("/alerts").json()["items"]}
+    # synthetic profiles were created now: nothing due; within a short policy, due soon / now
+    _set(client, retention_months=1, retention_auto=False)
+    far = datetime.now(UTC) + timedelta(days=40)
+    got = {a["kind"]: a for a in routes_alerts.collect(state, far)}
+    assert got["retention_due"]["count"] > 0 and got["retention_due"]["severity"] == "warn"
+    soon = {
+        a["kind"]: a for a in routes_alerts.collect(state, datetime.now(UTC) + timedelta(days=5))
+    }
+    assert soon["retention_soon"]["count"] > 0 and "retention_due" not in soon

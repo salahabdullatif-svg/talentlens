@@ -23,7 +23,6 @@ from .errors import (
 )
 from .extraction.extractor import PROMPT_NAME, PROMPT_VERSION, Extractor
 from .library.queue import ProcessingQueue
-from .llm.anthropic_provider import AnthropicProvider
 from .llm.provider import LLMProvider
 from .llm.service import LLMService
 from .privacy.maintenance import Maintenance
@@ -246,6 +245,7 @@ class EngineState:
         self.embedding = EmbeddingWorker(self.db, self.models.embedder, vectors=self.vectors)
         if self.autostart_workers:
             threading.Thread(target=self._prepare_search, name="search-index", daemon=True).start()
+            threading.Thread(target=_warm_ai_sdk, name="warm-sdk", daemon=True).start()
         else:
             rebuild_if_stale(self.db)
         self.queue = ProcessingQueue(
@@ -326,7 +326,19 @@ class EngineState:
         key = self.secrets.get(sk.ANTHROPIC_API_KEY)
         if not key:
             raise LLMNotConfigured("Add an Anthropic API key in Settings.")
+        # Imported on first use: the SDK is ~1 s of the engine's start-up (M7 perf, ADR-052).
+        from .llm.anthropic_provider import AnthropicProvider
+
         return AnthropicProvider(key, refusal_fallback=self.settings().llm.refusal_fallback)
 
     def llm(self) -> LLMService:
         return LLMService(self.db, self.settings, lambda: self.provider_factory())
+
+
+def _warm_ai_sdk() -> None:
+    """Load the AI SDK in the background after unlock so start-up stays fast and the first
+    AI call does not pay the import."""
+    try:
+        from .llm import anthropic_provider  # noqa: F401
+    except Exception:
+        pass

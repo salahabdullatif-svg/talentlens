@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlarmClock, CheckCircle2, Circle, CloudOff, KanbanSquare } from 'lucide-react'
+import { AlarmClock, BellRing, CheckCircle2, Circle, CloudOff, KanbanSquare } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QueueCard } from '../components/ImportPanel'
@@ -76,6 +76,7 @@ export function Dashboard() {
             </dl>
           )}
         </Card>
+        <AlertsCard />
         <QueueCard />
         <PipelineHealthCard />
         <RemindersCard />
@@ -103,6 +104,34 @@ function Stat({ label, value }: { label: string; value: string }) {
         {value}
       </dd>
     </div>
+  )
+}
+
+function AlertsCard() {
+  const { t } = useI18n()
+  const engine = useEngine()
+  const alerts = useQuery({ queryKey: ['alerts'], queryFn: engine.alerts, refetchInterval: 60_000 })
+  const items = alerts.data?.items ?? []
+  const tone = { info: 'text-muted', warn: 'text-warn', danger: 'text-danger' } as const
+  return (
+    <Card className="lg:col-span-3">
+      <CardHeader title={t('alerts.title')} />
+      {items.length === 0 ? (
+        <p className="text-sm text-muted">{t('alerts.none')}</p>
+      ) : (
+        <ul className="space-y-2" data-testid="alerts">
+          {items.map((a) => (
+            <li key={a.kind} className="flex items-center gap-3 text-sm">
+              <BellRing className={`size-4 shrink-0 ${tone[a.severity]}`} aria-hidden />
+              <span className="flex-1">
+                {t(`alerts.${a.kind}`, { count: a.count ?? 0, days: a.days ?? 0, percent: a.percent ?? 0 })}
+              </span>
+              <Link to={a.link} className="text-accent hover:underline">{t('alerts.open')}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }
 

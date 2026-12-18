@@ -6,6 +6,7 @@ import { BackupsCard } from '../components/BackupsCard'
 import { MailCard, TemplatesCard } from '../components/MailSettings'
 import { SemanticModelCard } from '../components/SemanticModelCard'
 import { SourcesCard } from '../components/SourcesCard'
+import { UpdatesCard } from '../components/UpdatesCard'
 import { PageHeader } from '../components/Shell'
 import { Button } from '../components/ui/button'
 import { Card, CardHeader } from '../components/ui/card'
@@ -30,7 +31,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
   const location = useLocation()
   const loaded = !!settings.data
   useEffect(() => {
-    if (loaded && location.hash === '#sources') document.getElementById('sources')?.scrollIntoView()
+    if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [loaded, location.hash])
 
   const describe = (e: unknown) =>
@@ -238,6 +239,7 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
         <MailCard mail={draft.mail} onChange={(mail) => set({ mail })} dirty={dirty} />
         <TemplatesCard />
         <SourcesCard />
+        <UpdatesCard />
         <Card>
           <CardHeader title={t('settings.security')} />
           <div className="flex flex-wrap gap-2">

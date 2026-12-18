@@ -6,7 +6,7 @@
  * dev server exposes the same information at `/__engine` (never present in a build).
  */
 import type {
-  AppSettings, BackupItem, BackupList, BackupVerify, CandidateDetail, CandidateJobMatch, Job, JobDraft, JobOrigin, JobProfile, JobRow, JobStatus,
+  AppSettings, BackupItem, DashboardAlert, BackupList, BackupVerify, CandidateDetail, CandidateJobMatch, Job, JobDraft, JobOrigin, JobProfile, JobRow, JobStatus,
   JobVersion, MarketCheck, MatchItem, MatchRun, ProxyWarning, JobDescription, CardView, Filters, Interpretation, Memberships, ModelStatus, Pool,
   SavedSearch, SearchQuery, SearchResult, SearchStatus, Tag, TagColor, Taxonomy, CandidateProfile, CandidateRow, ConnectionTest, DocumentDetail,
   DocumentRow, Health, KeyStatus, QueueStats, ReviewDetail, ReviewRow, Source, SourceInput,
@@ -33,7 +33,7 @@ export class EngineApiError extends Error {
   }
 }
 
-function isTauri(): boolean {
+export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
 
@@ -326,6 +326,7 @@ export class EngineClient {
   privacy = (id: string) => this.request<CandidatePrivacy>('GET', `/candidates/${id}/privacy`)
   savePrivacy = (id: string, body: PrivacyInput) =>
     this.request<CandidatePrivacy>('PUT', `/candidates/${id}/privacy`, body)
+  alerts = () => this.request<{ items: DashboardAlert[] }>('GET', '/alerts')
   retention = () => this.request<RetentionPlan>('GET', '/privacy/retention')
   applyRetention = () => this.request<RetentionPlan>('POST', '/privacy/retention/apply')
   auditLog = (q: { action?: string; entity_id?: string; since?: string; until?: string; limit?: number; offset?: number }) => {

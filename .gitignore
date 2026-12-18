@@ -5,3 +5,4 @@ dist/
 *.log
 engine/evaluation/corpus/
 engine/evaluation/corpus.zip
+apps/desktop/src-tauri/tauri.updater.json

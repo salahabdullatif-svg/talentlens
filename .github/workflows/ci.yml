@@ -137,6 +137,19 @@ jobs:
         run: |
           pip install -e "engine[dev]"
           python scripts/build_sidecar.py
+      - name: Measure the packaged engine (start-up and memory, Section 9)
+        working-directory: engine
+        shell: bash
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob
+          from evaluation.perf_eval import startup
+          binary = glob.glob("../apps/desktop/src-tauri/binaries/talentlens-engine-*")[0]
+          runs = [startup(binary) for _ in range(3)]
+          best = min(runs, key=lambda r: r["health_s"])
+          print(f"Packaged engine: ready in {best['health_s']:.2f} s (best of 3),"
+                f" {best['locked_mb']:.0f} MB locked, {best['idle_mb']:.0f} MB unlocked and idle")
+          PY
       - name: Build desktop app (unsigned; ADR-011)
         working-directory: apps/desktop
         run: |

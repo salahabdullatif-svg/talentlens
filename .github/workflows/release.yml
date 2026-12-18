@@ -1,0 +1,78 @@
+name: Release
+
+# Push a tag like v0.8.0 to build the installers and draft a GitHub release.
+# Signed updates (ADR-051) need, in the repository settings:
+#   variable TAURI_UPDATER_PUBKEY            (public key from `npx tauri signer generate`)
+#   secret   TAURI_SIGNING_PRIVATE_KEY       (the private key)
+#   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+# Without them the installers are still built, with no update channel.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Release (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            bundles: nsis,msi
+          - name: macos-arm64
+            os: macos-latest
+            bundles: app,dmg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Build engine sidecar
+        run: |
+          pip install -e "engine[dev]"
+          python scripts/build_sidecar.py
+      - name: Updater configuration
+        id: updater
+        shell: bash
+        env:
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          UPDATE_REPO: ${{ github.repository }}
+        run: |
+          state=$(node scripts/updater-config.mjs apps/desktop/src-tauri/tauri.updater.json)
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          if [ "$state" = enabled ]; then
+            echo "args=--config src-tauri/tauri.updater.json" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Updater: $state"
+      - working-directory: apps/desktop
+        run: npm ci
+      - name: Build and draft the release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: TalentLens ${{ github.ref_name }}
+          releaseBody: See CHANGELOG.md. Installers are not code-signed yet (ADR-011); updates are signed with the TalentLens update key.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: ${{ steps.updater.outputs.state == 'enabled' }}
+          args: --bundles ${{ matrix.bundles }} ${{ steps.updater.outputs.args }}
