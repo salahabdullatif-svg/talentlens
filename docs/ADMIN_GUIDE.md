@@ -145,7 +145,7 @@ package job:
 
 | Target | How it is met |
 |---|---|
-| Cold start < 3 s | Window appears at once; the engine answers in about 2.1 s (packaged, Linux) and 1.4 s from source. The AI SDK loads after unlock (ADR-052) |
+| Cold start < 3 s | Window appears at once. Packaged engine ready in 1.4 s on macOS and about 2.1 s on Linux; **3.5 s on the Windows CI runner (target not met yet)** because the one-file engine unpacks itself at every start and antivirus scans it. Adding an antivirus exclusion for the install folder helps; a one-folder engine is planned (ADR-052) |
 | Idle RAM < 400 MB (model excluded) | Engine about 90 MB locked, 145 MB unlocked and idle; the WebView adds 100–200 MB depending on the OS |
 | Two-page PDF < 15 s online | Local work about 20 ms; the rest is one fast-model call |
 | Search 50k < 500 ms | Measured in the M2 section of the report |
