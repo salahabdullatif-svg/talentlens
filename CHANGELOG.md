@@ -1,5 +1,70 @@
 # Changelog
 
+## M8 — Users, roles and sync (0.9.0, optional)
+
+### Added
+- **User accounts and roles (Settings → Users and roles):** an Admin turns on accounts once. Each person then signs in with a user name and password, with one of four roles:
+  - **Admin:** everything.
+  - **HR Manager:** adds the privacy centre, audit log, fairness, deletions, templates and job assignments.
+  - **Recruiter:** day-to-day recruiting work.
+  - **Hiring Manager:** view only, and only the jobs assigned to them.
+- **How accounts work:**
+  - Each user's password unlocks their own key slot in `vault.json`. The database key is unchanged.
+  - The engine checks the role on every request with a single rule table. Hiring managers' reads are checked against their assigned jobs.
+  - At least one active Admin is always kept.
+  - Deactivating a user deletes their key slot.
+  - "Remember on this device" is not offered once accounts are on.
+  - The audit log records the user name.
+  - Backups and restore accept a user name.
+- **UI for accounts:**
+  - Navigation shows only what each role can use.
+  - Hiring managers get a view-only banner, and the job list is their home page.
+  - Settings has a *My account* card (change password) and the Users card. Non-admins get a short settings page.
+  - On a job's profile, HR Managers and Admins choose which hiring managers can view it.
+- **Sync between computers (Settings → Sync between computers):** a shared folder holds:
+  - encrypted change files (AES-GCM, key derived from the database key, bound to computer and sequence number);
+  - daily encrypted snapshots;
+  - a copy of the key slots.
+- **How sync works:**
+  - SQL triggers record changes on 36 shared tables.
+  - Merging is per column, using a hybrid logical clock: the later edit wins, and a delete wins over older edits.
+  - Tags, applications and version rows get deterministic ids, so two computers creating the same thing agree.
+  - Each computer keeps its own audit chain.
+  - Sync runs every minute and on *Sync now*.
+  - A new computer joins from the first screen (*Join a workspace from a sync folder*).
+- **Docs:** ADR-055 (accounts) and ADR-056 (sync); admin guide sections 10–11; user guides (ar/en); compliance and architecture updates.
+
+### Changed
+- Version 0.9.0 across the shell, UI and engine.
+- Migration `0008_users_sync.sql`: users, job assignments, device id, the sync tables, and an `audit_log.device` column.
+- Settings, the AI cache, sources, the job queue and the search index stay local to each computer.
+
+### Results
+Report: `reports/eval_2026-12-18-m8.md`.
+- **Sync (done-when "two machines stay consistent under concurrent edits"):** 3 computers × 600 random concurrent edits through the real API. The edits include notes, colliding tag names, the same candidate added to the same job on two computers, pipeline moves, pools, reminders, job status and erasures. About 30 % of change files arrive late.
+  - Seeds 8, 21 and 34: every shared table identical row by row after convergence.
+  - The late joiner matches too.
+  - 0 orphans, 0 duplicate keys, all 4 audit chains verify.
+  - A sync round takes 10 ms (median); joining takes 0.14 s.
+  - During development, 40 further seeds passed.
+  - Real network shares and cloud folders were not tested.
+- **Earlier sections unchanged:**
+  - Files: 60/60 read, OCR 0 failures, 0 leaks of any kind.
+  - Matching: nDCG@10 0.991.
+  - Paired-CV test: 60/60 identical.
+  - Injection detection: held-out 181/182, development 270/270, 0 false flags.
+  - Performance: engine ready in 0.48 s; 84/139 MB.
+
+### Tests
+- **Engine:** 219 pytest tests (11 new):
+  - accounts: key slots, sign-in by user name, last Admin, hiring-manager scope on every read route, refusals of writes;
+  - sync: join, changes both ways, column merge, delete versus re-insert, tag name collisions, random concurrent edits with late delivery.
+- **UI:** 31 Vitest tests and 34 Playwright tests. The new `m8.spec.ts` covers:
+  - turning on accounts;
+  - adding a hiring manager and assigning a job;
+  - what the hiring manager sees;
+  - starting sync.
+
 ## M7 — Ship (0.8.0)
 
 ### Added
