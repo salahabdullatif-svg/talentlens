@@ -127,6 +127,8 @@ cd apps/desktop/src-tauri && cargo test
 engine/.venv/bin/python scripts/build_sidecar.py
 ```
 
+On Windows this builds a one-folder engine (`binaries/talentlens-engine-<triple>.exe` plus `binaries/_internal/`, bundled as a resource by `tauri.windows.conf.json`); elsewhere a one-file engine. `--onefile` / `--onedir` override the default (ADR-054).
+
 ```bash
 cd apps/desktop && npx tauri build
 ```

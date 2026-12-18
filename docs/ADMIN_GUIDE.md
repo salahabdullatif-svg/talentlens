@@ -145,7 +145,7 @@ package job:
 
 | Target | How it is met |
 |---|---|
-| Cold start < 3 s | Window appears at once. Packaged engine ready in 1.4 s on macOS and about 2.1 s on Linux; **3.5 s on the Windows CI runner (target not met yet)** because the one-file engine unpacks itself at every start and antivirus scans it. Adding an antivirus exclusion for the install folder helps; a one-folder engine is planned (ADR-052) |
+| Cold start < 3 s | Window appears at once. Engine ready in 0.76 s on Windows once installed (one-folder engine, ADR-054; 3.5 s with the old one-file engine), 1.4–1.9 s on macOS and about 2.1 s on Linux (one-file), measured by CI |
 | Idle RAM < 400 MB (model excluded) | Engine about 90 MB locked, 145 MB unlocked and idle; the WebView adds 100–200 MB depending on the OS |
 | Two-page PDF < 15 s online | Local work about 20 ms; the rest is one fast-model call |
 | Search 50k < 500 ms | Measured in the M2 section of the report |
@@ -155,7 +155,7 @@ package job:
 
 | Symptom | Check |
 |---|---|
-| "Cannot reach the local engine" | Security software blocking `talentlens-engine` or loopback connections; antivirus quarantine of the one-file engine |
+| "Cannot reach the local engine" | Security software blocking `talentlens-engine` or loopback connections; antivirus quarantine of `talentlens-engine` or of its `_internal` folder (Windows) |
 | Slow first start on Windows | Antivirus scanning the engine on first launch; add an exclusion for the install folder |
 | AI calls fail | Settings → AI → Test connection; firewall access to `api.anthropic.com`; monthly cap |
 | Scans have no text | Tesseract installed with Arabic data; the dashboard's Database card shows whether OCR was found |
