@@ -259,7 +259,7 @@ def test_self_identification_is_isolated_from_scoring_and_from_the_log(client, c
                       json={"consent_status": "given", "hold_until": "soon"}).status_code == 422  # fmt: skip
     # Only the fairness monitor, the privacy routes and erasure/export read the table.
     readers = sorted(
-        str(p.relative_to(SRC))
+        p.relative_to(SRC).as_posix()
         for p in SRC.rglob("*.py")
         if "candidate_self_id" in p.read_text(encoding="utf-8")
     )
