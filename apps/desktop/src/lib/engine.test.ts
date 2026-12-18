@@ -18,7 +18,7 @@ describe('EngineClient', () => {
     const [url, init] = fn.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('http://127.0.0.1:9/vault/unlock')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok')
-    expect(JSON.parse(init.body as string)).toEqual({ password: 'pw', remember: true })
+    expect(JSON.parse(init.body as string)).toEqual({ password: 'pw', remember: true, username: null })
   })
 
   it('maps engine errors to EngineApiError with the engine code', async () => {

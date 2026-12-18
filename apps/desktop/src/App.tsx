@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FlaskConical } from 'lucide-react'
+import { Eye, FlaskConical } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { CommandPalette } from './components/CommandPalette'
@@ -8,6 +8,7 @@ import { Button } from './components/ui/button'
 import { I18nProvider, useI18n } from './i18n'
 import { EngineClient, resolveConnection } from './lib/engine'
 import { EngineProvider, useEngine } from './lib/engine-context'
+import { useMe } from './lib/roles'
 import { applyTheme, storedTheme, useSystemThemeListener } from './lib/theme'
 import { NAV } from './nav'
 import { CandidateDetailPage } from './pages/CandidateDetailPage'
@@ -92,8 +93,9 @@ function VaultGate() {
     )
   }
   if (!health.data) return null
-  const { initialized, unlocked, keychain, demo } = health.data.vault
-  if (!unlocked) return <VaultScreen mode={initialized ? 'unlock' : 'setup'} keychain={keychain} onDone={refresh} />
+  const { initialized, unlocked, keychain, demo, multi_user } = health.data.vault
+  if (!unlocked)
+    return <VaultScreen mode={initialized ? 'unlock' : 'setup'} keychain={keychain} multiUser={multi_user} onDone={refresh} />
   return (
     <HashRouter>
       <Workspace
@@ -137,6 +139,7 @@ function Workspace({ demo, onLock }: { demo: boolean; onLock: (forget: boolean) 
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => engine.getSettings() })
   useIdleLock(settings.data?.auto_lock_minutes ?? 0, () => onLock(false))
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const viewer = useMe()?.role === 'hiring_manager'
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -160,8 +163,15 @@ function Workspace({ demo, onLock }: { demo: boolean; onLock: (forget: boolean) 
           <Button variant="secondary" className="ms-auto" onClick={() => onLock(false)}>{t('demo.leave')}</Button>
         </div>
       )}
+      {viewer && (
+        <div role="status" data-testid="viewer-banner"
+          className="flex items-center gap-3 border-b border-border bg-surface px-8 py-2 text-sm">
+          <Eye className="size-4 text-muted" aria-hidden />
+          <span>{t('roles.viewerBanner')}</span>
+        </div>
+      )}
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={viewer ? <JobsPage /> : <Dashboard />} />
         <Route path="/settings" element={<SettingsPage onLock={onLock} />} />
         <Route path="/candidates" element={<CandidatesPage />} />
         <Route path="/candidates/:id" element={<CandidateDetailPage />} />

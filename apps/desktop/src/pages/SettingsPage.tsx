@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, PlugZap } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { AccountCard, SyncCard, UsersCard } from '../components/AccountCards'
 import { BackupsCard } from '../components/BackupsCard'
 import { MailCard, TemplatesCard } from '../components/MailSettings'
 import { SemanticModelCard } from '../components/SemanticModelCard'
@@ -14,13 +15,62 @@ import { Alert, SelectField, TextField, Toggle } from '../components/ui/field'
 import { useI18n } from '../i18n'
 import { EngineApiError } from '../lib/engine'
 import { useEngine } from '../lib/engine-context'
-import { applyTheme } from '../lib/theme'
+import { useMe } from '../lib/roles'
+import { applyTheme, storedTheme } from '../lib/theme'
 import type { AppSettings, Effort } from '../lib/types'
 
 const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 
 export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) {
+  const me = useMe()
+  if (!me) return null
+  if (me.role !== 'admin') return <PersonalSettings onLock={onLock} />
+  return <AdminSettings onLock={onLock} />
+}
+
+/** Non-admins (M8): their own password, and language/theme for this session on this computer. */
+function PersonalSettings({ onLock }: { onLock: (forget: boolean) => void }) {
+  const { t, lang, setLang } = useI18n()
+  const [theme, setTheme] = useState<AppSettings['theme']>(storedTheme)
+  return (
+    <div className="p-8 pb-28">
+      <PageHeader title={t('settings.title')} />
+      <div className="grid max-w-4xl gap-5">
+        <AccountCard />
+        <Card>
+          <CardHeader title={t('settings.general')} description={t('account.sharedNote')} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField label={t('settings.language')} value={lang}
+              onChange={(e) => setLang(e.target.value as AppSettings['language'])}
+              options={[
+                { value: 'ar', label: 'العربية' },
+                { value: 'en', label: 'English' },
+              ]} />
+            <SelectField label={t('settings.theme')} value={theme}
+              onChange={(e) => {
+                const v = e.target.value as AppSettings['theme']
+                setTheme(v)
+                applyTheme(v)
+              }}
+              options={[
+                { value: 'system', label: t('settings.themeSystem') },
+                { value: 'light', label: t('settings.themeLight') },
+                { value: 'dark', label: t('settings.themeDark') },
+              ]} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t('settings.security')} />
+          <Button variant="secondary" onClick={() => onLock(false)}>{t('settings.lockNow')}</Button>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+function AdminSettings({ onLock }: { onLock: (forget: boolean) => void }) {
   const { t, setLang, errorText, fmtNumber } = useI18n()
+  const me = useMe()
   const engine = useEngine()
   const qc = useQueryClient()
   const settings = useQuery({ queryKey: ['settings'], queryFn: engine.getSettings })
@@ -234,6 +284,9 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
           </div>
         </Card>
 
+        <AccountCard />
+        <UsersCard />
+        <SyncCard />
         <BackupsCard draft={draft} set={set} />
         <SemanticModelCard />
         <MailCard mail={draft.mail} onChange={(mail) => set({ mail })} dirty={dirty} />
@@ -244,7 +297,9 @@ export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) 
           <CardHeader title={t('settings.security')} />
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => onLock(false)}>{t('settings.lockNow')}</Button>
-            <Button variant="danger" onClick={() => onLock(true)}>{t('settings.forget')}</Button>
+            {!me?.accounts && (
+              <Button variant="danger" onClick={() => onLock(true)}>{t('settings.forget')}</Button>
+            )}
           </div>
         </Card>
       </div>

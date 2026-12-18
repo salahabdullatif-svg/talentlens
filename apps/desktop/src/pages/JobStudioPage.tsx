@@ -16,6 +16,7 @@ import { profileValid, STATUS_TONE } from '../lib/jobs'
 import { taxIndex } from '../lib/search'
 import type { JobDescription, JobDraft, JobProfile, JobStatus, ProxyWarning } from '../lib/types'
 import { useDescribeError } from '../lib/use-describe'
+import { atLeast, useMe } from '../lib/roles'
 import { saveBlob } from '../lib/download'
 
 type Tab = 'profile' | 'market' | 'matching' | 'description' | 'versions'
@@ -32,6 +33,8 @@ export function JobStudioPage() {
   const draft = (location.state as { draft?: JobDraft } | null)?.draft ?? null
   const [params, setParams] = useSearchParams()
   const tab = (isNew ? 'profile' : (params.get('tab') as Tab) ?? 'profile') as Tab
+  const me = useMe()
+  const viewer = me?.role === 'hiring_manager'
 
   const tax = useQuery({ queryKey: ['taxonomy'], queryFn: engine.taxonomy, staleTime: Infinity })
   const ix = useMemo(() => taxIndex(tax.data, lang), [tax.data, lang])
@@ -49,12 +52,12 @@ export function JobStudioPage() {
 
   // Live proxy-bias warnings while editing (code only, nothing is stored).
   useEffect(() => {
-    if (!profile || !profileValid(profile)) return
+    if (viewer || !profile || !profileValid(profile)) return
     const h = setTimeout(() => {
       engine.jobWarnings(profile).then((r) => setWarnings(r.warnings)).catch(() => {})
     }, 400)
     return () => clearTimeout(h)
-  }, [profile, engine])
+  }, [profile, engine, viewer])
 
   const dirty = !!profile && (isNew || JSON.stringify(profile) !== JSON.stringify(job.data?.profile))
   const save = useMutation({
@@ -107,7 +110,7 @@ export function JobStudioPage() {
             {isNew ? t('jobs.unsaved') : t('jobs.version', { n: job.data?.version ?? 1 })}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {!viewer && <div className="flex flex-wrap items-center gap-2">
           {!isNew && job.data && (
             <>
               <Badge tone={STATUS_TONE[job.data.status]}>{t(`jobs.status.${job.data.status}`)}</Badge>
@@ -128,7 +131,8 @@ export function JobStudioPage() {
             <Save className="size-4" aria-hidden />
             {isNew ? t('jobs.create') : t('jobs.saveVersion')}
           </Button>
-        </div>
+        </div>}
+        {viewer && job.data && <Badge tone={STATUS_TONE[job.data.status]}>{t(`jobs.status.${job.data.status}`)}</Badge>}
       </header>
 
       {save.isError && <div className="mb-4"><Alert>{describe(save.error)}</Alert></div>}
@@ -156,6 +160,7 @@ export function JobStudioPage() {
         </div>
       )}
 
+      {tab === 'profile' && !isNew && me?.accounts && atLeast(me.role, 'hr_manager') && <AssigneesCard jobId={id} />}
       {tab === 'profile' && <JobEditor profile={profile} onChange={setProfile} warnings={warnings} ix={ix} />}
       {tab === 'market' && !isNew && <MarketPanel jobId={id} dirty={dirty} />}
       {tab === 'matching' && !isNew && (
@@ -291,5 +296,51 @@ function VersionsPanel({ jobId }: { jobId: string }) {
         ))}
       </ul>
     </Card>
+  )
+}
+
+/** Who may view this job (hiring managers, view-only; M8). HR Manager and Admin only. */
+function AssigneesCard({ jobId }: { jobId: string }) {
+  const { t } = useI18n()
+  const engine = useEngine()
+  const qc = useQueryClient()
+  const describe = useDescribeError()
+  const users = useQuery({ queryKey: ['users'], queryFn: engine.listUsers })
+  const assigned = useQuery({ queryKey: ['assignees', jobId], queryFn: () => engine.jobAssignees(jobId) })
+  const [shown, setShown] = useState<Set<string> | null>(null) // the choice while it is being saved
+  const save = useMutation({
+    mutationFn: (ids: string[]) => engine.setJobAssignees(jobId, ids),
+    onSuccess: (r) => qc.setQueryData(['assignees', jobId], r),
+    onSettled: () => setShown(null),
+  })
+  if (!users.data || !assigned.data) return null
+  const managers = users.data.items.filter((u) => u.role === 'hiring_manager' && u.active)
+  const chosen = shown ?? new Set(assigned.data.items.map((u) => u.id))
+  const toggle = (id: string) => {
+    const next = new Set(chosen)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setShown(next)
+    save.mutate([...next])
+  }
+  return (
+    <div className="mb-6">
+      <Card>
+        <CardHeader title={t('users.assignees')} description={t('users.assigneesHint')} />
+        {managers.length === 0 ? (
+          <p className="text-sm text-muted">{t('users.noHiringManagers')}</p>
+        ) : (
+          <div className="flex flex-wrap gap-4" data-testid="assignees">
+            {managers.map((u) => (
+              <label key={u.id} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={chosen.has(u.id)} onChange={() => toggle(u.id)} />
+                {u.display_name}
+              </label>
+            ))}
+          </div>
+        )}
+        {save.error && <div className="mt-3"><Alert>{describe(save.error)}</Alert></div>}
+      </Card>
+    </div>
   )
 }

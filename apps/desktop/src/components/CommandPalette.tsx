@@ -3,7 +3,8 @@ import { Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { cn } from '../lib/cn'
-import { NAV } from '../nav'
+import { useMe } from '../lib/roles'
+import { visibleNav } from '../nav'
 
 /** Ctrl/Cmd+K palette (mounted only while open): navigation, and a candidate search for the typed text. */
 export function CommandPalette({ onClose }: { onClose: () => void }) {
@@ -11,10 +12,11 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const role = useMe()?.role
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const nav = NAV.filter((n) => !q || t(`nav.${n.key}`).toLowerCase().includes(q) || n.key.includes(q)).map((n) => ({
+    const nav = visibleNav(role).filter((n) => !q || t(`nav.${n.key}`).toLowerCase().includes(q) || n.key.includes(q)).map((n) => ({
       key: n.key,
       icon: n.icon,
       label: t(`nav.${n.key}`),
@@ -28,7 +30,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       path: `/search?q=${encodeURIComponent(query.trim())}&mode=nl`,
     }
     return [...nav, search] // a matching section stays first, so Enter still navigates
-  }, [query, t])
+  }, [query, t, role])
 
   const go = (i: number) => {
     const item = items[i]

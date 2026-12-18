@@ -17,6 +17,7 @@ export function RestoreForm({ initialPath = '', onRestored }: { initialPath?: st
   const engine = useEngine()
   const [path, setPath] = useState(initialPath)
   const [password, setPassword] = useState('')
+  const [username, setUsername] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [checked, setChecked] = useState<BackupVerify | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -26,9 +27,9 @@ export function RestoreForm({ initialPath = '', onRestored }: { initialPath?: st
     setError(null)
     setBusy(kind)
     try {
-      if (kind === 'verify') setChecked(await engine.verifyBackup(path.trim(), password))
+      if (kind === 'verify') setChecked(await engine.verifyBackup(path.trim(), password, username.trim()))
       else {
-        await engine.restoreBackup(path.trim(), password)
+        await engine.restoreBackup(path.trim(), password, username.trim())
         onRestored()
       }
     } catch (err) {
@@ -47,6 +48,8 @@ export function RestoreForm({ initialPath = '', onRestored }: { initialPath?: st
     <form onSubmit={submit} className="space-y-3" aria-label={t('backup.restoreTitle')}>
       <TextField label={t('backup.file')} hint={t('backup.fileHint')} value={path} dir="ltr"
         onChange={(e) => { setPath(e.target.value); setChecked(null) }} required />
+      <TextField label={t('backup.username')} hint={t('backup.usernameHint')} value={username} dir="ltr"
+        autoComplete="off" onChange={(e) => { setUsername(e.target.value); setChecked(null) }} />
       <TextField label={t('backup.password')} hint={t('backup.passwordHint')} type="password"
         autoComplete="off" value={password} dir="ltr"
         onChange={(e) => { setPassword(e.target.value); setChecked(null) }} required />

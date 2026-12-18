@@ -1,9 +1,10 @@
-import { Lock, Search } from 'lucide-react'
+import { Lock, Search, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { cn } from '../lib/cn'
-import { NAV } from '../nav'
+import { useMe } from '../lib/roles'
+import { visibleNav } from '../nav'
 
 export function Shell({
   children,
@@ -15,6 +16,7 @@ export function Shell({
   onOpenPalette: () => void
 }) {
   const { t } = useI18n()
+  const me = useMe()
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-e border-border bg-surface">
@@ -33,7 +35,7 @@ export function Shell({
           </kbd>
         </button>
         <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto px-3">
-          {NAV.map((item) => (
+          {visibleNav(me?.role).map((item) => (
             <NavLink
               key={item.key}
               to={item.path}
@@ -52,6 +54,15 @@ export function Shell({
           ))}
         </nav>
         <div className="border-t border-border p-3">
+          {me?.user && (
+            <div className="mb-1 flex items-center gap-3 px-3 py-1.5 text-sm" data-testid="signed-in-user">
+              <UserRound className="size-4 text-muted" aria-hidden />
+              <div className="min-w-0">
+                <div className="truncate font-medium">{me.user.display_name}</div>
+                <div className="text-xs text-muted">{t(`roles.${me.user.role}`)}</div>
+              </div>
+            </div>
+          )}
           <button
             onClick={onLock}
             className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2"
