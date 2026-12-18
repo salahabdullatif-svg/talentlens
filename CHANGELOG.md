@@ -1,5 +1,33 @@
 # Changelog
 
+## M7 — Ship (0.8.0)
+
+### Added
+- **Encrypted backups (Settings → Backups):** a daily automatic backup (on by default, keeps the last 7, folder of your choice) and "Back up now". A backup is one `.tlbackup` file holding an encrypted copy of the database (`VACUUM INTO`, never decrypted), the vault salt and a manifest with a SHA-256 checksum; it opens only with the master password in use when it was made.
+- **Restore:** from Settings or from the lock screen (new computer). The file, its checksum and the password are checked before anything changes; the current data is moved to `pre-restore-<time>/`; backups from a newer version are refused; wrong passwords count toward the back-off.
+- **Demo Mode:** "Try the demo" on the lock screen opens a throwaway workspace with 300 synthetic candidates, the five sample jobs, a hiring pipeline with notes and reminders, tags and a pool, in the current language with local-only mode on. A banner and "Leave demo"; everything is deleted when you leave. Backups, restore and e-mail are refused in the demo; no AI scores are invented.
+- **Signed updates:** Settings → Updates checks for, downloads, verifies and installs updates through the Tauri updater, then restarts. The updater is built in only when an update key is configured; a new tag-triggered **Release** workflow builds the Windows (NSIS, MSI) and macOS (DMG) installers, signs the update bundles, publishes `latest.json` and drafts the GitHub release.
+- **Dashboard → Needs attention:** retention due now and within 30 days, automatic backups off or older than two days, failed documents, AI spending at 80 % of the cap.
+- **Guides:** `docs/USER_GUIDE_EN.md`, `docs/USER_GUIDE_AR.md` and `docs/ADMIN_GUIDE.md` (installation, data locations, network hosts, backups, enabling signed updates, performance, troubleshooting).
+- **Evaluation:** `make eval` adds an M7 performance section (`--no-perf` skips it, `--sidecar PATH` measures a packaged engine); the CI package job measures the packaged engine's start-up and memory on Windows and macOS. ADR-050 to ADR-053.
+
+### Changed
+- Version 0.8.0 across the shell, UI and engine.
+- Engine start-up: the AI SDK is loaded on first use and warmed in the background after unlock (packaged engine ready in about 2.1 s instead of 2.75–3.1 s).
+- Deep matching evaluates 10 candidates in parallel instead of 6.
+- The synthetic profile generator moved into the engine package (`talentlens_engine.demo`); the evaluation imports it from there.
+
+### Results
+Report: `reports/eval_2026-12-18-m7.md` (named `-m7` so it does not replace the M6 report of the same day).
+- Section 9 performance, all met: engine ready in 0.5 s from source (eval run) and about 2.1 s as the packaged one-file binary (Linux; 2.75–3.1 s before the lazy SDK import); memory 79 MB locked and 134 MB unlocked and idle (target < 400 MB, embedding model excluded); local work for a two-page PDF 18 ms; hybrid search p95 on 50,000 profiles 146 ms (< 500 ms); deep ranking of 100 candidates: 0.2 s of orchestration overhead, 10 parallel calls in 10 waves, so the 3-minute target holds while each AI call takes under 18 s (measured with a stand-in provider that waits a fixed time, not with Claude).
+- Earlier sections unchanged: matching nDCG@10 0.991; paired-CV test 60/60 identical, score change 0; injection held-out 181/182 (99.5 %), development 270/270, 0 false flags; erasure and audit checks pass.
+- The M1 section of this run overlapped with two test suites started by mistake and OCR timed out under load (53/60 read, one protected-attribute leak from a file whose OCR failed). Re-run alone on an idle machine with no code change: 60/60 read, 0 leaks of any kind, as in M6. The note is in the report.
+
+### Tests
+- Engine: 208 pytest tests (14 new: backup create, list, prune, verify, wrong password with back-off, damaged and foreign files, newer-schema refusal, restore round trip, restore while locked, daily automatic backup, dashboard alerts; demo workspace, demo refused while unlocked, real data untouched by a demo session).
+- UI: 28 Vitest tests (restore form); 31 Playwright tests (new `m7.spec.ts`: back up, change, restore; demo from the lock screen and back to real data).
+- Shell: `cargo check` and `cargo test` with the updater and process plugins.
+
 ## M6 — Responsible AI (0.7.0)
 
 ### Added
