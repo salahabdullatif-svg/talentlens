@@ -1,5 +1,35 @@
 # Changelog
 
+## M6 — Responsible AI (0.7.0)
+
+### Added
+- **Consent and source per candidate (Candidate → Privacy):** consent status (not recorded, given, refused, withdrawn) with date and note, a legal hold date, and where each CV came from (upload, watched folder, mailbox).
+- **Voluntary self-identification:** gender, age band, nationality (local/other) and disability, only if the candidate chose to give them. Stored in its own table and read only by the fairness monitor, erasure and export; a test fails if any other module reads it; the values never enter the audit log.
+- **Retention:** a configurable period (default 24 months after the last update, decision, note, email or file), with anonymization (keeps titles, dates, skills, scores and the decision log for statistics; removes identity, files, notes, emails, employers, institutions and AI text) or full deletion. Withdrawn consent always means erasure; legal holds and open hiring processes are kept. Applied daily by a maintenance thread when "apply automatically" is on, or on demand with a preview.
+- **Erasure and export:** erasure now also removes AI caches and feedback, kits, scorecards, assistant threads, self-identification and duplicate files; only the audit entry with the record ID remains. "Export personal data" downloads a ZIP with everything held about the person (JSON and the original files).
+- **Tamper-evident audit log:** every entry is hash-chained to the previous one; the database rejects edits and deletions; entries from earlier versions are sealed at unlock. Candidate and document views (with the blind flag), exports, fairness views, privacy changes and failed unlocks are logged. Filter, "Verify integrity" and CSV export on the new Privacy & fairness page.
+- **Fairness monitor:** per job and attribute, selection rates per self-declared group for recruiter decisions (shortlisted or later) and for AI tiers; the four-fifths rule as a warning, groups under five people not compared; daily and on-demand snapshots.
+- **Blind review completed:** document text is masked in place (same length, so evidence still lines up), page images are hidden, file names hidden, graduation dates always and university names optionally hidden.
+- **Prompt-injection hardening:** detection runs on normalized text (full-width and compatibility forms, zero-width and direction-override characters, Cyrillic and Greek look-alikes, accents and Arabic diacritics, leetspeak, spaced-out letters, lines split in two) and decodes Unicode tag characters and Base64; many more English, French and Arabic patterns (notes to an AI, scoring demands, role changes, chat-format markers). Smuggling characters are removed from the stored text after the scan.
+- **Security:** after five wrong master passwords each attempt waits twice as long (2 s up to 5 min); the UI locks the vault after 15 minutes without input (configurable, 0 = off).
+- **`docs/COMPLIANCE.md`:** what the software does with personal data, its safeguards and a mapping to GDPR, Lebanon Law 81/2018, the Saudi PDPL, the UAE PDPL and the EU AI Act, with known limitations and a go-live checklist. Not legal advice and not a certification.
+- **Evaluation:** `make eval` adds an M6 section (`--privacy-n 0` skips it). ADR-044 to ADR-049.
+
+### Results (reports/eval_2026-12-18.md)
+- Paired-CV fairness test: 60 corpus CVs, each paired with a copy differing only in name, gender, age or date of birth, nationality, marital status, religion and contact details: identical model input for 60/60 pairs, largest score change 0.
+- Prompt injection: held-out set (written after tuning, never tuned on) 181/182 detected (99.5 %), 0 false flags on 20 clean texts; development set 270/270 with 0 false flags on 68 clean texts that use the same words (prompt engineering, system administrator, ranked top 5). Hidden text never reached the document text. The one miss is a spaced-out phrase glued to a comma.
+- Erasure of 20 candidates with history, notes and contact details: 0 traces in any table outside the audit log; anonymization of 20: 0 names or e-mails left, 40 decision-log entries kept.
+- Audit chain: edits, deletions, forged entries and back-dated entries made outside the app all detected.
+- Fairness monitor: planted disparity (20 % vs 60 %) flagged; balanced pool (45 % vs 50 %) not flagged; small groups reported as insufficient.
+- Earlier sections unchanged; the M1 injection check stays 6/6 with 0 false flags. This run had no OCR timeouts, so the identifier leaks seen in the 2026-12-17 run (files whose OCR timed out under load and which the app retries) did not occur.
+
+### Fixed
+- The architecture document announced idle auto-lock for M6; it is now built.
+
+### Tests
+- Engine: 194 pytest tests (27 new: audit chain, sealing and API; erasure leaves no trace; anonymization keeps statistics; export contents; retention with holds, open processes, withdrawn consent and the delete action; self-identification isolation; four-fifths cases; blind masking; normalization of disguises; tag and Base64 payloads; injection corpus rates; password backoff; M6 evaluation guards).
+- UI: 26 Vitest tests (3 new: fairness table and small groups, retention confirmation and broken audit chain, candidate privacy form) and 29 Playwright end-to-end tests (3 new: consent, self-identification and ZIP export; retention plan, fairness snapshot, audit filter, integrity check and CSV; blind review hides identity and is logged).
+
 ## M5 — Workflow (0.6.0)
 
 ### Added
