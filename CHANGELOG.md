@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4 — In-app update check
+
+No functional changes: published to confirm that 0.9.3 updates itself from Settings → Updates.
+
 ## 0.9.3 — Updates from inside the app
 
 ### Added
