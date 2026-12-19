@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.7 — CVs are read on Windows
+
+### Fixed
+- **On Windows no CV was ever read:** every file stayed *Processing* until it failed with
+  "Reading the file took too long". The separate process that reads each file (it keeps a
+  broken or hostile file from taking the app down) never started properly inside the
+  installed Windows app. It is now started directly by the engine and returns in seconds
+  (ADR-058). Files that failed or waited before: open *Import → Queue* and press
+  *Retry failed*; files still waiting are picked up by themselves.
+- If the file reader stops unexpectedly, the file now says so at once ("The file reader
+  stopped unexpectedly") and is retried, instead of waiting for the time limit.
+- CI now installs the Windows build and imports a synthetic CV through it, the same way the
+  app starts the engine.
+
 ## 0.9.6 — Slow CVs no longer fail
 
 ### Fixed
