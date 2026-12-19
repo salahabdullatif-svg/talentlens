@@ -102,6 +102,12 @@ Builds without an updater public key have no update channel and never contact a 
 
 ### Turning on signed updates (once)
 
+On Windows, steps 1 and 2 can be done in one go: open PowerShell and run
+`irm https://raw.githubusercontent.com/salahabdullatif-svg/talentlens/main/scripts/setup-updates.ps1 | iex`.
+It installs Node.js and the GitHub CLI if needed, signs in to GitHub in the browser, creates
+the key with a random password in `%USERPROFILE%\TalentLens-update-key` and stores the three
+values. Copy that folder somewhere safe afterwards.
+
 1. Generate the update key pair on a trusted machine and keep the private key and its
    password in your password manager:
 
