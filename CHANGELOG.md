@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.8 — CV extraction works with Claude Haiku
+
+### Fixed
+- **Every CV failed with "The compiled grammar is too large".** The CV profile has many
+  optional fields, more than Claude will compile into a strict answer format for some models
+  (Claude Haiku among them). When Claude refuses the strict format, the same request is now
+  sent with the format written into the instructions, and the answer is still checked against
+  the schema (with one corrected retry) before anything is saved. The app remembers this per
+  model, so later CVs skip the refused attempt. Press *Retry failed* in the import queue to
+  process the CVs that failed.
+
 ## 0.9.7 — CVs are read on Windows
 
 ### Fixed

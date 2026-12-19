@@ -193,3 +193,40 @@ def test_anthropic_refusal_fallback_on_supported_models():
         _call("claude-opus-5-5")
     )
     assert client.beta.messages.kwargs is None and client.messages.kwargs is not None
+
+
+def test_schema_too_large_for_a_strict_grammar_is_sent_as_instructions():
+    import anthropic
+    import httpx
+
+    from talentlens_engine.llm import anthropic_provider
+
+    anthropic_provider._UNCOMPILABLE.clear()
+
+    class GrammarTooLarge(FakeMessages):
+        def __init__(self):
+            super().__init__()
+            self.calls = []
+
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            if "format" in kwargs["output_config"]:
+                req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+                raise anthropic.BadRequestError(
+                    "The compiled grammar is too large, which would cause performance issues.",
+                    response=httpx.Response(400, request=req),
+                    body=None,
+                )
+            out = super().create(**kwargs)
+            out.content[0].text = '```json\n{"status":"ok","score":1}\n```'
+            return out
+
+    msgs = GrammarTooLarge()
+    client = SimpleNamespace(messages=msgs, beta=SimpleNamespace(messages=msgs))
+    provider = AnthropicProvider("k", client=client)
+    out = provider.complete_json(_call("claude-haiku-5-5"))
+    assert out.text == '{"status":"ok","score":1}'
+    assert len(msgs.calls) == 2 and '"required"' in msgs.calls[1]["system"][0]["text"]
+    provider.complete_json(_call("claude-haiku-5-5"))  # remembered: no strict attempt
+    assert len(msgs.calls) == 3 and "format" not in msgs.calls[2]["output_config"]
+    anthropic_provider._UNCOMPILABLE.clear()

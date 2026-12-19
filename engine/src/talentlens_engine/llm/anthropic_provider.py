@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any
 
 import anthropic
@@ -19,6 +21,36 @@ _FALLBACK_MODELS = {
 }
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
+# Schemas the API would not compile into a strict output grammar (too many optional or
+# union fields for that model). They are sent as instructions instead; the service still
+# validates every answer against the schema and asks once more if it does not match.
+_UNCOMPILABLE: set[tuple[str, str]] = set()
+
+
+def _schema_rejected(exc: anthropic.BadRequestError) -> bool:
+    text = str(getattr(exc, "message", "") or exc).lower()
+    return "grammar" in text or ("schema" in text and "output" in text)
+
+
+def _schema_key(model: str, schema: dict[str, Any]) -> tuple[str, str]:
+    digest = hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()
+    return model, digest
+
+
+def _schema_instructions(schema: dict[str, Any]) -> str:
+    return (
+        "\n\nAnswer with one JSON object and nothing else: no prose, no code fences. "
+        "It must match this JSON schema exactly (every property present; use null where "
+        "the schema allows it and the data does not say):\n"
+        + json.dumps(schema, separators=(",", ":"))
+    )
+
+
+def _json_object(text: str) -> str:
+    """The JSON object in a free-form answer (tolerates code fences or a stray line)."""
+    start, end = text.find("{"), text.rfind("}")
+    return text[start : end + 1] if start != -1 and end > start else text
+
 
 class AnthropicProvider(LLMProvider):
     name = "anthropic"
@@ -34,26 +66,17 @@ class AnthropicProvider(LLMProvider):
                 "\n\nYour previous answer failed validation with this error; "
                 f"answer again and fix it:\n{call.feedback}"
             )
-        kwargs: dict[str, Any] = {
-            "model": call.model,
-            "max_tokens": call.max_tokens,
-            # Stable system prompt first and cached (prompt caching, Section 2).
-            "system": [
-                {"type": "text", "text": call.system, "cache_control": {"type": "ephemeral"}}
-            ],
-            "messages": [{"role": "user", "content": user_text}],
-            "output_config": {
-                "effort": call.effort,
-                "format": {"type": "json_schema", "schema": call.json_schema},
-            },
-        }
+        key = _schema_key(call.model, call.json_schema)
+        strict = key not in _UNCOMPILABLE
         try:
-            if self._refusal_fallback and call.model in _FALLBACK_MODELS:
-                response = self._client.beta.messages.create(
-                    betas=[_FALLBACK_BETA], fallbacks="default", **kwargs
-                )
-            else:
-                response = self._client.messages.create(**kwargs)
+            try:
+                response = self._send(call, user_text, strict=strict)
+            except anthropic.BadRequestError as exc:
+                if not (strict and _schema_rejected(exc)):
+                    raise
+                _UNCOMPILABLE.add(key)
+                strict = False
+                response = self._send(call, user_text, strict=False)
         except anthropic.AuthenticationError as exc:
             raise LLMCallFailed("The API key was rejected.", code="llm_auth_failed") from exc
         except anthropic.PermissionDeniedError as exc:
@@ -80,6 +103,8 @@ class AnthropicProvider(LLMProvider):
             ) from exc
 
         text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+        if not strict:
+            text = _json_object(text)
         u = response.usage
         return RawCompletion(
             text=text,
@@ -92,3 +117,22 @@ class AnthropicProvider(LLMProvider):
                 cache_write_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
             ),
         )
+
+    def _send(self, call: ProviderCall, user_text: str, *, strict: bool) -> Any:
+        system = call.system if strict else call.system + _schema_instructions(call.json_schema)
+        output_config: dict[str, Any] = {"effort": call.effort}
+        if strict:
+            output_config["format"] = {"type": "json_schema", "schema": call.json_schema}
+        kwargs: dict[str, Any] = {
+            "model": call.model,
+            "max_tokens": call.max_tokens,
+            # Stable system prompt first and cached (prompt caching, Section 2).
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": user_text}],
+            "output_config": output_config,
+        }
+        if self._refusal_fallback and call.model in _FALLBACK_MODELS:
+            return self._client.beta.messages.create(
+                betas=[_FALLBACK_BETA], fallbacks="default", **kwargs
+            )
+        return self._client.messages.create(**kwargs)

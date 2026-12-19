@@ -1,6 +1,6 @@
 [package]
 name = "talentlens"
-version = "0.9.7"
+version = "0.9.8"
 description = "TalentLens desktop shell"
 edition = "2021"
 rust-version = "1.80"
