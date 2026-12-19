@@ -131,15 +131,12 @@ values. Copy that folder somewhere safe afterwards.
 
 3. Release: bump the version in `apps/desktop/src-tauri/tauri.conf.json`, `Cargo.toml`,
    `package.json`, `engine/pyproject.toml` and `engine/src/talentlens_engine/__init__.py`,
-   then push a tag:
+   then push to `main` (a `v*` tag or a manual run of the workflow also works).
 
-   ```bash
-   git tag v0.8.0 && git push origin v0.8.0
-   ```
-
-   The **Release** workflow builds the Windows and macOS installers, signs the update
-   bundles, uploads `latest.json` and leaves a **draft** release. Publishing the draft makes
-   the update visible to users.
+   The **Release** workflow sees the new version, builds the Windows and macOS installers,
+   signs the update bundles, uploads `latest.json` and publishes release `v<version>` once
+   both builds succeed. If that release already exists it builds nothing. Users then get the
+   update from Settings → Updates.
 
 Losing the private key means existing installs can no longer be updated automatically; they
 must install the next version by hand.
