@@ -267,7 +267,9 @@ class ProcessingQueue:
                 timeout=EXTRACT_TIMEOUTS[attempt - 1],
             )
         except ExtractionError as exc:
-            if exc.code == "timeout" and job["attempts"] < len(EXTRACT_TIMEOUTS):
+            if exc.code in ("timeout", "worker_crashed") and job["attempts"] < len(
+                EXTRACT_TIMEOUTS
+            ):
                 self._retry_later(job, exc.code, exc.message)
             else:
                 self._finish(job, "failed", exc.code, exc.message)

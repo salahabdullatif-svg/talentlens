@@ -1342,6 +1342,7 @@ export const en = {
     ocr_unavailable: 'Scanned file, but OCR (Tesseract) is not installed.',
     ocr_failed: 'OCR failed on this file.',
     timeout: 'Reading the file took too long.',
+    worker_crashed: 'The file reader stopped unexpectedly.',
     parse_failed: 'The file could not be parsed.',
     internal_error: 'Unexpected error while processing.',
     use_tabular_import: 'Spreadsheets go through "Import a spreadsheet".',

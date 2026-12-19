@@ -1344,6 +1344,7 @@ export const ar: Dictionary = {
     ocr_unavailable: 'ملف ممسوح ضوئياً، لكن برنامج التعرّف الضوئي (Tesseract) غير مثبّت.',
     ocr_failed: 'فشل التعرّف الضوئي على هذا الملف.',
     timeout: 'استغرقت قراءة الملف وقتاً طويلاً.',
+    worker_crashed: 'توقّف قارئ الملفات فجأة.',
     parse_failed: 'تعذّرت قراءة بنية الملف.',
     internal_error: 'خطأ غير متوقع أثناء المعالجة.',
     use_tabular_import: 'الجداول تُستورد عبر «استيراد جدول».',

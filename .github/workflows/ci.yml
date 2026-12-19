@@ -185,6 +185,17 @@ jobs:
           python evaluation/import_check.py "$exe" 2>&1 | tee import.log
           { echo '### Import check (installed engine)'; echo '```'; tail -40 import.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           grep -q "RESULT: read" import.log
+      - name: Import again, started the way the desktop app starts the engine (Windows)
+        if: always() && matrix.name == 'windows'
+        working-directory: engine
+        shell: bash
+        run: |
+          exe=$(python -c "import os;from pathlib import Path;r=[os.environ.get('LOCALAPPDATA',''),os.environ.get('ProgramFiles','')];print(next(p for x in r if x for p in Path(x).glob('*/talentlens-engine.exe')))")
+          pyw="$(dirname "$(python -c 'import sys;print(sys.executable)')")/pythonw.exe"
+          "$pyw" evaluation/import_check.py "$exe" --like-app --report import-app.log || true
+          cat import-app.log
+          { echo '### Import check (started like the app)'; echo '```'; tail -40 import-app.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q "RESULT: read" import-app.log
       - uses: actions/upload-artifact@v4
         with:
           name: talentlens-${{ matrix.name }}
