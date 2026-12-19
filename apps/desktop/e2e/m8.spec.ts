@@ -92,3 +92,13 @@ test('the admin adds the built-in AI and data jobs', async ({ page }) => {
   await page.getByTestId('load-ai-jobs').click()
   await expect(page.getByRole('status').filter({ hasText: '0 jobs added.' })).toBeVisible()
 })
+
+test('one click sets the lowest-cost AI setup', async ({ page }) => {
+  await page.goto('/#/settings') // still signed in as the admin
+  await page.getByTestId('lowest-cost').click()
+  await expect(page.getByLabel('Fast model (bulk extraction)')).toHaveValue('claude-haiku-5-5')
+  await expect(page.getByLabel('Deep model (evaluation and comparison)')).toHaveValue('claude-haiku-5-5')
+  await page.reload()
+  await expect(page.getByLabel('Deep model (evaluation and comparison)')).toHaveValue('claude-haiku-5-5')
+  await expect(page.getByLabel('Monthly spending cap (USD)')).toHaveValue('5')
+})

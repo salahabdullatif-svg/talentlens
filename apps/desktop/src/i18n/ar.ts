@@ -160,6 +160,8 @@ export const ar: Dictionary = {
     apiKeyMissing: 'لا يوجد مفتاح محفوظ',
     apiKeyPlaceholder: 'sk-ant-…',
     saveKey: 'حفظ المفتاح',
+    lowestCost: 'أقل تكلفة (Claude Haiku)',
+    lowestCostHint: 'يستخدم Claude Haiku لقراءة السير وللتقييم، بمستوى جهد منخفض، وسقف شهري 5 دولارات. يُحفظ فوراً ويمكنك تغييره لاحقاً.',
     fastModel: 'النموذج السريع (الاستخراج بالجملة)',
     deepModel: 'النموذج المعمّق (التقييم والمقارنة)',
     effort: 'مستوى الجهد',

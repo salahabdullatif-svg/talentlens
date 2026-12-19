@@ -37,6 +37,7 @@ TalentLens uses Claude for reading CVs, deep evaluation, comparisons and the ass
 **Keeping AI costs low.** The app costs nothing to run without AI (local-only mode). With AI,
 you pay Anthropic per use; to keep that small:
 
+- The **Lowest cost (Claude Haiku)** button does all of the following in one click.
 - Put `claude-haiku-5-5`, the lowest-cost model, in both **Fast model** and **Deep model**.
   `claude-sonnet-5-5` is a middle option for the deep model. The default deep model,
   `claude-opus-5-5`, gives the best evaluations and costs the most.

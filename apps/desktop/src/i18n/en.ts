@@ -158,6 +158,8 @@ export const en = {
     apiKeyMissing: 'No key stored',
     apiKeyPlaceholder: 'sk-ant-…',
     saveKey: 'Store key',
+    lowestCost: 'Lowest cost (Claude Haiku)',
+    lowestCostHint: 'Uses Claude Haiku for reading CVs and for evaluation, low effort, and a $5 monthly cap. Saved at once; you can change it later.',
     fastModel: 'Fast model (bulk extraction)',
     deepModel: 'Deep model (evaluation and comparison)',
     effort: 'Effort',

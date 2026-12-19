@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.5 — Lowest-cost AI in one click
+
+### Added
+- **Settings → AI → Lowest cost (Claude Haiku):** sets Claude Haiku for both bulk extraction
+  and evaluation, low effort, and a $5 monthly cap (a lower cap is kept), and saves at once.
+
 ## 0.9.4 — In-app update check
 
 No functional changes: published to confirm that 0.9.3 updates itself from Settings → Updates.

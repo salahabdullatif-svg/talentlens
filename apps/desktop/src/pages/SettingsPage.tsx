@@ -21,6 +21,16 @@ import type { AppSettings, Effort } from '../lib/types'
 
 const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 
+/** One click to the cheapest setup: Claude Haiku for both tasks, low effort, a small monthly cap
+ * (kept if the user already set a lower one). */
+const LOWEST_COST = (cap: number): Partial<AppSettings['llm']> => ({
+  fast_model: 'claude-haiku-5-5',
+  deep_model: 'claude-haiku-5-5',
+  fast_effort: 'low',
+  deep_effort: 'low',
+  monthly_cap_usd: cap > 0 && cap < 5 ? cap : 5,
+})
+
 export function SettingsPage({ onLock }: { onLock: (forget: boolean) => void }) {
   const me = useMe()
   if (!me) return null
@@ -244,6 +254,14 @@ function AdminSettings({ onLock }: { onLock: (forget: boolean) => void }) {
             {storeKey.error && <Alert>{describe(storeKey.error)}</Alert>}
           </form>
 
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-border p-3 text-sm">
+            <Button type="button" variant="secondary" data-testid="lowest-cost"
+              onClick={() => save.mutate({ ...draft, llm: { ...draft.llm, ...LOWEST_COST(draft.llm.monthly_cap_usd) } })}
+              disabled={save.isPending}>
+              {t('settings.lowestCost')}
+            </Button>
+            <span className="text-muted">{t('settings.lowestCostHint')}</span>
+          </div>
           <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
             <TextField label={t('settings.fastModel')} value={draft.llm.fast_model} dir="ltr"
               onChange={(e) => setLLM({ fast_model: e.target.value })} />
