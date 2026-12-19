@@ -5,7 +5,8 @@ two phases: local text extraction (sandboxed process, OCR when needed) and AI st
 The text is stored after phase 1, so a retry never repeats OCR.
 
 Outcomes:
-- parsing error → document failed (no retry, except a timeout which is retried once);
+- parsing error → document failed (no retry, except a timeout: retried twice, each time with
+  twice as long, 3 → 6 → 12 minutes, for designed or scanned PDFs that need OCR on every page);
 - AI unavailable (no key, local-only mode, spending cap) → job *blocked*, document
   *waiting*; blocked jobs resume when the condition changes (`resume_blocked`);
 - transient AI error or failed OCR → retried with exponential backoff, at most MAX_ATTEMPTS
@@ -35,6 +36,7 @@ from . import store
 log = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 4
+EXTRACT_TIMEOUTS = (180, 360, 720)  # seconds, by attempt; OCR of a long scan is the slow case
 BACKOFF_SECONDS = 30
 PAUSE_KEY = "queue.paused"
 BLOCKING_CODES = {"llm_auth_failed", "llm_forbidden", "llm_model_not_found"}
@@ -257,9 +259,15 @@ class ProcessingQueue:
             return doc, [Finding.model_validate(f) for f in json.loads(row["findings_json"])]
         data = store.document_blob(self.db, job["document_id"])
         try:
-            doc = self.extract_fn(data, row["filename"], find_tesseract(self.tesseract))
+            attempt = min(job["attempts"], len(EXTRACT_TIMEOUTS))
+            doc = self.extract_fn(
+                data,
+                row["filename"],
+                find_tesseract(self.tesseract),
+                timeout=EXTRACT_TIMEOUTS[attempt - 1],
+            )
         except ExtractionError as exc:
-            if exc.code == "timeout" and job["attempts"] < 2:
+            if exc.code == "timeout" and job["attempts"] < len(EXTRACT_TIMEOUTS):
                 self._retry_later(job, exc.code, exc.message)
             else:
                 self._finish(job, "failed", exc.code, exc.message)

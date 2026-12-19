@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.6 — Slow CVs no longer fail
+
+### Fixed
+- A CV whose reading took longer than 3 minutes (typically a designed or scanned PDF that
+  needs OCR on every page) failed after one retry, and *Retry failed* hit the same limit.
+  Reading is now retried twice, with 6 and then 12 minutes.
+
 ## 0.9.5 — Lowest-cost AI in one click
 
 ### Added

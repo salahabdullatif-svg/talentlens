@@ -119,7 +119,8 @@ SAMI = cv(
 def lib(unlocked, client, secret_store):
     provider = FakeCvProvider()
     unlocked.provider_factory = lambda: provider
-    unlocked.queue.extract_fn = extract  # in-process: sandboxing is tested in test_ingest
+    # in-process: sandboxing is tested in test_ingest
+    unlocked.queue.extract_fn = lambda data, name, tess, timeout=None: extract(data, name, tess)
     secret_store.set(ANTHROPIC_API_KEY, "sk-ant-test-key-000000000000")
     return unlocked, client, provider
 
@@ -245,7 +246,7 @@ def test_failed_ocr_retries_instead_of_sending_unreliable_text(lib):
     state, client, provider = lib
     calls = []
 
-    def flaky_extract(data, filename, tess):
+    def flaky_extract(data, filename, tess, timeout=None):
         calls.append(filename)
         warnings = ["ocr_failed"] if len(calls) == 1 else []
         return ExtractedDocument(
@@ -467,3 +468,24 @@ def test_imap_source_with_keychain_password(lib, secret_store):
     }
     client.delete(f"/sources/{src['id']}")
     assert secret_store.get(imap_secret_name(src["id"])) is None
+
+
+def test_slow_parsing_is_retried_with_longer_timeouts(lib):
+    from talentlens_engine.ingest.extract import ExtractionError
+    from talentlens_engine.library.queue import EXTRACT_TIMEOUTS
+
+    state, client, provider = lib
+    seen = []
+
+    def slow_extract(data, filename, tess, timeout=None):
+        seen.append(timeout)
+        raise ExtractionError("timeout", f"Parsing took longer than {timeout} s.")
+
+    state.queue.extract_fn = slow_extract
+    upload(client, ("slow.txt", SAMI))
+    for _ in EXTRACT_TIMEOUTS:
+        state.db.execute("UPDATE jobs SET next_run_at = '2000-01-01T00:00:00.000Z'")
+        assert state.queue.process_next()
+    assert seen == list(EXTRACT_TIMEOUTS) == [180, 360, 720]
+    assert state.db.query_one("SELECT status FROM jobs")["status"] == "failed"
+    assert not provider.calls
