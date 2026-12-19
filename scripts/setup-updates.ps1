@@ -50,8 +50,12 @@ if ($LASTEXITCODE -ne 0) {
     gh auth login --hostname github.com --git-protocol https --web
     if ($LASTEXITCODE -ne 0) { Fail 'GitHub sign-in did not finish.' }
 }
-gh repo view $Repo --json name *> $null
-if ($LASTEXITCODE -ne 0) { Fail "This GitHub account cannot open $Repo." }
+$Account = (gh api user --jq .login).Trim()
+Write-Host "Signed in to GitHub as: $Account"
+$canAdmin = (gh api "repos/$Repo" --jq .permissions.admin).Trim()
+if ($LASTEXITCODE -ne 0 -or $canAdmin -ne 'true') {
+    Fail "The GitHub account '$Account' cannot change the settings of $Repo. Run: gh auth logout   then run this script again and sign in as the repository owner."
+}
 
 Step 'Preparing the update signing key'
 New-Item -ItemType Directory -Force -Path $KeyDir | Out-Null
@@ -77,6 +81,15 @@ gh secret set TAURI_SIGNING_PRIVATE_KEY --repo $Repo --body (Get-Content -Raw $K
 if ($LASTEXITCODE -ne 0) { Fail 'Could not save TAURI_SIGNING_PRIVATE_KEY.' }
 gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo $Repo --body $Password
 if ($LASTEXITCODE -ne 0) { Fail 'Could not save TAURI_SIGNING_PRIVATE_KEY_PASSWORD.' }
+
+Step 'Checking what GitHub saved'
+$secrets = @(gh secret list --repo $Repo --json name --jq '.[].name')
+$variables = @(gh variable list --repo $Repo --json name --jq '.[].name')
+$missing = @()
+foreach ($n in 'TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD') { if ($secrets -notcontains $n) { $missing += $n } }
+if ($variables -notcontains 'TAURI_UPDATER_PUBKEY') { $missing += 'TAURI_UPDATER_PUBKEY' }
+if ($missing.Count -gt 0) { Fail ("GitHub did not save: " + ($missing -join ', ')) }
+Write-Host 'GitHub has all three: TAURI_UPDATER_PUBKEY, TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD'
 
 Write-Host "`nDONE. Automatic updates are set up." -ForegroundColor Green
 Write-Host "IMPORTANT: copy the folder $KeyDir to a USB stick or another safe place."
