@@ -9,7 +9,7 @@ name: Release
 #   variable TAURI_UPDATER_PUBKEY            (public key from `npx tauri signer generate`)
 #   secret   TAURI_SIGNING_PRIVATE_KEY       (the private key)
 #   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-# Without them the installers are still built, with no update channel.
+# Without them the workflow stops before building, so no release ships without updates.
 on:
   push:
     branches: [main]
@@ -44,6 +44,10 @@ jobs:
           echo "TAURI_UPDATER_PUBKEY: ${#PUBKEY} characters"
           echo "TAURI_SIGNING_PRIVATE_KEY: $([ -n "$KEY" ] && echo set || echo missing)"
           echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD: $([ -n "$KEY_PASSWORD" ] && echo set || echo missing)"
+          if [ -z "$PUBKEY" ] || [ -z "$KEY" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::The update key settings are missing, so this release would have no automatic updates. Run scripts/setup-updates.ps1 first."
+            exit 1
+          fi
       - name: Version
         id: version
         run: echo "tag=v$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
