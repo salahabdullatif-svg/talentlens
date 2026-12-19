@@ -143,6 +143,12 @@ each name and value on the clipboard and opens the matching GitHub page for past
 Losing the private key means existing installs can no longer be updated automatically; they
 must install the next version by hand.
 
+**Without the signing key (ADR-057).** If the three values are not set, releases still carry
+an update channel: the app reads the latest published release of this repository, downloads
+the installer, checks it against the release's `SHA256SUMS.txt`, runs it and restarts. This
+trusts the GitHub repository as much as a manual download does; adding the signing key later
+switches to signed updates without other changes.
+
 ## 7. Performance (Section 9 targets)
 
 Measured by `make eval` (section "M7 — Performance") and, for the packaged engine, by the CI

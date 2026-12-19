@@ -3,7 +3,7 @@ import { Download, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useI18n } from '../i18n'
 import { useEngine } from '../lib/engine-context'
-import { checkForUpdate, installUpdate, type UpdateCheck } from '../lib/updates'
+import { checkForUpdate, installRelease, installUpdate, type UpdateCheck } from '../lib/updates'
 import { Button } from './ui/button'
 import { Card, CardHeader } from './ui/card'
 import { Alert } from './ui/field'
@@ -33,7 +33,8 @@ export function UpdatesCard() {
     setBusy('install')
     setError(false)
     try {
-      await installUpdate(result.update, setProgress)
+      if (result.channel === 'signed') await installUpdate(result.update, setProgress)
+      else await installRelease(result.version)
     } catch {
       setError(true)
       setBusy(null)
@@ -58,7 +59,9 @@ export function UpdatesCard() {
           <div className="space-y-2">
             <Alert tone="warn">{t('updates.available', { version: result.version })}</Alert>
             {result.notes && <p className="whitespace-pre-line text-muted">{result.notes}</p>}
-            <p className="text-muted">{t('updates.backupFirst')}</p>
+            <p className="text-muted">
+              {t(result.channel === 'signed' ? 'updates.backupFirst' : 'updates.backupFirstRelease')}
+            </p>
             <Button onClick={() => void install()} disabled={busy !== null}>
               <Download className="size-4" aria-hidden />
               {busy === 'install'

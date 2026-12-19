@@ -72,6 +72,7 @@ export const en = {
     current: 'You have the latest version.',
     available: 'Version {version} is available.',
     backupFirst: 'The update is signed and verified before it is installed. Your data stays on this computer; a backup before updating is recommended.',
+    backupFirstRelease: 'The installer is downloaded from the TalentLens releases on GitHub and checked before it runs. TalentLens closes while it installs and opens again. Your data stays on this computer; a backup before updating is recommended.',
     install: 'Install and restart',
     installing: 'Installing…',
     failed: 'The update could not be checked or installed. Try again later.',

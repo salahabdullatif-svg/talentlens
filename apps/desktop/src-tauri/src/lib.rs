@@ -7,12 +7,33 @@
 //!
 //! Updates: the updater plugin is registered only when the build carries an updater
 //! configuration (public key and endpoint, added by the release workflow; ADR-051). Local and
-//! CI test builds have none, so they never contact an update server.
+//! CI test builds have none, so they never contact an update server. Builds without a signing
+//! key update from the project's GitHub releases instead, checked by SHA-256 (ADR-057).
 
+mod release_channel;
 mod sidecar;
 
 use sidecar::{EngineInfo, EngineState};
 use tauri::{Manager, RunEvent};
+
+#[tauri::command]
+async fn release_check(app: tauri::AppHandle) -> Result<release_channel::ReleaseCheck, String> {
+    release_channel::check(&app.package_info().version).await
+}
+
+/// Downloads and verifies the installer, starts it and quits so it can replace the app.
+#[tauri::command]
+async fn release_install(app: tauri::AppHandle, version: String) -> Result<(), String> {
+    let dir = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| e.to_string())?
+        .join("updates");
+    let path = release_channel::fetch(&app.package_info().version, &version, &dir).await?;
+    release_channel::launch(&path)?;
+    app.exit(0);
+    Ok(())
+}
 
 #[tauri::command]
 async fn engine_info(state: tauri::State<'_, EngineState>) -> Result<EngineInfo, String> {
@@ -23,7 +44,11 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_process::init())
         .manage(EngineState::default())
-        .invoke_handler(tauri::generate_handler![engine_info])
+        .invoke_handler(tauri::generate_handler![
+            engine_info,
+            release_check,
+            release_install
+        ])
         .setup(|app| {
             if app.config().plugins.0.contains_key("updater") {
                 app.handle()

@@ -9,7 +9,8 @@ name: Release
 #   variable TAURI_UPDATER_PUBKEY            (public key from `npx tauri signer generate`)
 #   secret   TAURI_SIGNING_PRIVATE_KEY       (the private key)
 #   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-# Without them the workflow stops before building, so no release ships without updates.
+# Without them the app updates from these GitHub releases instead, checked against the
+# release's SHA256SUMS.txt (ADR-057).
 on:
   push:
     branches: [main]
@@ -44,10 +45,6 @@ jobs:
           echo "TAURI_UPDATER_PUBKEY: ${#PUBKEY} characters"
           echo "TAURI_SIGNING_PRIVATE_KEY: $([ -n "$KEY" ] && echo set || echo missing)"
           echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD: $([ -n "$KEY_PASSWORD" ] && echo set || echo missing)"
-          if [ -z "$PUBKEY" ] || [ -z "$KEY" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::The update key settings are missing, so this release would have no automatic updates. Run scripts/setup-updates.ps1 first."
-            exit 1
-          fi
       - name: Version
         id: version
         run: echo "tag=v$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
@@ -127,6 +124,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Compiled into the shell: where the release update channel looks (ADR-057).
+          TALENTLENS_UPDATE_REPO: ${{ github.repository }}
         with:
           projectPath: apps/desktop
           releaseId: ${{ needs.prepare.outputs.release_id }}
@@ -139,6 +138,22 @@ jobs:
     needs: [prepare, build]
     runs-on: ubuntu-latest
     steps:
+      - name: Checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ID: ${{ needs.prepare.outputs.release_id }}
+        run: |
+          mkdir dl
+          gh api "repos/$GITHUB_REPOSITORY/releases/$ID/assets" --paginate --jq '.[] | "\(.id) \(.name)"' |
+            while read -r aid name; do
+              case "$name" in *.sig|latest.json|SHA256SUMS.txt) continue ;; esac
+              gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$aid" > "dl/$name"
+            done
+          (cd dl && sha256sum -- *) > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: text/plain" \
+            --data-binary @SHA256SUMS.txt \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=SHA256SUMS.txt" > /dev/null
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

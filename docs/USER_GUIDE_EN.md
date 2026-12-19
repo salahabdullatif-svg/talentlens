@@ -142,9 +142,10 @@ database (see the admin guide). The backup's password becomes the master passwor
 
 ## 10. Updates
 
-Settings → **Updates** → **Check for updates**. Updates are signed; TalentLens checks the
-signature before installing and restarts. Make a backup first. Builds without an update
-channel say so; your administrator installs new versions instead.
+Settings → **Updates** → **Check for updates**. If a newer version is out, press **Install and
+restart**: TalentLens downloads the installer from its GitHub releases, checks it, closes, installs
+and opens again. Your data is kept. Make a backup first. Builds without an update channel say
+so; your administrator installs new versions instead.
 
 ## 10a. Several users and several computers (optional)
 

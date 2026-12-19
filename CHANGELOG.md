@@ -1,12 +1,20 @@
 # Changelog
 
-## 0.9.2 — Signed automatic updates
+## 0.9.3 — Updates from inside the app
 
 ### Added
-- **Automatic updates are switched on.** Installers from this release onwards carry the
-  update channel: Settings → Updates → *Check for updates* downloads the next version,
-  checks its signature and installs it. Install 0.9.2 once by hand; later versions arrive
-  through the app.
+- **Settings → Updates works without a signing key (ADR-057).** *Check for updates* reads the
+  latest TalentLens release on GitHub; *Install and restart* downloads the installer, checks
+  its SHA-256 against the release's `SHA256SUMS.txt`, closes the app, installs and opens it
+  again. Install 0.9.3 once by hand; later versions arrive through the app. Adding the update
+  signing key later switches to signed updates.
+- The Release workflow publishes `SHA256SUMS.txt` with every release.
+
+## 0.9.2 — Release workflow
+
+Built without an update channel (the signing key was not stored); superseded by 0.9.3.
+
+### Added
 - **Release workflow:** a push to `main` with a new version builds the Windows and macOS
   installers, signs the update bundles and publishes release `v<version>` by itself.
 - **`scripts/setup-updates.ps1`:** one command on the owner's Windows computer creates the
