@@ -176,6 +176,15 @@ jobs:
           print(f"Installed engine ({exe.parent.name}): ready in {best['health_s']:.2f} s"
                 f" (best of 3), {best['locked_mb']:.0f} MB locked, {best['idle_mb']:.0f} MB idle")
           PY
+      - name: Import a synthetic CV through the installed engine (Windows)
+        if: matrix.name == 'windows'
+        working-directory: engine
+        shell: bash
+        run: |
+          exe=$(python -c "import os;from pathlib import Path;r=[os.environ.get('LOCALAPPDATA',''),os.environ.get('ProgramFiles','')];print(next(p for x in r if x for p in Path(x).glob('*/talentlens-engine.exe')))")
+          python evaluation/import_check.py "$exe" 2>&1 | tee import.log
+          { echo '### Import check (installed engine)'; echo '```'; tail -40 import.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q "RESULT: read" import.log
       - uses: actions/upload-artifact@v4
         with:
           name: talentlens-${{ matrix.name }}
