@@ -1,5 +1,6 @@
 import io
 import shutil
+import sys
 import zipfile
 
 import docx
@@ -121,3 +122,20 @@ def test_isolated_extraction_round_trip():
     assert doc.file_type == "txt" and doc.quality > 0.5
     with pytest.raises(ExtractionError):
         extract_isolated(b"\x00\x01", "x.bin", timeout=60)
+
+
+def test_isolated_extraction_reports_a_hung_or_crashed_reader(monkeypatch):
+    from talentlens_engine.ingest import sandbox
+
+    monkeypatch.setattr(
+        sandbox, "worker_command", lambda: [sys.executable, "-c", "import time; time.sleep(30)"]
+    )
+    with pytest.raises(ExtractionError) as hung:
+        extract_isolated(b"x", "cv.txt", timeout=1)
+    assert hung.value.code == "timeout"
+    monkeypatch.setattr(
+        sandbox, "worker_command", lambda: [sys.executable, "-c", "import sys; sys.exit(3)"]
+    )
+    with pytest.raises(ExtractionError) as crashed:
+        extract_isolated(b"x", "cv.txt", timeout=30)
+    assert crashed.value.code == "worker_crashed" and "exit code 3" in crashed.value.message

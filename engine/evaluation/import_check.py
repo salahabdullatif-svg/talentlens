@@ -66,12 +66,18 @@ def main(exe: str, limit_s: float = 600.0, like_app: bool = False) -> int:
             )
             print("upload:", r.status_code, r.text[:300])
             status: dict = {}
+            errors = 0
             while time.perf_counter() - t0 < limit_s:
                 try:
                     q = c.get("/queue").json()
+                    errors = 0
                 except httpx.HTTPError as exc:
-                    print("engine stopped answering:", exc, "exit code:", proc.poll())
-                    break
+                    errors += 1
+                    print("request failed:", exc, "engine exit code:", proc.poll())
+                    if errors >= 3 or proc.poll() is not None:
+                        break
+                    time.sleep(2)
+                    continue
                 status = q.get("documents", {})
                 print(
                     f"{time.perf_counter() - t0:6.1f}s", status, q.get("jobs"), q.get("last_error")
